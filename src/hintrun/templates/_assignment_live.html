@@ -1,0 +1,64 @@
+{#
+  FR-107: the stat strip and the student list of the Uživo tab, the part htmx refreshes
+  (the route `assignment_live` renders it alone with oob, `view_assignment` includes it).
+  Context: assignment, live (assignment_live.LiveView), stuck (where_stuck.WhereStuck), refresh (seconds, 0 = off),
+  now_epoch, oob. The element has display: contents, so its children are placed by the
+  page's grid (.hr-live).
+#}
+{% from "_cell_state.html" import cell_icon, cell_word %}
+{% from "_course_parts.html" import last_ago_minutes %}
+{% set strip = live.strip %}
+{% set filter_names = [
+  ("svi", _("Svi")), ("zapeli", _("Zapeli")), ("rade", _("Rade")),
+  ("nisu-poceli", _("Nisu počeli")), ("resili", _("Rešili")),
+] %}
+<div id="assignment-live" class="hr-live__fragment"
+     {%- if refresh %} hx-get="{{ url_for('teacher.assignment_live', assignment_id=assignment.id, ucenici=none if live.chosen == 'svi' else live.chosen, zapinje=none if stuck.mode == 'sada' else stuck.mode) }}" hx-trigger="every {{ refresh }}s [document.visibilityState=='visible']" hx-swap="outerHTML"{% endif %}>
+  {% if oob %}{% include "_napredak_status.html" %}{% endif %}
+  <div class="hr-live__strip">
+    <dl class="hr-metrics">
+      <div class="hr-metric"><dt>{{ _("Predalo") }}</dt><dd class="hr-metric__value">{{ strip.submitted }} <small>{{ _("od %(n)s", n=strip.enrolled) }}</small></dd>{% if strip.enrolled %}<dd><span class="hr-meter" aria-hidden="true"><span style="--v: {{ (strip.submitted * 100 / strip.enrolled)|round|int }}%"></span></span></dd>{% endif %}</div>
+      <div class="hr-metric hr-metric--pass"><dt>{{ _("Rešilo") }}</dt><dd class="hr-metric__value">{{ strip.solved }} <small>{{ _("od %(n)s", n=strip.enrolled) }}</small></dd>{% if strip.enrolled %}<dd><span class="hr-meter hr-meter--pass" aria-hidden="true"><span style="--v: {{ (strip.solved * 100 / strip.enrolled)|round|int }}%"></span></span></dd>{% endif %}</div>
+      <div class="hr-metric{% if strip.stuck %} hr-metric--stuck{% endif %}"><dt>{{ _("Zapelo sada") }}</dt><dd class="hr-metric__value">{{ strip.stuck }}</dd><dd class="hr-metric__note">{{ _("3 ili više pokušaja bez napretka") }}</dd></div>
+      <div class="hr-metric"><dt>{{ _("Pokušaja do rešenja") }}</dt><dd class="hr-metric__value">{% if strip.median_attempts is none %}–{% else %}{{ "%g"|format(strip.median_attempts) }}{% endif %}</dd><dd class="hr-metric__note">{{ _("medijana, kod onih koji su rešili") }}</dd></div>
+    </dl>
+  </div>
+
+  <section class="hr-panel hr-live__students" aria-labelledby="uc-h">
+    <div class="hr-sectionhead"><h2 id="uc-h" class="hr-panel__title">{{ _("Učenici") }}</h2><p class="hr-muted">{{ _("svi upisani · otvorite predaju da vidite kod, rezultate i savet") }}</p></div>
+    <nav class="hr-live__filters" aria-label="{{ _("Filter učenika") }}">
+      {% for key, name in filter_names %}
+      <a class="hr-live__filter" href="{{ url_for('teacher.view_assignment', assignment_id=assignment.id, ucenici=none if key == 'svi' else key, zapinje=none if stuck.mode == 'sada' else stuck.mode) }}"{% if key == live.chosen %} aria-current="true"{% endif %}>{{ name }} <span class="hr-live__count">{{ live.counts[key] }}</span></a>
+      {% endfor %}
+    </nav>
+    {% if live.students %}
+    <ul class="hr-live__list">
+      {% for s in live.students %}
+      <li class="hr-live__row hr-live__row--{{ s.state }}">
+        {%- if s.submission_id is not none %}<a class="hr-live__link" href="{{ url_for('teacher.view_submission', submission_id=s.submission_id) }}">{% else %}<div class="hr-live__link">{% endif -%}
+        <span class="hr-live__who">
+          <span class="hr-live__name">{{ s.name }}</span>
+          <span class="hr-live__sub">
+            {%- if s.state == "solved_hard" %}{{ _("uz muku") }} · {% endif -%}
+            {%- if s.attempts -%}{{ s.attempts }} {{ _("pok.") }}{% if s.minutes_ago is not none %} · {{ last_ago_minutes(s.minutes_ago) }}{% endif %}
+            {%- else -%}{{ _("nije predao") }}{%- endif -%}
+          </span>
+        </span>
+        <span class="hr-live__state"><span class="hr-nap__word hr-live__word">{{ cell_icon(s.state) }}{{ cell_word(s.state) }}</span>{% if s.total %}<span class="hr-live__score">{{ s.best_passed or 0 }}/{{ s.total }}</span>{% else %}<span class="hr-live__score" aria-hidden="true">–</span>{% endif %}</span>
+        {%- if s.submission_id is not none %}</a>{% else %}</div>{% endif -%}
+      </li>
+      {% endfor %}
+    </ul>
+    {% elif live.counts["svi"] %}
+    <p class="hr-muted">{{ _("Nijedan učenik ne odgovara ovom filteru.") }}</p>
+    {% else %}
+    <div class="hr-empty">
+      <span class="hr-icon i i-users" aria-hidden="true"></span>
+      <p class="hr-empty__title">{{ _("U kursu još nema učenika.") }}</p>
+      <p class="hr-empty__text">{{ _("Učenici se pojavljuju ovde čim se upišu u kurs.") }}</p>
+    </div>
+    {% endif %}
+  </section>
+
+  {% include "_where_stuck.html" %}
+</div>

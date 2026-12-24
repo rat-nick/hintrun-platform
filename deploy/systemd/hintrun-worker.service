@@ -1,0 +1,30 @@
+# The worker runs on the host, not in Compose: it needs the Docker daemon to start the
+# sandbox containers, and mounting the daemon's socket into a container would give that
+# container root on the host. Install: see docs/deployment.md.
+[Unit]
+Description=hintrun worker
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+User=hintrun
+# docker group = may start containers. The only account on the machine with that power
+# besides root; it has no login shell and owns nothing but the checkout.
+SupplementaryGroups=docker
+WorkingDirectory=/opt/hintrun
+# DATABASE_URL (host 127.0.0.1), OPENAI_API_KEY. Mode 600, owned by root.
+EnvironmentFile=/etc/hintrun/worker.env
+Environment=HINTRUN_LOGGING__FORMAT=json
+ExecStart=/opt/hintrun/.venv/bin/python -m hintrun.worker
+# The worker survives single failures itself; this is for the process dying.
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

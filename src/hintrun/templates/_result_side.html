@@ -1,0 +1,73 @@
+{# The results region: the waiting box, the failure, or the result (ticket 122). Drawn inside
+   .hr-split__side by results.html, and again by the poll route when the check moved on. #}
+{% set waiting = status in ["queued", "running"] %}
+{% set fix_url = url_for('student.view_assignment', assignment_id=summary.assignment_id, **{'from': submission_id}) %}
+{% set history_url = url_for('student.view_attempts', assignment_id=summary.assignment_id) %}
+{% set back_url = url_for('student.view_assignment', assignment_id=summary.assignment_id) %}
+{% if waiting %}
+{# Same layout on every reload, and the dots keep their beat (--phase), so the page
+   does not flash. After 30 s the dots stop; after 2 minutes the reload stops. #}
+<div class="hr-wait{% if wait_slow %} hr-wait--slow{% endif %}" role="status"{% if poll_url %} hx-get="{{ poll_url }}" hx-trigger="every {{ poll_every }}" hx-swap="none"{% endif %}>
+  <span class="hr-wait__dots" style="--phase:-{{ wait_phase_ms }}ms" aria-hidden="true"><i></i><i></i><i></i></span>
+  <div>
+    {% if wait_slow %}
+    <p class="hr-wait__title">{{ _("Provera traje duže nego obično") }}</p>
+    <p class="hr-wait__text">{{ _("Tvoje rešenje je sačuvano i rezultat će biti ovde čim stigne.") }} {% if wait_stopped %}{{ _("Stranica se više ne osvežava sama.") }}{% else %}{{ _("Stranica se sama osvežava.") }}{% endif %}</p>
+    {% elif status == "queued" %}
+    <p class="hr-wait__title">{{ _("Na čekanju") }}</p>
+    <p class="hr-wait__text">{{ _("Tvoje rešenje je u redu za proveru i uskoro kreće. Stranica se sama osvežava, ne moraš ništa da radiš.") }}</p>
+    {% else %}
+    <p class="hr-wait__title">{{ _("Proverava se…") }}</p>
+    <p class="hr-wait__text">{{ _("Tvoj kod se pokreće na testovima. Obično traje 1 do 10 sekundi. Stranica se sama osvežava.") }}</p>
+    {% endif %}
+    <ol class="hr-wait__steps">
+      <li class="is-done"><span class="hr-icon hr-icon--sm i i-check" aria-hidden="true"></span>{{ _("Primljeno") }}</li>
+      {% if status == "queued" %}<li aria-current="step">{{ _("Na čekanju") }}</li><li>{{ _("Proverava se") }}</li>
+      {% else %}<li class="is-done"><span class="hr-icon hr-icon--sm i i-check" aria-hidden="true"></span>{{ _("Na čekanju") }}</li><li aria-current="step">{{ _("Proverava se") }}</li>{% endif %}
+      <li>{{ _("Rezultat") }}</li>
+    </ol>
+    <p class="hr-wait__refresh"><a href="{{ url_for('student.view_results', submission_id=submission_id) }}">{{ _("Osveži sada") }}</a></p>
+  </div>
+</div>
+
+{% elif status == "failed" %}
+<div class="hr-alert hr-alert--strong" role="alert"><span class="hr-icon i i-triangle-alert" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Provera nije uspela") }}</p><p>{{ _("Greška nije do tebe. Pošalji isto rešenje ponovo. Ako se ponovi, javi nastavniku.") }}</p></div></div>
+<div class="hr-actions"><a class="hr-btn hr-btn--primary" href="{% if editable %}#code{% else %}{{ fix_url }}{% endif %}"{% if editable %} data-focus-editor{% endif %}><span class="hr-icon i i-send" aria-hidden="true"></span>{{ _("Pošalji ponovo") }}</a><a href="{{ back_url }}">{{ _("Nazad na zadatak") }}</a><a href="{{ history_url }}">{{ _("Svi pokušaji") }}</a></div>
+
+{% else %}
+{% from "_course_parts.html" import ago_text with context %}
+<section class="hr-scorehead" aria-label="{{ _('Rezultat') }}">
+  <p class="hr-scorehead__line"><strong class="hr-scorehead__num{% if all_passed %} hr-scorehead__num--pass{% endif %}">{{ passed }}</strong> <span>{{ _("od %(total)s testova prošlo", total=total) }}</span> <span class="hr-muted t-small">{{ _("Provereno") }} · {{ _("pokušaj %(n)s", n=attempt) }} · {{ ago_text(checked_ago) }}</span></p>
+  {% if segments %}<div class="hr-segs" role="img" aria-label="{{ _('%(passed)s od %(total)s testova prošlo', passed=passed, total=total) }}">{% for mark in segments %}<span class="hr-segs__seg hr-segs__seg--{{ mark }}"></span>{% endfor %}</div>{% endif %}
+</section>
+{% if all_passed %}
+<section class="hr-solved" aria-labelledby="resen-h">
+  <h2 id="resen-h" class="hr-solved__title"><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("Zadatak je rešen") }}</h2>
+  <p>{{ _("Svi testovi prolaze (pokušaj %(n)s).", n=attempt) }}</p>
+  {% if next_task %}<a class="hr-btn hr-btn--primary" href="{{ url_for('student.view_assignment', assignment_id=next_task.id) }}">{{ _("Sledeći zadatak") }}: {{ next_task.title }}<span class="hr-icon i i-chevron-right" aria-hidden="true"></span></a>
+  {% else %}<a class="hr-btn hr-btn--primary" href="{{ url_for('student.view_class', class_id=assignment.class_id) }}"><span class="hr-icon i i-arrow-left" aria-hidden="true"></span>{{ _("Nazad na predmet") }}</a>{% endif %}
+</section>
+{% endif %}
+
+{# The first test that did not pass, open, with the error message in it (ticket 170). #}
+<div id="first-area" class="hr-region">
+{% include "_result_first.html" %}
+</div>
+
+{# The hint area: exactly one of these. The yellow panel is only ever a hint the
+   student can read; every other state is a quiet dashed box. #}
+<div id="hint-area" class="hr-region" aria-live="polite">
+{% include "_result_hint.html" %}
+</div>
+
+<div id="tests-area" class="hr-region">
+{% include "_result_tests.html" %}
+</div>
+
+
+{% if all_passed %}
+<div class="hr-actions"><a href="{{ fix_url }}">{{ _("Otvori kod u editoru") }}</a><a href="{{ history_url }}">{{ _("Svi pokušaji") }}</a></div>
+{% else %}
+<div class="hr-actions{% if editable %} hr-actions--stacked{% endif %}"><a class="hr-btn {% if hint_state in ['available', 'pending'] and not hint %}hr-btn--secondary{% else %}hr-btn--primary{% endif %}" href="{% if editable %}#code{% else %}{{ fix_url }}{% endif %}"{% if editable %} data-focus-editor{% endif %}><span class="hr-icon i i-pencil" aria-hidden="true"></span>{{ _("Popravi ovo rešenje") }}</a><a href="{{ back_url }}">{{ _("Nazad na zadatak") }}</a><a href="{{ history_url }}">{{ _("Svi pokušaji") }}</a></div>
+{% endif %}
+{% endif %}

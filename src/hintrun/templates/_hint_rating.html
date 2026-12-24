@@ -1,0 +1,17 @@
+{# FR-23: the rating box of a shown hint, also the answer to an htmx rating (ticket 121).
+   Context: hint, submission_id. #}
+<div class="hr-rate" id="hint-rate">
+  {% if hint.rating is none %}
+  <p class="hr-rate__q" id="rate-q">{{ _("Da li ti je savet pomogao?") }}</p>
+  {# htmx swaps this box only; without JavaScript the form posts and the route redirects. #}
+  <form method="post" action="{{ url_for('student.rate_hint', submission_id=submission_id) }}" hx-post="{{ url_for('student.rate_hint', submission_id=submission_id) }}" hx-target="#hint-rate" hx-swap="outerHTML" aria-labelledby="rate-q">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="hr-btn hr-btn--secondary hr-btn--small" type="submit" name="rating" value="helpful"><span class="hr-icon hr-icon--sm i i-thumbs-up" aria-hidden="true"></span>{{ _("Pomogao je") }}</button>
+    <button class="hr-btn hr-btn--secondary hr-btn--small" type="submit" name="rating" value="not_helpful"><span class="hr-icon hr-icon--sm i i-thumbs-down" aria-hidden="true"></span>{{ _("Nije pomogao") }}</button>
+  </form>
+  {% elif hint.rating == "helpful" %}
+  <p class="hr-rate__done" role="status"><span class="hr-icon i i-thumbs-up" aria-hidden="true"></span>{{ _("Tvoja ocena: pomogao je. Hvala!") }}</p>
+  {% else %}
+  <p class="hr-rate__done" role="status"><span class="hr-icon i i-thumbs-down" aria-hidden="true"></span>{{ _("Tvoja ocena: nije pomogao. Hvala!") }}</p>
+  {% endif %}
+</div>

@@ -1,0 +1,73 @@
+Pomozi mi da napravim test primere za zadatak iz programiranja za učenike gimnazije.
+
+=== OPIS ZADATKA ===
+{{ description }}
+=== KRAJ OPISA ===
+{% if sql %}{{ m.open("sql") }}
+
+Baza podataka aplikacije je SQLite, a pravi se iz ovog SQL-a pre svakog testa:
+
+=== SQL BAZE ===
+{{ sql }}
+=== KRAJ SQL-a ===
+{{ m.close("sql") }}{% endif %}
+{% if solution %}{{ m.open("sol") }}
+
+Moje rešenje ({{ language }}), koristi ga da proveriš testove:
+
+=== REŠENJE ===
+{{ solution }}
+=== KRAJ REŠENJA ===
+{{ m.close("sol") }}{% endif %}
+
+ŠTA TREBA DA NAPRAVIŠ
+{% if kind == "http" -%}
+Test primere za web aplikaciju. Svaki test je niz koraka (HTTP zahteva) sa očekivanim odgovorom. Aplikacija se pokreće nad svežom bazom za svaki test.
+{%- else -%}
+Test primere u kojima program čita ulaz sa standardnog ulaza i ispisuje izlaz. Svaki test ima ulaz (input) i tačan izlaz (expected_output).
+{%- endif %}
+
+FORMAT
+Odgovori YAML-om u ovom formatu (ključevi ostaju na engleskom, nazivi testova na srpskom latinicom):
+
+```yaml
+{{ example }}```
+
+PRAVILA
+- Najviše {{ max_rows }} testova. Obično je dovoljno 8 do 15.
+- Naziv svakog testa je jedinstven i dug najviše {{ name_max }} znakova. Nazivi su na srpskom, latinicom, i govore šta test proverava.
+{% if kind == "http" -%}
+- Svaki očekivani tekst, JSON ili zaglavlje ima najviše {{ output_max }} znakova.
+- Ne piši ključ database: SQL se unosi u posebno polje.
+{%- else -%}
+- Ulaz i očekivani izlaz imaju najviše {{ io_max }} znakova.
+- Ulaz mora tačno odgovarati onome što program čita, a izlaz onome što ispisuje, uključujući prelome redova.
+{%- endif %}
+- Ulazi neka budu mali, tako da nastavnik može ručno da proveri svaki izlaz.
+{% if kind == "http" -%}
+- Svi testovi su vidljivi: ne piši ključ hidden. Učenik vidi svaki zahtev, šta je očekivano i šta je aplikacija vratila.
+- Prvi test učenici vide i kao primer, zato neka bude jednostavan i uzet iz opisa zadatka.
+{% else -%}
+- Prvi test koji nije skriven učenici vide u celini kao primer, zato neka bude jednostavan i uzet iz opisa zadatka.
+- Ostale testove označi sa hidden: true, osim možda još jednog. Skriven test učenik ne vidi, vidi samo da li je prošao.
+{% endif -%}
+- Pokrij granične slučajeve: najmanje i najveće dozvoljene vrednosti, prazan ili jedan element, nulu i negativne brojeve ako su dozvoljeni, ponavljanja i slučajeve u kojima se uobičajena greška pokaže.
+- Komentare iz primera (redove sa #) ne prepisuj u odgovor.
+- Ne piši testove koji traže nešto što opis zadatka ne kaže.
+{% if want_solution %}
+
+REŠENJE
+Napiši i referentno rešenje u jeziku: {{ language }}. Stavi ga u poseban blok koda, odvojen od YAML bloka, sa oznakom jezika. Rešenje mora da prolazi svaki test koji napišeš.
+{% if kind == "http" -%}
+Rešenje nikad ne pravi šemu baze: bez CREATE TABLE i bez izvršavanja SQL-a baze. Koristi SQLite bazu u fajlu app.db (sqlite3.connect("app.db")), koja se pre svakog testa pravi iz SQL-a baze.
+{% endif -%}
+{% endif %}
+
+ODGOVOR
+{% if want_solution -%}
+Prvo YAML u jednom bloku koda ```yaml, a zatim rešenje u drugom bloku koda. Van blokova koda ne piši ništa osim kratkog uvoda.
+{%- else -%}
+Odgovori samo jednim blokom koda ```yaml, i u njemu ništa osim YAML-a.
+{%- endif %}
+{% if want_solution %}Ako možeš da pokrećeš kod, izračunaj svaki očekivani izlaz tako što ćeš pokrenuti rešenje, ne ručno.
+{%- elif solution %}{{ m.open("sol") }}Ako možeš da pokrećeš kod, izračunaj svaki očekivani izlaz tako što ćeš pokrenuti moje rešenje, ne ručno.{{ m.close("sol") }}{% endif %}

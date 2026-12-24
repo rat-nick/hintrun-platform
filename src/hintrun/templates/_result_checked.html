@@ -1,0 +1,8 @@
+{# The poll route's answer when a waiting page moved on (ticket 122): out-of-band swaps of
+   the regions that exist on the page already. The code area comes last, so the editor's
+   script, which starts it, finds the links that focus it. The divider and the task are
+   not touched. #}
+<div hx-swap-oob="innerHTML:.hr-split__side">{% include "_result_side.html" %}</div>
+{# result-live.js reads data-result-state, and the text is what a screen reader says. #}
+<div id="result-announce" hx-swap-oob="innerHTML"><span data-result-state="{% if status in ['queued', 'running'] %}waiting{% else %}done{% endif %}">{% if status == "done" %}{{ _("Rezultat je stigao: %(passed)s / %(total)s testova prošlo.", passed=passed, total=total) }}{% elif status == "failed" %}{{ _("Provera nije uspela.") }}{% endif %}</span></div>
+<div hx-swap-oob="innerHTML:.hr-split__code">{% include "_result_code.html" %}</div>

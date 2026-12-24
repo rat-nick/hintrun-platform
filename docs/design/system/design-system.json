@@ -1,0 +1,287 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Icons": {
+      "files": {
+        "archive.svg": {
+          "blob": "8b925567e040461bcd36d092c0f76999",
+          "name": "archive.svg",
+          "size": 365,
+          "type": "image/svg+xml"
+        },
+        "arrow-left.svg": {
+          "blob": "71844e900de6bef1f84fb6b6df34b49e",
+          "name": "arrow-left.svg",
+          "size": 285,
+          "type": "image/svg+xml"
+        },
+        "chevron-right.svg": {
+          "blob": "b6de3c7f0cd86a75926cc4834f35b4b1",
+          "name": "chevron-right.svg",
+          "size": 258,
+          "type": "image/svg+xml"
+        },
+        "circle-alert.svg": {
+          "blob": "9cbd767cfafc6aa062c8a559d8366b87",
+          "name": "circle-alert.svg",
+          "size": 364,
+          "type": "image/svg+xml"
+        },
+        "circle-check.svg": {
+          "blob": "9d459acb71df21c03c0add9a0dabd345",
+          "name": "circle-check.svg",
+          "size": 305,
+          "type": "image/svg+xml"
+        },
+        "circle-dashed.svg": {
+          "blob": "e15adbe79158e42decbe06f04793cd82",
+          "name": "circle-dashed.svg",
+          "size": 646,
+          "type": "image/svg+xml"
+        },
+        "circle-slash.svg": {
+          "blob": "e317b4cb57453d98310c4c1ebb5f7537",
+          "name": "circle-slash.svg",
+          "size": 312,
+          "type": "image/svg+xml"
+        },
+        "circle-x.svg": {
+          "blob": "e28c236b2b29e9c3784289aea06b8522",
+          "name": "circle-x.svg",
+          "size": 321,
+          "type": "image/svg+xml"
+        },
+        "clock.svg": {
+          "blob": "bb10a2fc003dcb08237738b6e4437ca1",
+          "name": "clock.svg",
+          "size": 291,
+          "type": "image/svg+xml"
+        },
+        "eye-off.svg": {
+          "blob": "ddaa0a015ec024ddcc8766e9cc1d22eb",
+          "name": "eye-off.svg",
+          "size": 534,
+          "type": "image/svg+xml"
+        },
+        "eye.svg": {
+          "blob": "86f8ec2602ed1c36086e662dd9793322",
+          "name": "eye.svg",
+          "size": 378,
+          "type": "image/svg+xml"
+        },
+        "file-code.svg": {
+          "blob": "3371fb2d15baa2ef8bb6e93eab8d941f",
+          "name": "file-code.svg",
+          "size": 476,
+          "type": "image/svg+xml"
+        },
+        "file-spreadsheet.svg": {
+          "blob": "faec4ae99a0f4f5942e95cb182a6b67b",
+          "name": "file-spreadsheet.svg",
+          "size": 516,
+          "type": "image/svg+xml"
+        },
+        "hourglass.svg": {
+          "blob": "ced9a5b0f907bc645b23656b67da5447",
+          "name": "hourglass.svg",
+          "size": 464,
+          "type": "image/svg+xml"
+        },
+        "info.svg": {
+          "blob": "d32b59bba1788b6a02043883badaad7c",
+          "name": "info.svg",
+          "size": 318,
+          "type": "image/svg+xml"
+        },
+        "key-round.svg": {
+          "blob": "cd409a624ebc62b793bf337592f00ef5",
+          "name": "key-round.svg",
+          "size": 477,
+          "type": "image/svg+xml"
+        },
+        "lightbulb.svg": {
+          "blob": "ec3cdf1f378b5417cc39e06604093542",
+          "name": "lightbulb.svg",
+          "size": 398,
+          "type": "image/svg+xml"
+        },
+        "list-checks.svg": {
+          "blob": "4400e47ef6384f1cb0aa55e5fad62a8c",
+          "name": "list-checks.svg",
+          "size": 375,
+          "type": "image/svg+xml"
+        },
+        "loader-circle.svg": {
+          "blob": "78b1c7d44b1bc0bd13da61dbd4059745",
+          "name": "loader-circle.svg",
+          "size": 272,
+          "type": "image/svg+xml"
+        },
+        "lock-open.svg": {
+          "blob": "98a25bcc0c437fa79fea8109bde1ba38",
+          "name": "lock-open.svg",
+          "size": 330,
+          "type": "image/svg+xml"
+        },
+        "lock.svg": {
+          "blob": "0ad05a2216d7b25a1d7b16756933441a",
+          "name": "lock.svg",
+          "size": 326,
+          "type": "image/svg+xml"
+        },
+        "log-out.svg": {
+          "blob": "f8c32cd6f79e55195d96e5d98c07ca27",
+          "name": "log-out.svg",
+          "size": 342,
+          "type": "image/svg+xml"
+        },
+        "memory-stick.svg": {
+          "blob": "ce6375c4c7055296303a604fc4db14a5",
+          "name": "memory-stick.svg",
+          "size": 580,
+          "type": "image/svg+xml"
+        },
+        "minus.svg": {
+          "blob": "d6c82bd085b6ed1ef3d430a03be4d1db",
+          "name": "minus.svg",
+          "size": 245,
+          "type": "image/svg+xml"
+        },
+        "octagon-alert.svg": {
+          "blob": "68c12cc7d576bba52e713143dd88145c",
+          "name": "octagon-alert.svg",
+          "size": 541,
+          "type": "image/svg+xml"
+        },
+        "plus.svg": {
+          "blob": "e614b69577aed23f045e8ed4f514c677",
+          "name": "plus.svg",
+          "size": 273,
+          "type": "image/svg+xml"
+        },
+        "rotate-cw.svg": {
+          "blob": "a3319cff4a0fd82be688f0fcec752815",
+          "name": "rotate-cw.svg",
+          "size": 321,
+          "type": "image/svg+xml"
+        },
+        "scroll-text.svg": {
+          "blob": "59dc5711af6c4c9e75e2771d92939df6",
+          "name": "scroll-text.svg",
+          "size": 453,
+          "type": "image/svg+xml"
+        },
+        "shield-x.svg": {
+          "blob": "03458ddf78200d1d9f5f26a8153b7d13",
+          "name": "shield-x.svg",
+          "size": 469,
+          "type": "image/svg+xml"
+        },
+        "siren.svg": {
+          "blob": "ba924317387a3fd6216cc02977e68a8e",
+          "name": "siren.svg",
+          "size": 543,
+          "type": "image/svg+xml"
+        },
+        "thumbs-down.svg": {
+          "blob": "52a2bca08ae49ada8a24bfd6ffea0005",
+          "name": "thumbs-down.svg",
+          "size": 423,
+          "type": "image/svg+xml"
+        },
+        "thumbs-up.svg": {
+          "blob": "425e6ebccab3cbf76a86d0a87820d523",
+          "name": "thumbs-up.svg",
+          "size": 422,
+          "type": "image/svg+xml"
+        },
+        "trash-2.svg": {
+          "blob": "c3db45a419f5e3822951ec9beb329d86",
+          "name": "trash-2.svg",
+          "size": 424,
+          "type": "image/svg+xml"
+        },
+        "triangle-alert.svg": {
+          "blob": "77e5f682234c70127d630f98b213d439",
+          "name": "triangle-alert.svg",
+          "size": 377,
+          "type": "image/svg+xml"
+        },
+        "upload.svg": {
+          "blob": "4b962c4a6222f4080428bf6cd172fb5f",
+          "name": "upload.svg",
+          "size": 342,
+          "type": "image/svg+xml"
+        },
+        "users.svg": {
+          "blob": "accc96df825b74b24221f20394f0c524",
+          "name": "users.svg",
+          "size": 413,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Icons",
+      "order": [
+        "circle-check.svg",
+        "circle-x.svg",
+        "octagon-alert.svg",
+        "hourglass.svg",
+        "memory-stick.svg",
+        "scroll-text.svg",
+        "clock.svg",
+        "loader-circle.svg",
+        "list-checks.svg",
+        "triangle-alert.svg",
+        "circle-dashed.svg",
+        "lightbulb.svg",
+        "thumbs-up.svg",
+        "thumbs-down.svg",
+        "shield-x.svg",
+        "circle-slash.svg",
+        "minus.svg",
+        "lock-open.svg",
+        "lock.svg",
+        "archive.svg",
+        "eye.svg",
+        "eye-off.svg",
+        "siren.svg",
+        "plus.svg",
+        "trash-2.svg",
+        "upload.svg",
+        "file-spreadsheet.svg",
+        "rotate-cw.svg",
+        "arrow-left.svg",
+        "chevron-right.svg",
+        "log-out.svg",
+        "key-round.svg",
+        "info.svg",
+        "circle-alert.svg",
+        "users.svg",
+        "file-code.svg"
+      ],
+      "tile": "s"
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-11-20T15:45:18Z",
+    "v": 1
+  },
+  "docs": {
+    "sections": []
+  },
+  "groups": [
+    "Icons"
+  ],
+  "lastChange": {
+    "at": "2026-11-20T15:45:18Z",
+    "by": "Nikola",
+    "note": "First version from the hintrun UI spec: tokens, 30 CSS components, editor.js, fonts, icons.",
+    "via": "Claude (claude.ai chat)"
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "Hintrun",
+  "sections": {},
+  "title": "hintrun"
+}

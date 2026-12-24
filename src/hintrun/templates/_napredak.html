@@ -1,0 +1,80 @@
+{# FR-104: the grid and the side rail, the part htmx refreshes. Context: cls, nap
+   (NapredakView), refresh (seconds, 0 = off), now_epoch, oob, sort_stuck. #}
+{% from "_cell_state.html" import cell_icon, cell_word %}
+{% from "_course_parts.html" import last_ago_minutes %}
+<div id="napredak-live" class="hr-nap"
+     {%- if refresh %} hx-get="{{ url_for('teacher.class_napredak', class_id=cls.id, redosled='zapeli' if sort_stuck else none) }}" hx-trigger="every {{ refresh }}s [document.visibilityState=='visible']" hx-swap="outerHTML"{% endif %}>
+  {% if oob %}{% include "_napredak_status.html" %}{% endif %}
+  <div class="hr-nap__grid">
+    <div class="hr-nap__tablewrap">
+      <table class="hr-nap__table">
+        <caption class="hr-sr">{{ _("Napredak učenika na današnjim zadacima") }}</caption>
+        <thead>
+          <tr>
+            <th rowspan="2" scope="col" class="hr-nap__student">{{ _("Učenik") }} <span class="hr-muted">· {% if sort_stuck %}{{ _("zapeli prvi") }}{% else %}{{ _("po prezimenu") }}{% endif %}</span></th>
+            {% if nap.columns %}<th colspan="{{ nap.columns|length }}" scope="colgroup" class="hr-nap__daytitle">{{ _("DANAS") }} · {{ nap.today.day }}. {{ nap.today.month }}.</th>{% endif %}
+            <th rowspan="2" scope="col" class="hr-nap__earlier"><span class="hr-nap__today">{{ _("RANIJE") }}</span>{% if nap.earlier_count %}<a href="{{ url_for('teacher.class_assignments', class_id=cls.id) }}">{{ _("Prikaži %(n)s %(word)s", n=nap.earlier_count, word=sr_plural(nap.earlier_count, "zadatak", "zadatka", "zadataka")) }}</a>{% endif %}</th>
+          </tr>
+          {% if nap.columns %}
+          <tr>
+            {% for col in nap.columns %}
+            <th scope="col" class="hr-nap__col">
+              <a href="{{ url_for('teacher.view_assignment', assignment_id=col.assignment_id) }}">{{ col.title }}</a>
+              <span class="hr-nap__colmeta">{% if col.tests %}{{ col.tests }} {{ sr_plural(col.tests, "test", "testa", "testova") }} · {% endif %}{{ _("rešilo %(solved)s", solved=col.solved) }} · <span class="hr-nap__stuckcount">{{ _("zapelo %(stuck)s", stuck=col.stuck) }}</span></span>
+            </th>
+            {% endfor %}
+          </tr>
+          {% endif %}
+        </thead>
+        <tbody>
+          {% for row in nap.rows %}
+          <tr>
+            <th scope="row" class="hr-nap__student">
+              <span class="hr-nap__name">{{ row.student.name }}</span>
+              {% if nap.columns %}<span class="hr-nap__sub">{{ _("danas rešeno %(done)s od %(of)s", done=row.solved_today, of=nap.columns|length) }}</span>{% endif %}
+            </th>
+            {% for cell in row.cells %}
+            <td class="hr-nap__cell hr-nap__cell--{{ cell.state }}{% if cell.submission_id is not none %} hr-nap__cell--link{% endif %}" data-label="{{ nap.columns[loop.index0].title }}">
+              {%- if cell.submission_id is none -%}
+              <span class="hr-nap__word">{{ cell_icon(cell.state) }}{{ cell_word(cell.state) }}</span>
+              {%- else -%}
+              <a class="hr-nap__link" href="{{ url_for('teacher.view_submission', submission_id=cell.submission_id) }}">
+                <span class="hr-nap__top"><span class="hr-nap__word">{{ cell_icon(cell.state) }}{{ cell_word(cell.state) }}</span><span class="hr-nap__att">{{ cell.attempts }} {{ _("pok.") }}</span></span>
+                {%- if cell.total %}
+                <span class="hr-nap__bar"><span class="hr-nap__track"><span class="hr-nap__fill" style="--v:{{ cell.percent }}%"></span></span><span class="hr-nap__frac">{{ cell.best_passed or 0 }}/{{ cell.total }}</span></span>
+                {%- endif %}
+                <span class="hr-sr"> {{ row.student.name }}, {{ nap.columns[loop.index0].title }}</span>
+              </a>
+              {%- endif -%}
+            </td>
+            {% endfor %}
+            <td class="hr-nap__earlier hr-muted" data-label="{{ _("Ranije") }}">{% if row.earlier.of %}{{ _("rešeno %(solved)s od %(of)s", solved=row.earlier.solved, of=row.earlier.of) }}{% else %}–{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if not nap.columns %}<p class="hr-nap__none hr-muted">{{ _("Nijedan zadatak nema današnji datum časa. Ranije zadatke vidite u poslednjoj koloni.") }}</p>{% endif %}
+  </div>
+  <aside class="hr-nap__rail" aria-labelledby="zapeli-h">
+    <dl class="hr-nap__counts">
+      <div class="hr-nap__count hr-nap__count--stuck"><dt><span class="hr-icon i i-circle-alert" aria-hidden="true"></span>{{ _("Zapelo sada") }}</dt><dd>{{ nap.rail.stuck_now|length }}</dd></div>
+      <div class="hr-nap__count hr-nap__count--solved"><dt><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("Rešilo sve današnje") }}</dt><dd>{{ nap.rail.solved_all|length }}</dd></div>
+      <div class="hr-nap__count"><dt><span class="hr-icon i i-circle-dashed" aria-hidden="true"></span>{{ _("Još ništa nije predalo") }}</dt><dd>{{ nap.rail.nothing_yet|length }}</dd></div>
+    </dl>
+    <section class="hr-panel hr-stack--tight">
+      <h3 id="zapeli-h" class="t-subheading">{{ _("Zapeli sada") }}</h3>
+      <p class="hr-nap__sub">{{ _("3 ili više pokušaja bez novog testa koji prolazi. Najviše pokušaja prvi.") }}</p>
+      {% if nap.rail.stuck_list %}
+      <ul class="hr-nap__stucklist">
+        {% for e in nap.rail.stuck_list|sort(attribute="attempts", reverse=true) %}
+        <li><span class="hr-nap__stuckhead"><span class="hr-nap__name">{{ nap.stuck_names[e.student_id] }}</span><span class="hr-nap__sub">{{ last_ago_minutes(nap.stuck_minutes[(e.student_id, e.assignment_id)]) }}</span></span>
+          <a href="{{ url_for('teacher.view_assignment', assignment_id=e.assignment_id) }}">{{ nap.stuck_titles[e.assignment_id] }}</a>
+          <span class="hr-nap__sub">{{ e.attempts }} {{ sr_plural(e.attempts, "pokušaj", "pokušaja", "pokušaja") }}{% if e.total %} · {{ _("najviše %(best)s od %(total)s testova", best=e.best_passed or 0, total=e.total) }}{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="hr-muted">{{ _("Trenutno niko ne zapinje.") }}</p>{% endif %}
+    </section>
+    <p class="hr-nap__sub">{{ _("Učenici ne vide ove oznake ni ovaj spisak.") }}</p>
+  </aside>
+</div>

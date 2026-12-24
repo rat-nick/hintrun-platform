@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Moj nalog") }} · hintrun{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--narrow hr-main--account"{% endblock %}
+
+{# FR-102. Context: is_teacher, name, login, themes, selected_theme, chosen_language, here.
+   Every form works without JavaScript; hx-boost="false" so /theme's 204 for htmx never leaves the page unchanged. #}
+{% block content %}
+{% set theme_names = {"system": _("Kao na uređaju"), "light": _("Svetla"), "dark": _("Tamna")} %}
+{% set theme_notes = {
+  "system": _("Prati podešavanje računara."),
+  "light": _("Najbolja uz jaku svetlost i na projektoru."),
+  "dark": _("Prijatnija u mraku i uveče.")} %}
+<div class="hr-pagehead">
+  <h1 class="hr-pagehead__title">{{ _("Moj nalog") }}</h1>
+  <p class="hr-pagehead__meta">{{ name }} · <span class="hr-mono">{{ login }}</span></p>
+</div>
+
+<div class="hr-account">
+  <form method="post" action="{{ url_for('set_theme') }}" hx-boost="false" class="hr-panel hr-account__panel" aria-labelledby="izgled-h">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ here }}">
+    <h2 class="hr-panel__title" id="izgled-h">{{ _("Izgled") }}</h2>
+    <p class="hr-muted">{% if is_teacher %}{{ _("Svetla ili tamna tema. Izbor važi za Vaš nalog, na svakom računaru na kom se prijavite.") }}{% else %}{{ _("Svetla ili tamna tema. Izbor važi za tvoj nalog, na svakom računaru na kom se prijaviš.") }}{% endif %}</p>
+    <fieldset class="hr-themes">
+      <legend class="hr-sr">{{ _("Tema") }}</legend>
+      {% for value in themes %}
+      <label class="hr-themecard">
+        <span class="hr-themecard__name"><input type="radio" name="theme" value="{{ value }}"{% if value == selected_theme %} checked{% endif %}>{{ theme_names[value] }}</span>
+        <span class="hr-themecard__preview{% if value == 'system' %} hr-themecard__preview--system{% endif %}" aria-hidden="true">
+          {# A half carries its own data-theme, so it keeps its colours whatever theme the page has. #}
+          {% for half in (["light", "dark"] if value == "system" else [value]) %}<span class="hr-themecard__half" data-theme="{{ half }}"><span></span></span>{% endfor %}
+        </span>
+        <span class="hr-muted">{{ theme_notes[value] }}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <button class="hr-btn hr-btn--secondary" type="submit">{{ _("Sačuvaj izgled") }}</button>
+  </form>
+
+  {% if is_teacher %}
+  <form method="get" action="{{ url_for('choose_language') }}" class="hr-panel hr-account__panel" aria-labelledby="jezik-h">
+    <input type="hidden" name="next" value="{{ here }}">
+    <h2 class="hr-panel__title" id="jezik-h">{{ _("Jezik") }}</h2>
+    <p class="hr-muted">{{ _("Jezik Vaših stranica. Učenici vide jezik koji je izabran za predmet.") }}</p>
+    <fieldset class="hr-themes hr-themes--list">
+      <legend class="hr-sr">{{ _("Jezik") }}</legend>
+      <label><input type="radio" name="lang" value="sr"{% if chosen_language == "sr" %} checked{% endif %}>Srpski (latinica)</label>
+      <label lang="en"><input type="radio" name="lang" value="en"{% if chosen_language == "en" %} checked{% endif %}>English</label>
+    </fieldset>
+    <button class="hr-btn hr-btn--secondary" type="submit">{{ _("Sačuvaj jezik") }}</button>
+  </form>
+  {% endif %}
+
+  <section class="hr-panel hr-account__panel" aria-labelledby="lozinka-h">
+    <h2 class="hr-panel__title" id="lozinka-h">{{ _("Lozinka") }}</h2>
+    {% if is_teacher %}
+    <p class="hr-muted">{{ _("Lozinku nastavnika menja administrator. Obratite mu se kad Vam treba nova.") }}</p>
+    {% else %}
+    <p class="hr-muted">{{ _("Novu lozinku možeš da izabereš kad god hoćeš.") }}</p>
+    <a class="hr-btn hr-btn--secondary" href="{{ url_for('student.change_password') }}">{{ _("Izaberi novu lozinku") }}</a>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

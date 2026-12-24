@@ -1,0 +1,30 @@
+{# The join-a-predmet panel of S-3 and S-4 (FR-27, FR-108). Context: error (None,
+   "missing_code" or "invalid_code"), typed_code (what the student typed, put back so
+   they can fix one character). #}
+{% macro join_form(heading_id, button_class, error, typed_code="", first=false) %}
+<section class="hr-panel" aria-labelledby="{{ heading_id }}">
+  <h2 id="{{ heading_id }}" class="hr-panel__title">{% if first %}{{ _("Upiši se u svoj prvi predmet") }}{% else %}{{ _("Upiši se u novi predmet") }}{% endif %}</h2>
+  {% if first %}<p class="hr-muted">{{ _("Još nemaš nijedan predmet. Upiši kod koji ti je dao nastavnik i odmah vidiš zadatke.") }}</p>{% endif %}
+  <form method="post" action="{{ url_for('student.join_class') }}" class="hr-course__join">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="hr-field{% if error %} hr-field--error{% endif %}">
+      <label class="hr-field__label" for="kod">{{ _("Kod predmeta") }}</label>
+      <p class="hr-field__help" id="kod-help">{{ _("10 slova i brojeva, dobićeš ga od nastavnika. Velika i mala slova i razmaci nisu bitni.") }}</p>
+      {% if error %}
+      <p class="hr-field__error" id="kod-err" role="alert"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Greška:") }} </span>
+        {%- if error == "missing_code" -%}{{ _("Upiši kod predmeta.") }}
+        {%- else -%}{{ _("Nema aktivnog predmeta sa tim kodom. Proveri da li si prepisao svih 10 znakova; ako jesi, pitaj nastavnika da li je predmet aktivan.") }}
+        {%- endif -%}
+      </span></p>
+      {% endif %}
+      <div class="hr-row">
+        <input class="hr-input hr-input--code" id="kod" name="class_code" maxlength="10" autocomplete="off"
+               autocapitalize="characters" spellcheck="false" required value="{{ typed_code }}"
+               aria-describedby="{% if error %}kod-err {% endif %}kod-help"
+               {% if error %}aria-invalid="true"{% endif %}>
+        <button class="hr-btn {{ button_class }}" type="submit">{{ _("Upiši me") }}</button>
+      </div>
+    </div>
+  </form>
+</section>
+{% endmacro %}

@@ -1,0 +1,43 @@
+# Test cases for "Sum of large numbers" (FR-83): the same format as for every stdin
+# language. The hidden "large values" case catches a sum kept in an int.
+cases:
+  - name: one number
+    input: |
+      1
+      5
+    expected_output: |
+      5
+
+  - name: three numbers
+    input: |
+      3
+      1
+      2
+      3
+    expected_output: |
+      6
+
+  - name: negative numbers
+    input: |
+      2
+      -4
+      10
+    expected_output: |
+      6
+
+  - name: zero numbers
+    hidden: true
+    input: |
+      0
+    expected_output: |
+      0
+
+  - name: large values
+    hidden: true
+    input: |
+      3
+      1000000000
+      1000000000
+      1000000000
+    expected_output: |
+      3000000000

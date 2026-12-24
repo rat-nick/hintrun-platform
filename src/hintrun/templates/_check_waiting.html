@@ -1,0 +1,6 @@
+{#
+  FR-117. The waiting line of a check alone, what its poll route answers while the run is
+  queued or running. Context: kind ("clarity" | "own_check"), poll_url.
+#}
+{% import "_checks.html" as checks with context %}
+{{ checks.waiting(kind, poll_url) }}

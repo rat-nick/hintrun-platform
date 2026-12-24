@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Obrisati prijavu? · Administracija · hintrun{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--narrow hr-stack"{% endblock %}
+
+{#
+  A-4 confirmation (FR-40): deleting one waitlist entry, on the person's request
+  (FR-95). Context: entry, a waitlist.WaitlistEntry. Only this form carries confirm=1.
+  Language: Serbian, Latin script (D30), admins addressed with "Vi".
+#}
+
+{% block content %}
+{% set back = url_for('admin.waitlist') %}
+<div class="hr-pagehead">
+  <nav class="hr-crumbs" aria-label="Putanja"><ol><li><a href="{{ url_for('admin.dashboard') }}">Administracija</a></li><li><a href="{{ back }}">Lista čekanja</a></li><li><span aria-current="page">Brisanje</span></li></ol></nav>
+  <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">Obrisati prijavu?</h1></div>
+</div>
+
+<section class="hr-panel" aria-label="Prijava koju brišete">
+  <dl class="hr-kv">
+    <dt>Ime</dt><dd><strong>{{ entry.name }}</strong></dd>
+    <dt>E-pošta</dt><dd>{{ entry.email }}</dd>
+    <dt>Ustanova</dt><dd>{{ entry.institution }}</dd>
+    <dt>Prijavljeno</dt><dd>{{ entry.created_at|when_text }}</dd>
+  </dl>
+</section>
+
+<div class="hr-alert hr-alert--error"><span class="hr-icon i i-trash" aria-hidden="true"></span><div class="hr-alert__body"><p>Prijava se briše zauvek i ne može da se vrati. Ako osoba želi da ostane na listi, može ponovo da se prijavi.</p></div></div>
+
+<form method="post" action="{{ url_for('admin.delete_waitlist_entry', entry_id=entry.id) }}" class="hr-actions">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="confirm" value="1">
+  <button class="hr-btn hr-btn--danger" type="submit"><span class="hr-icon i i-trash" aria-hidden="true"></span>Obriši prijavu</button>
+  <a href="{{ back }}">Otkaži</a>
+</form>
+{% endblock %}

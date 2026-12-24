@@ -1,0 +1,5 @@
+{# The poll route's answer when only the hint changed (ticket 121): out-of-band swaps of
+   the two regions that exist on the page already. The editor is not among them. #}
+<div id="first-area" hx-swap-oob="innerHTML">{% include "_result_first.html" %}</div>
+<div id="hint-area" hx-swap-oob="innerHTML">{% include "_result_hint.html" %}</div>
+<div id="tests-area" hx-swap-oob="innerHTML">{% include "_result_tests.html" %}</div>

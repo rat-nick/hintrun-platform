@@ -1,0 +1,9 @@
+# Used instead of the root .dockerignore (which only lets the sandbox runner through)
+# when building deploy/Dockerfile.app. Allow-list: .env, .git and .venv never enter.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!config.toml
+!src
+**/__pycache__

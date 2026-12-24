@@ -1,0 +1,60 @@
+# Test cases for "Sum of numbers".
+#
+# Every value that must stay text is written as a block (`|`) or a quoted string.
+# An unquoted `5` or `no` is read by YAML as a number or a boolean, and the upload
+# is rejected.
+cases:
+  - name: one number
+    input: |
+      1
+      5
+    expected_output: |
+      5
+
+  - name: three numbers
+    input: |
+      3
+      1
+      2
+      3
+    expected_output: |
+      6
+
+  - name: negative numbers
+    input: |
+      2
+      -4
+      10
+    expected_output: |
+      6
+
+  # hidden: true means the student sees only that the case failed, never its
+  # input or expected output. Use hidden cases to catch hardcoded answers.
+  - name: zero numbers
+    hidden: true
+    input: |
+      0
+    expected_output: |
+      0
+
+  - name: large values
+    hidden: true
+    input: |
+      3
+      1000000000
+      2000000000
+      3000000000
+    expected_output: |
+      6000000000
+
+  - name: five numbers
+    hidden: true
+    input: |
+      5
+      7
+      -2
+      0
+      9
+      4
+    expected_output: |
+      18

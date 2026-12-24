@@ -1,0 +1,71 @@
+{#
+  FR-107: "Gde razred zapinje", the left column of the Uživo tab, inside the part htmx
+  refreshes (_assignment_live.html). Context: assignment, live, stuck
+  (where_stuck.WhereStuck: mode, population, tests). No student is named or linked here:
+  the rows are counts, and the wrong outputs are the programs' output text.
+  Language: Serbian, Latin script (D30), teachers addressed with "Vi".
+#}
+{% from "_io.html" import io_block %}
+{% import "_staff.html" as staff_ui %}
+{% macro mode_link(mode, word) -%}
+<a class="hr-live__seg-link" href="{{ url_for('teacher.view_assignment', assignment_id=assignment.id, ucenici=none if live.chosen == 'svi' else live.chosen, zapinje=none if mode == 'sada' else mode) }}"{% if stuck.mode == mode %} aria-current="true"{% endif %}>{{ word }}</a>
+{%- endmacro %}
+{% macro wrong_label(outcome, web) -%}
+  {%- if outcome == "failed" -%}{% if web %}{{ _("(prazno)") }}{% else %}{{ _("Program nije ništa ispisao") }}{% endif %}
+  {%- elif outcome == "error" -%}{{ _("Greška u programu") }}
+  {%- elif outcome == "tle" -%}{{ _("Isteklo vreme") }}
+  {%- elif outcome == "mle" -%}{{ _("Previše memorije") }}
+  {%- elif outcome == "correct_mle" -%}{{ _("Tačan izlaz, ali previše memorije") }}
+  {%- elif outcome == "ole" -%}{{ _("Predugačak izlaz") }}
+  {%- elif outcome == "compile_error" -%}{{ _("Greška pri prevođenju") }}
+  {%- else -%}{{ _("Druga greška") }}
+  {%- endif -%}
+{%- endmacro %}
+<section class="hr-panel hr-live__stuck" aria-labelledby="zap-h">
+  <div class="hr-panel__head"><h2 id="zap-h" class="hr-panel__title">{{ _("Gde razred zapinje") }}</h2>
+    <nav class="hr-live__seg" aria-label="{{ _("Prikaz") }}">{{ mode_link("sada", _("Sada")) }}{{ mode_link("danas", _("Danas ukupno")) }}</nav></div>
+  <p class="hr-panel__sub">{{ _("Sada: poslednja provera svakog učenika koji još nije rešio zadatak. Danas ukupno: svako ko je danas bar jednom pao na test, i ako je kasnije rešio; broj učenika je svako ko je danas predao.") }}</p>
+  {% if stuck.tests %}
+  <ul class="hr-stuck">
+    {% for t in stuck.tests %}
+    <li>
+      <details class="hr-stuck__test" data-stuck-test="{{ t.name }}">
+        <summary class="hr-stuck__summary">
+          <span class="hr-stuck__name"><span class="hr-stuck__title">{{ t.name }}</span>{{ staff_ui.visibility_tag(t.hidden) }}{% if t.is_example %}<span class="hr-muted">{{ _(", primer") }}</span>{% endif %}</span>
+          <span class="hr-meter hr-meter--fail" aria-hidden="true"><span style="--v: {{ (t.failing * 100 / t.population)|round|int }}%"></span></span>
+          <span class="hr-stuck__value">{{ _("%(n)s od %(m)s pada", n=t.failing, m=t.population) }}</span>
+        </summary>
+        <div class="hr-stuck__body">
+          {% if t.input is not none %}
+          <div class="hr-io-pair">
+            {{ io_block(_("Ulaz"), t.input, _("Test nema ulaz.")) }}
+            {{ io_block(_("Očekivani izlaz"), t.expected_output, _("Test ne očekuje nikakav izlaz.")) }}
+          </div>
+          {% endif %}
+          <h3 class="hr-stuck__subhead">{{ _("Najčešći pogrešni izlazi") }}</h3>
+          {% if t.outputs %}
+          <ol class="hr-stuck__outputs">
+            {% for o in t.outputs %}
+            <li class="hr-stuck__output--{{ o.outcome }}"><span class="hr-stuck__what">{% if o.outcome == "failed" and o.text %}<code class="hr-mono">{{ o.text }}</code>{% else %}{% if o.outcome in ("error", "compile_error") %}<span class="hr-stuck__error"><span class="hr-icon i i-octagon-alert" aria-hidden="true"></span>{{ wrong_label(o.outcome, t.input is none) }}</span>{% else %}{{ wrong_label(o.outcome, t.input is none) }}{% endif %}{% if o.text %} <code class="hr-mono">{{ o.text }}</code>{% endif %}{% endif %}</span><span class="hr-stuck__count">{{ o.students }} {{ sr_plural(o.students, "učenik", "učenika", "učenika") }}</span></li>
+            {% endfor %}
+          </ol>
+          {% if t.more_outputs %}<p class="hr-muted">{{ _("i još %(n)s drugih različitih izlaza", n=t.more_outputs) }}</p>{% endif %}
+          {% else %}
+          <p class="hr-muted">{{ _("Nijedan učenik nije pao na ovaj test.") }}</p>
+          {% endif %}
+          <p class="hr-muted hr-stuck__hints">
+            {% if t.hints_asked %}{{ _("Za ovaj test traženo je") }} {{ t.hints_asked }} {{ sr_plural(t.hints_asked, "savet", "saveta", "saveta") }}, {{ t.hints_not_helpful }} {{ sr_plural(t.hints_not_helpful, "ocenjen", "ocenjena", "ocenjeno") }} {{ _("sa „Nije pomogao”.") }}
+            <a href="{{ url_for('teacher.list_assignment_hints', assignment_id=assignment.id, test=t.name) }}">{{ _("Saveti za ovaj test") }}</a>
+            {% else %}{{ _("Za ovaj test niko nije tražio savet.") }}{% endif %}
+          </p>
+        </div>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  {% elif stuck.mode == "danas" %}
+  <p class="hr-muted">{{ _("Danas još nema proverenih predaja.") }}</p>
+  {% else %}
+  <p class="hr-muted">{{ _("Nema proverenih predaja učenika koji još nisu rešili zadatak.") }}</p>
+  {% endif %}
+</section>

@@ -1,0 +1,25 @@
+<!-- @dsCard group="Data" height=640 -->
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImportReport</title>
+</head>
+<body>
+<div class="hr-demo">
+<div class="hr-alert hr-alert--error hr-alert--strong" role="alert"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg><div class="hr-alert__body"><p class="hr-alert__title">Ništa nije upisano.</p><p>U 2 od 26 redova postoje problemi. Ispravite ih u fajlu i pošaljite ga ponovo: uvoz ide ceo ili nikako.</p></div></div>
+<div class="hr-table-wrap">
+<table class="hr-table hr-table--stack">
+  <caption class="hr-sr">Rezultat po redovima fajla</caption>
+  <thead><tr><th scope="col" class="hr-num">Red</th><th scope="col">Korisničko ime</th><th scope="col">Ime i prezime</th><th scope="col">Rezultat</th><th scope="col">Kursevi</th></tr></thead>
+  <tbody>
+    <tr><td data-label="Red" class="hr-num">2</td><td data-label="Korisničko ime" class="hr-mono">2425-3a-13</td><td data-label="Ime i prezime">Ana Jovanović</td><td data-label="Rezultat"><span class="hr-tag hr-tag--pass"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="M12 5v14"/></svg>Nov nalog</span></td><td data-label="Kursevi">3-2 Programiranje</td></tr>
+    <tr><td data-label="Red" class="hr-num">3</td><td data-label="Korisničko ime" class="hr-mono">2425-3a-14</td><td data-label="Ime i prezime">Luka Marković</td><td data-label="Rezultat"><span class="hr-tag">Već postoji</span></td><td data-label="Kursevi">3-2 Programiranje</td></tr>
+    <tr class="is-problem"><td data-label="Red" class="hr-num">4</td><td data-label="Korisničko ime" class="hr-mono">mina đorđević</td><td data-label="Ime i prezime">Mina Đorđević</td><td data-label="Rezultat"><span class="hr-tag hr-tag--fail"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>2 problema</span><ul style="margin-top:6px"><li>Korisničko ime ima razmak i slova sa kvačicama.</li><li>Lozinka je kraća od 8 znakova.</li></ul></td><td data-label="Kursevi"><span class="hr-muted">nijedan</span></td></tr>
+  </tbody>
+</table>
+</div>
+</div>
+</body>
+</html>

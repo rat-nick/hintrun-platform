@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Nacrt zadatka · hintrun") }}{% endblock %}
+{% block main_attrs %} class="hr-main"{% endblock %}
+
+{% block head %}
+{% if refresh_seconds %}
+{# Polling needs JavaScript; without it a meta refresh still works (FR-48, D10).
+   htmx is loaded only while the page waits. #}
+<noscript><meta http-equiv="refresh" content="{{ refresh_seconds }}"></noscript>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if refresh_seconds %}<script src="{{ url_for('static', filename='draft-panel.js') }}" defer></script>{% endif %}{% endblock %}
+
+{#
+  FR-90. One draft. Context the route must pass: d (DraftView), from_class (TeacherClass
+  or None), poll_url, currency, refresh_seconds (int while the draft waits, else None).
+  The body is _draft.html, which the poll route also returns.
+  Language: Serbian, Latin script (D30), teachers addressed with "Vi".
+#}
+
+{% block content %}
+<div class="hr-stack">
+<div class="hr-pagehead">
+  <nav class="hr-crumbs" aria-label="{{ _("Putanja") }}"><ol><li><a href="{{ url_for('teacher.home') }}">{{ _("Kursevi") }}</a></li>{% if from_class %}<li><a href="{{ url_for('teacher.view_class', class_id=from_class.id) }}">{{ from_class.name }}</a></li>{% endif %}<li><span aria-current="page">{{ _("Nacrt zadatka") }}</span></li></ol></nav>
+  <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{{ _("Nacrt zadatka") }}</h1></div>
+</div>
+{% include "_draft.html" %}
+</div>
+{% endblock %}

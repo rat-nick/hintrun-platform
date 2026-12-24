@@ -1,0 +1,95 @@
+{#
+  The submit form's shared pieces, used by the assignment page (S-5) and the result page
+  (S-6, FR-72). Import with context: they read what the route passes to both pages
+  (code, languages, chosen_language, sent_length, wait_s, max_code_chars,
+  max_code_chars_text).
+  Language: Serbian, Latin script (D30), students addressed with "ti".
+#}
+
+{# ".py ili .txt", ".py, .asm ili .txt" #}
+{% macro or_list(items) -%}
+  {%- if items|length > 1 %}{{ _("%(items)s ili %(last)s", items=items[:-1]|join(", "), last=items[-1]) }}{% else %}{{ items|join("") }}{% endif -%}
+{%- endmacro %}
+
+{# `button` is the label of the page's own submit button, which too_soon names. #}
+{% macro error_text(code, button=_("Predaj rešenje")) -%}
+  {%- if code == "empty_code" -%}{{ _("Kod je prazan. Napiši rešenje ili izaberi fajl.") }}
+  {%- elif code == "code_too_long" -%}{{ _("Kod ima %(sent)s znakova, a može najviše %(max)s. Skrati ga pa predaj ponovo.", sent=sent_length, max=max_code_chars_text) }}
+  {%- elif code == "code_nul" -%}{{ _("U kodu je bio nevidljiv znak koji ne može da se sačuva, pa je uklonjen. Proveri kod i predaj ponovo.") }}
+  {%- elif code == "closed" -%}{{ _("Nastavnik je u međuvremenu zatvorio zadatak, pa rešenje nije predato. Tvoj kod je ostao ispod, da ga ne izgubiš.") }}
+  {%- elif code == "too_soon" -%}{{ _("Predaješ prebrzo. Sačekaj još %(wait)s s i klikni „%(button)s” ponovo.", wait=wait_s, button=button) }}
+  {%- elif code == "language" and not languages -%}{{ _("Za ovaj zadatak nije podešen nijedan jezik za predaju. Javi se nastavniku.") }}
+  {%- elif code == "language" and languages|length > 1 -%}{{ _("Ovaj jezik nije dozvoljen u ovom kursu. Izaberi jezik sa spiska i predaj ponovo.") }}
+  {%- elif code == "language" -%}{{ _("Nastavnik je u međuvremenu promenio jezike ovog kursa. Rešenje se sada predaje kao %(language)s. Proveri kod i predaj ponovo.", language=chosen_language.label) }}
+  {%- elif code == "file_type" -%}{{ _("Fajl mora da bude %(types)s.", types=or_list(chosen_language.upload_suffixes)) }}{% if chosen_language.name == "python" %} {{ _("U IDLE-u ga sačuvaj kao .py.") }}{% endif %}
+  {%- elif code == "file_text" -%}{{ _("Fajl ne može da se pročita kao tekst.") }} {% if chosen_language.name == "python" %}{{ _("Otvori ga u IDLE-u, sačuvaj ponovo kao .py i izaberi ga opet.") }}{% else %}{{ _("Sačuvaj ga ponovo kao običan tekst (UTF-8) i izaberi ga opet.") }}{% endif %}
+  {%- elif code == "file_empty" -%}{{ _("U fajlu nema koda. Izaberi fajl sa rešenjem.") }}
+  {%- else -%}{{ _("Fajl ima više od %(max)s znakova. Skrati kod pa izaberi fajl opet.", max=max_code_chars_text) }}
+  {%- endif -%}
+{%- endmacro %}
+
+{# FR-53. The editor script follows the choice, on change and on (re)load: highlighting
+   (data-highlight), the file endings the file field offers (data-accept) and
+   names (data-accept-text). `with_file`: the page has the file field of S-5.
+   Without JavaScript the server checks the file's ending against the language sent. #}
+{% macro language_picker(error, button=_("Predaj rešenje"), with_file=false) %}
+{% if languages|length > 1 %}
+<div class="hr-field{% if error == 'language' %} hr-field--error{% endif %}">
+  <label class="hr-field__label" for="language">{{ _("Jezik") }}</label>
+  {% if error == "language" %}<p class="hr-field__error" id="language-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Greška:") }} </span>{{ error_text(error, button) }}</span></p>{% endif %}
+  <select class="hr-select" id="language" name="language" data-editor-for="code"{% if with_file %} data-accept-for="file" data-accept-text-for="file-endings"{% endif %}{% if error == "language" %} aria-invalid="true" aria-describedby="language-err"{% endif %}>
+    {% for lang in languages %}
+    <option value="{{ lang.name }}" data-highlight="{{ lang.highlight }}" data-accept="{{ lang.upload_suffixes|join(',') }}" data-accept-text="{{ or_list(lang.upload_suffixes) }}"{% if lang.name == chosen_language.name %} selected{% endif %}>{{ lang.label }}</option>
+    {% endfor %}
+  </select>
+</div>
+{% endif %}
+{% endmacro %}
+
+{# The words of the editor's search and fold controls (ticket 103): the data-phrases of
+   every editor, the students' and the teachers' (ticket 104). #}
+{% macro editor_phrases() -%}
+{{ {
+  "Find": _("Traži"), "Replace": _("Zameni"), "next": _("sledeće"), "previous": _("prethodno"),
+  "all": _("sve"), "match case": _("razlikuj velika i mala slova"), "regexp": _("regularni izraz"),
+  "by word": _("cela reč"), "replace": _("zameni"), "replace all": _("zameni sve"), "close": _("zatvori"),
+  "current match": _("trenutno poklapanje"), "on line": _("u redu"),
+  "Go to line": _("Idi na red"), "go": _("idi"),
+  "Fold line": _("Sklopi red"), "Unfold line": _("Rasklopi red"),
+  "completion keyword": _("ključna reč"), "completion builtin": _("ugrađeno"), "completion yours": _("iz tvog koda"),
+  "Folded lines": _("Sklopljeni redovi"), "Unfolded lines": _("Rasklopljeni redovi"),
+  "folded code": _("sklopljeni kod"), "unfold": _("rasklopi"),
+}|tojson }}
+{%- endmacro %}
+
+{# The code editor with its help line (the call block) and the error of a refused
+   code. One newline after <textarea> on purpose: the parser eats exactly one, so code
+   that starts with an empty line would lose it.
+   draft.js saves the typed code as the student's draft on the server (FR-110), from the
+   route's draft_url, draft_save_ms, draft_pause_ms, draft_wait_ms, draft_after, draft_unsaved and
+   draft_age_s (_draft_context);
+   draft_note() shows how that went. Call it once per page: it loads both scripts. #}
+{% macro code_field(error, button=_("Predaj rešenje"), completion=false) %}
+{% set is_code_error = error in ["empty_code", "code_too_long", "code_nul"] %}
+<div class="hr-field hr-field--code{% if is_code_error %} hr-field--error{% endif %}">
+  <p class="hr-field__help" id="code-help">{{ caller() }} {{ _("Najviše %(max)s znakova.", max=max_code_chars_text) }}</p>
+  {% if is_code_error %}<p class="hr-field__error" id="code-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Greška:") }} </span>{{ error_text(error, button) }}</span></p>{% endif %}
+  <div class="hr-editor" data-student-editor{% if completion %} data-completion="on"{% endif %} data-label="{{ _('Kod rešenja') }}" data-phrases='{{ editor_phrases() }}' data-lang="{{ chosen_language.highlight }}" data-exit-text="{{ _('Pritisni Tab da izađeš iz editora.') }}" data-count-text="{{ _('{n} / {max} znakova') }}" data-number-locale="{{ _('sr-Latn-RS') }}">
+    <div class="hr-editor__frame">
+      <textarea class="hr-editor__input" id="code" name="code" rows="16" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" data-max="{{ max_code_chars }}" data-draft-url="{{ draft_url }}" data-draft-every="{{ draft_save_ms }}" data-draft-pause="{{ draft_pause_ms }}" data-draft-wait="{{ draft_wait_ms }}" data-draft-after="{{ draft_after }}"{% if draft_unsaved %} data-draft-unsaved{% endif %}{% if draft_age_s is not none %} data-draft-age="{{ draft_age_s }}"{% endif %}
+        aria-describedby="code-help code-keys{% if is_code_error %} code-err{% endif %}"{% if is_code_error %} aria-invalid="true"{% endif %}>
+{{ code }}</textarea>
+    </div>
+    <p class="hr-editor__bar"><span class="hr-editor__keys" id="code-keys">{{ _("<kbd>Tab</kbd> uvlači red · <kbd>Esc</kbd> pa <kbd>Tab</kbd> izlazi iz editora") }}</span><span class="hr-editor__count" data-count>{{ _("Najviše %(max)s znakova", max=max_code_chars_text) }}</span></p>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='draft.js') }}" defer></script>
+<script src="{{ url_for('static', filename='vendor/student-editor.min.js') }}" defer></script>
+{% endmacro %}
+
+{# FR-110: "Nacrt sačuvan pre N s" next to "Tvoj kod", beside an editor only. Hidden until
+   draft.js has something to say, so without JavaScript (nothing is saved) it is absent.
+   Not a live region: it changes every second. #}
+{% macro draft_note() %}
+<p class="hr-draftnote t-small" data-draft-note hidden data-saved="{{ _('Nacrt sačuvan pre {n} s') }}" data-saved-min="{{ _('Nacrt sačuvan pre {n} min') }}" data-saving="{{ _('Čuvam…') }}" data-failed="{{ _('Nacrt nije sačuvan') }}"><span class="hr-icon hr-icon--sm i i-check" aria-hidden="true" data-draft-icon></span><span data-draft-text></span></p>
+{% endmacro %}

@@ -1,0 +1,184 @@
+{% import "_peek.html" as peek %}
+{#
+  Macros shared by the teacher and admin pages. Import with
+    {% import "_staff.html" as staff_ui %}
+  Language: Serbian, Latin script (D30). Routes pass codes; the words live here.
+#}
+
+{# Password problems: the codes of passwords.PasswordProblem, plus "password_mismatch".
+   password_min and password_max are globals set from passwords.py in app.py. #}
+{% macro password_problem(code) -%}
+  {%- if code == "string_too_short" -%}{{ _("Lozinka mora imati najmanje %(n)s znakova.", n=password_min) }}
+  {%- elif code == "string_too_long" -%}{{ _("Lozinka može imati najviše %(n)s znakova.", n=password_max) }}
+  {%- elif code == "string_pattern_mismatch" -%}{{ _("Lozinka sme da sadrži samo ASCII znakove (slova bez kvačica, cifre, razmak i interpunkciju), bez zareza, tačka-zareza i uspravne crte (|).") }}
+  {%- elif code == "password_blank" -%}{{ _("Lozinka ne sme da se sastoji samo od razmaka.") }}
+  {%- elif code == "password_mismatch" -%}{{ _("Lozinke se ne poklapaju.") }}
+  {%- else -%}{{ _("Lozinka nije ispravna.") }}
+  {%- endif -%}
+{%- endmacro %}
+
+{# PasswordRules (design system): the rules shown before the first keystroke. After a
+   refusal, the rule that broke gets is-broken, a different icon and hidden text. The
+   server reports one code per refusal: string_pattern_mismatch covers both the ASCII
+   rule and the forbidden-separators rule, so it marks both. `different` adds the
+   change-form rule that the new password differs from the current one. `for_staff`
+   gives the Vi-form wording for T-5 (a teacher choosing a password for someone else):
+   no "Nova" in the title and no memory tip for a student. #}
+{% macro password_rules(problem=none, different=false, id="pravila", for_staff=false) -%}
+{% set pattern_broken = problem == "string_pattern_mismatch" %}
+{% set length_broken = problem in ("string_too_short", "string_too_long") %}
+{% set same_broken = problem == "same_as_current" %}
+{% macro rule(broken) -%}
+  {%- if broken -%}<li class="is-broken"><span class="hr-icon hr-icon--sm i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Ovo pravilo nije ispunjeno:") }} </span>{{ caller() }}</span></li>
+  {%- else -%}<li><span class="hr-icon hr-icon--sm i i-dot" aria-hidden="true"></span><span>{{ caller() }}</span></li>
+  {%- endif -%}
+{%- endmacro %}
+<div class="hr-rules" id="{{ id }}">
+  <p class="hr-rules__title">{% if for_staff %}{{ _("Lozinka") }}{% else %}{{ _("Nova lozinka") }}{% endif %} {{ _("mora da:") }}</p>
+  <ul>
+    {% call rule(length_broken) %}{{ _("ima od %(low)s do %(high)s znakova", low=password_min, high=password_max) }}{% endcall %}
+    {% call rule(pattern_broken) %}{{ _("ima samo slova bez kvačica (a–z, A–Z), cifre, razmake i znake interpunkcije") }}{% endcall %}
+    {% call rule(pattern_broken) %}{{ _("nema zarez <kbd>,</kbd>, tačku i zarez <kbd>;</kbd> ni uspravnu crtu <kbd>|</kbd>") }}{% endcall %}
+    {% if problem == "password_blank" %}{% call rule(true) %}{{ _("nije sastavljena samo od razmaka") }}{% endcall %}{% endif %}
+    {% if different %}{% call rule(same_broken) %}{{ _("bude drugačija od trenutne lozinke") }}{% endcall %}{% endif %}
+  </ul>
+  {% if not for_staff %}<p style="margin-top: var(--space-2)" class="hr-muted">{{ _("Najlakše se pamti nekoliko reči sa razmacima između njih.") }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{# The two fields of a staff password reset (T-5, A-2, A-3), with their errors. The
+   fields always start empty: a typed password is never sent back into the page.
+   Needs the rules block above it with id "pravila". #}
+{% macro new_password_fields(problem) -%}
+{% set err_field = "ponovi" if problem == "password_mismatch" else "nova" %}
+{% set err_text = password_problem(problem) if problem else "" %}
+<div class="hr-field{% if problem and err_field == 'nova' %} hr-field--error{% endif %}">
+  <label class="hr-field__label" for="nova">{{ _("Nova lozinka") }}</label>
+  {% if problem and err_field == "nova" %}<p class="hr-field__error" id="nova-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Greška:") }} </span>{{ err_text }}</span></p>{% endif %}
+  {% call peek.field() %}<input class="hr-input" id="nova" name="password" type="password" minlength="{{ password_min }}" maxlength="{{ password_max }}" autocomplete="new-password" required autofocus
+         aria-describedby="pravila{% if problem and err_field == 'nova' %} nova-err{% endif %}"{% if problem and err_field == "nova" %} aria-invalid="true"{% endif %}>{% endcall %}
+</div>
+<div class="hr-field{% if problem and err_field == 'ponovi' %} hr-field--error{% endif %}">
+  <label class="hr-field__label" for="ponovi">{{ _("Ponovite lozinku") }}</label>
+  {% if problem and err_field == "ponovi" %}<p class="hr-field__error" id="ponovi-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Greška:") }} </span>{{ err_text }}</span></p>{% endif %}
+  {% call peek.field() %}<input class="hr-input" id="ponovi" name="confirmation" type="password" maxlength="{{ password_max }}" autocomplete="new-password" required
+         {% if problem and err_field == "ponovi" %}aria-describedby="ponovi-err" aria-invalid="true"{% endif %}>{% endcall %}
+</div>
+{% if problem %}<p class="hr-muted t-small">{{ _("Iz bezbednosnih razloga su oba polja prazna. Unesite lozinku ponovo.") }}</p>{% endif %}
+{%- endmacro %}
+
+{# A staff password reset page below its heading (T-5, A-2, A-3). The caller block gives
+   the <dt>/<dd> rows that name the target. This panel is the confirmation step of
+   FR-40: it names the target and warns, and only its form carries confirm=1. Nothing
+   happens before that form is sent.
+     problem     None, or a password problem code
+     csrf        the CSRF token (macros do not see the page context)
+     action      where the form posts
+     back        "Otkaži" and the back button after success
+     back_label  words of that back button
+     warning     what the reset does, naming the target
+     done        true after the password was set; done_text says what happens next
+     hidden      extra non-secret fields to post (the admin's student reset: username) #}
+{% macro password_reset(problem, csrf, action, back, back_label, warning, done=false, done_text="", hidden={}) -%}
+<section class="hr-panel" aria-label="{{ _("Za koga") }}">
+  <dl class="hr-kv">{{ caller() }}</dl>
+</section>
+
+{% if done %}
+<div class="hr-stack--tight">
+  <div class="hr-alert hr-alert--success" role="status"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Lozinka je postavljena") }}</p><p>{{ done_text }}</p></div></div>
+  <div class="hr-actions"><a class="hr-btn hr-btn--secondary" href="{{ back }}"><span class="hr-icon i i-arrow-left" aria-hidden="true"></span>{{ back_label }}</a></div>
+</div>
+{% else %}
+<div class="hr-stack">
+  {% if problem %}
+  <div class="hr-errors" role="alert" aria-labelledby="err-t">
+    <p class="hr-errors__title" id="err-t"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Lozinka nije postavljena") }}</p>
+    <ul><li><a href="#{{ 'ponovi' if problem == 'password_mismatch' else 'nova' }}">{{ password_problem(problem) }}</a></li></ul>
+  </div>
+  {% endif %}
+  <div class="hr-alert hr-alert--info"><span class="hr-icon i i-key" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ warning }}</p></div></div>
+  {{ password_rules(problem, for_staff=true) }}
+  <form method="post" action="{{ action }}" class="hr-panel hr-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    {% for name, value in hidden.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <input type="hidden" name="confirm" value="1">
+    {{ new_password_fields(problem) }}
+    <div class="hr-actions"><button class="hr-btn hr-btn--primary" type="submit"><span class="hr-icon i i-key" aria-hidden="true"></span>{{ _("Postavi lozinku") }}</button><a href="{{ back }}">{{ _("Otkaži") }}</a></div>
+  </form>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{# The seven outcomes (Outcome component): the family sets the color, the icon and the
+   word name the exact outcome. #}
+{% macro outcome_tag(outcome) -%}
+  {%- if outcome == "passed" -%}<span class="hr-tag hr-tag--pass"><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("Prošao") }}</span>
+  {%- elif outcome == "failed" -%}<span class="hr-tag hr-tag--fail"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Pao") }}</span>
+  {%- elif outcome == "error" -%}<span class="hr-tag hr-tag--halt"><span class="hr-icon i i-octagon-alert" aria-hidden="true"></span>{{ _("Greška u programu") }}</span>
+  {%- elif outcome == "tle" -%}<span class="hr-tag hr-tag--halt"><span class="hr-icon i i-hourglass" aria-hidden="true"></span>{{ _("Prekoračeno vreme") }}</span>
+  {%- elif outcome == "mle" -%}<span class="hr-tag hr-tag--halt"><span class="hr-icon i i-memory-stick" aria-hidden="true"></span>{{ _("Prekoračena memorija") }}</span>
+  {%- elif outcome == "correct_mle" -%}<span class="hr-tag hr-tag--halt"><span class="hr-icon i i-memory-stick" aria-hidden="true"></span>{{ _("Tačan ispis, prekoračena memorija") }}</span>
+  {%- elif outcome == "compile_error" -%}<span class="hr-tag hr-tag--halt"><span class="hr-icon i i-octagon-alert" aria-hidden="true"></span>{{ _("Program nije preveden") }}</span>
+  {%- else -%}<span class="hr-tag hr-tag--halt"><span class="hr-icon i i-scroll-text" aria-hidden="true"></span>{{ _("Previše ispisa") }}</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{# "Provereno" means checked, not passed: it is never green and the score goes next to it. #}
+{% macro status_tag(status) -%}
+  {%- if status is none -%}<span class="hr-tag hr-tag--outline"><span class="hr-icon i i-circle-dashed" aria-hidden="true"></span>{{ _("Nije predato") }}</span>
+  {%- elif status == "queued" -%}<span class="hr-tag"><span class="hr-icon i i-clock" aria-hidden="true"></span>{{ _("Na čekanju") }}</span>
+  {%- elif status == "running" -%}<span class="hr-tag"><span class="hr-icon i i-loader" aria-hidden="true"></span>{{ _("Proverava se") }}</span>
+  {%- elif status == "done" -%}<span class="hr-tag"><span class="hr-icon i i-list-checks" aria-hidden="true"></span>{{ _("Provereno") }}</span>
+  {%- else -%}<span class="hr-tag hr-tag--outline"><span class="hr-icon i i-triangle-alert" aria-hidden="true"></span>{{ _("Greška pri proveri") }}</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro score(passed, total) -%}
+  {%- if total -%}{{ _("%(passed)s od %(total)s", passed=passed, total=total) }}{%- else -%}<span class="hr-muted">–</span>{%- endif -%}
+{%- endmacro %}
+
+{# Visible or hidden test. Teachers see both kinds (D39 is about students). #}
+{% macro visibility_tag(hidden) -%}
+  {%- if hidden -%}<span class="hr-tag"><span class="hr-icon i i-eye-off" aria-hidden="true"></span>{{ _("Skriven") }}</span>
+  {%- else -%}<span class="hr-tag hr-tag--outline"><span class="hr-icon i i-eye" aria-hidden="true"></span>{{ _("Vidljiv") }}</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{# The hint state of one attempt, as the HintRecord component words it. #}
+{% macro hint_state_tag(state) -%}
+  {%- if state == "shown" -%}<span class="hr-tag hr-tag--hint"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{{ _("Prikazan") }}</span>
+  {%- elif state == "rejected" -%}<span class="hr-tag hr-tag--rejected"><span class="hr-icon i i-shield-x" aria-hidden="true"></span>{{ _("Odbijen") }}</span>
+  {%- elif state == "failed" -%}<span class="hr-tag"><span class="hr-icon i i-circle-slash" aria-hidden="true"></span>{{ _("Nije napravljen") }}</span>
+  {%- elif state == "requested" -%}<span class="hr-tag"><span class="hr-icon i i-clock" aria-hidden="true"></span>{{ _("Tražen, bez saveta") }}</span>
+  {%- else -%}<span class="hr-tag hr-tag--outline"><span class="hr-icon i i-minus" aria-hidden="true"></span>{{ _("Nije tražen") }}</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro leak_reason(code) -%}
+  {%- if code == "code_block" -%}{{ _("blok koda") }}
+  {%- elif code == "long_code_line" -%}{{ _("dugačka linija koda") }}
+  {%- elif code == "reference_similarity" -%}{{ _("previše liči na rešenje") }}
+  {%- elif code is none -%}{{ _("bez razloga") }}
+  {%- else -%}{{ code }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro hint_error(code) -%}
+  {%- if code == "invalid_output" -%}{{ _("model je vratio neispravan odgovor") }}
+  {%- elif code == "provider_error" -%}{{ _("greška kod dobavljača") }}
+  {%- elif code == "timeout" -%}{{ _("isteklo vreme") }}
+  {%- else -%}{{ code }}
+  {%- endif -%}
+{%- endmacro %}
+
+{# FR-64: the teachers' better versions of one hint, under the model's, oldest first.
+   Never on a student page. `hints` is a list of TeacherHint. #}
+{% macro better_hints(hints) -%}
+{% for th in hints %}
+<div class="hr-betterhint">
+  <p class="hr-betterhint__head"><span class="hr-icon i i-pencil" aria-hidden="true"></span><span>{{ _("Bolji savet: %(teacher_name)s, %(updated_at)s", teacher_name=th.teacher_name, updated_at=th.updated_at|when_text) }}</span></p>
+  <p class="hr-betterhint__text">{{ th.text }}</p>
+</div>
+{% endfor %}
+{%- endmacro %}

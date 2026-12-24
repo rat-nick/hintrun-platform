@@ -1,0 +1,91 @@
+{#
+  The head every tab of the teacher's assignment page shares (FR-107, T-4): breadcrumb,
+  title, Otvoren/Zatvoren badge, meta line, the Više menu, the tab row and the notice
+  that follows a change. Include it first in the page's content block. Context:
+    assignment    TeacherAssignment
+    tab           "uzivo" | "tekst" | "submissions" | "hints"
+    changed       None, or "archived" | "restored" | "open_refused" | "no_tests" | "closed" (a redirect flag)
+    case_count, hidden_count   ints
+    lesson_text   "danas, 18. 12." or the date; None without a lesson date
+  The Više menu is a <details>: without JavaScript it is a list of buttons; menu.js
+  adds Escape and click-outside. A close answers with a notice carrying Poništi; menu.js
+  turns it into a toast that goes after 10 s, and without it the notice stays on the page.
+  Language: Serbian, Latin script (D30).
+#}
+<script src="{{ url_for('static', filename='assignment-head.js') }}" defer></script>
+{% set archived = assignment.archived_at is not none %}
+{% set visible_count = case_count - hidden_count %}
+{% set tabs = [
+  ("uzivo", url_for('teacher.view_assignment', assignment_id=assignment.id), _("Uživo")),
+  ("tekst", url_for('teacher.assignment_text', assignment_id=assignment.id), _("Tekst i testovi")),
+  ("submissions", url_for('teacher.list_assignment_submissions', assignment_id=assignment.id), _("Sve predaje")),
+  ("hints", url_for('teacher.list_assignment_hints', assignment_id=assignment.id), _("Saveti")),
+] %}
+
+<div class="hr-pagehead hr-pagehead--tight">
+  <nav class="hr-crumbs" aria-label="{{ _("Putanja") }}"><ol><li><a href="{{ url_for('teacher.home') }}">{{ _("Kursevi") }}</a></li><li><a href="{{ url_for('teacher.view_class', class_id=assignment.class_id) }}">{{ assignment.class_name }}</a></li><li><span aria-current="page">{{ assignment.title }}</span></li></ol></nav>
+  <div class="hr-pagehead__row hr-pagehead__row--center">
+    <div class="hr-pagehead__lead">
+      <h1 class="hr-pagehead__title">{{ assignment.title }}</h1>
+      {% if archived %}<span class="hr-tag"><span class="hr-icon i i-archive" aria-hidden="true"></span>{{ _("Arhiviran") }}</span>
+      {% elif assignment.open %}<span class="hr-tag"><span class="hr-icon i i-lock-open" aria-hidden="true"></span>{{ _("Otvoren") }}</span>
+      {% else %}<span class="hr-tag"><span class="hr-icon i i-lock" aria-hidden="true"></span>{{ _("Zatvoren") }}</span>{% endif %}
+      <div class="hr-pagehead__meta">
+        {% if lesson_text %}<span>{{ _("Čas: %(date)s", date=lesson_text) }}</span>{% endif %}
+        <span>{{ case_count }} {{ sr_plural(case_count, "test", "testa", "testova") }} ({{ visible_count }} {{ sr_plural(visible_count, "vidljiv", "vidljiva", "vidljivih") }}, {{ hidden_count }} {{ sr_plural(hidden_count, "skriven", "skrivena", "skrivenih") }})</span>
+        <span>{{ _("%(time)s ms po testu", time=assignment.time_limit_ms) }}</span>
+        <span>{{ _("%(memory)s MB memorije", memory=assignment.memory_limit_mb) }}</span>
+      </div>
+    </div>
+    {% if not archived %}
+    <div class="hr-pagehead__actions">
+      <details class="hr-more" data-menu>
+        <summary class="hr-btn hr-btn--secondary"><span class="hr-icon i i-ellipsis" aria-hidden="true"></span>{{ _("Više") }}<span class="hr-icon hr-icon--sm i i-chevron-down" aria-hidden="true"></span></summary>
+        <div class="hr-menu">
+          <a class="hr-menu__item" href="{{ url_for('teacher.edit_step', assignment_id=assignment.id, step='tekst') }}"><span class="hr-icon i i-pencil" aria-hidden="true"></span><span class="hr-menu__label">{{ _("Izmeni zadatak") }}</span></a>
+          <a class="hr-menu__item" href="{{ url_for('teacher.copy_assignment_to_class', assignment_id=assignment.id) }}"><span class="hr-icon i i-copy" aria-hidden="true"></span><span class="hr-menu__label">{{ _("Kopiraj u drugi kurs") }}</span></a>
+          <span class="hr-menu__sep" role="separator"></span>
+          <form method="post" action="{{ url_for('teacher.set_open', assignment_id=assignment.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="tab" value="{{ tab }}">
+            {% if assignment.open %}
+            <input type="hidden" name="open" value="0">
+            <button class="hr-menu__item hr-menu__item--danger" type="submit"><span class="hr-icon i i-lock" aria-hidden="true"></span><span class="hr-menu__label">{{ _("Zatvori za predaje") }}</span></button>
+            {% else %}
+            <input type="hidden" name="open" value="1">
+            <button class="hr-menu__item" type="submit"><span class="hr-icon i i-lock-open" aria-hidden="true"></span><span class="hr-menu__label">{{ _("Otvori za predaje") }}</span></button>
+            {% endif %}
+          </form>
+        </div>
+      </details>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<nav class="hr-coursetabs" aria-label="{{ _("Delovi zadatka") }}">
+  {% for key, href, label in tabs %}<a href="{{ href }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
+{% if changed == "closed" %}
+<div class="hr-alert hr-alert--success" role="status" data-toast><span class="hr-icon i i-lock" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Zadatak je zatvoren. Učenici više ne mogu da predaju.") }}</p></div>
+  <form method="post" action="{{ url_for('teacher.set_open', assignment_id=assignment.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <input type="hidden" name="open" value="1">
+    <input type="hidden" name="ponisti" value="1">
+    <button class="hr-btn hr-btn--secondary" type="submit">{{ _("Poništi") }}</button>
+  </form>
+</div>
+{% elif changed == "archived" %}
+<div class="hr-alert hr-alert--success" role="status"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Zadatak je arhiviran") }}</p><p>{{ _("Zatvoren je i učenici ga više ne vide. Statistika i predaje ostaju ovde, a zadatak nalazite pod filterom „Arhivirane” na stranici kursa.") }}</p></div></div>
+{% elif changed == "restored" %}
+<div class="hr-alert hr-alert--success" role="status"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Zadatak je vraćen iz arhive") }}</p><p>{% if assignment.first_opened_at %}{{ _("Učenici ga opet vide, ali je zatvoren. Otvorite ga kad želite da primate predaje.") }}{% else %}{{ _("Zatvoren je, a učenici ga ne vide dok ga prvi put ne otvorite.") }}{% endif %}</p></div></div>
+{% elif changed == "open_refused" %}
+<div class="hr-alert hr-alert--error" role="alert"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Zadatak nije otvoren") }}</p><p>{{ _("Zadatak je arhiviran. Prvo ga vratite iz arhive, pa ga onda otvorite.") }}</p></div></div>
+{% elif changed == "no_tests" %}
+<div class="hr-alert hr-alert--error" role="alert"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Zadatak nije otvoren") }}</p><p>{{ _("Zadatak još nema testova. Dodajte ih u izmeni zadatka, pa ga onda otvorite.") }}</p></div></div>
+{% elif archived %}
+<div class="hr-alert hr-alert--info"><span class="hr-icon i i-archive" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Zadatak je arhiviran: zatvoren je i učenici ga ne vide. Da biste ga otvorili, prvo ga vratite iz arhive.") }}</p></div></div>
+{% endif %}

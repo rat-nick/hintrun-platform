@@ -1,0 +1,79 @@
+<!-- @dsCard group="Screens" height=1700 -->
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScreenAssignment</title>
+<script src="../CodeEditor/editor.js" defer></script>
+</head>
+<body>
+<header class="hr-header"><div class="hr-header__inner">
+  <a class="hr-header__brand" href="#">hintrun</a>
+  <nav class="hr-header__nav" aria-label="Glavni meni"><a href="#" aria-current="page">Moji razredi</a></nav>
+  <div class="hr-header__who"><span class="hr-role">Učenik</span><span class="hr-header__name">Ana Jovanović</span>
+  <form method="post" action="#"><button class="hr-linkbtn" type="submit">Odjavi se</button></form></div>
+</div></header>
+<main class="hr-main hr-main--narrow">
+<div class="hr-pagehead">
+  <nav class="hr-crumbs" aria-label="Putanja"><ol><li><a href="#">Moji razredi</a></li><li><a href="#">3-2 Programiranje</a></li><li aria-current="page">Zbir cifara</li></ol></nav>
+  <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">Zbir cifara</h1></div>
+  <p class="hr-pagehead__meta"><span class="hr-tag hr-tag--info"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>Otvoren</span><span>3 pokušaja · poslednji: 5/8 testova</span></p>
+</div>
+<div class="hr-stack">
+<section class="hr-panel" aria-labelledby="z">
+  <div class="hr-panel__head"><h2 class="hr-panel__title" id="z">Zadatak</h2></div>
+  <p class="hr-plain">Sa standardnog ulaza učitava se ceo broj n (0 ≤ n ≤ 10^9).
+Ispiši zbir njegovih cifara.</p>
+</section>
+<section class="hr-panel" aria-labelledby="p">
+  <div class="hr-panel__head"><h2 class="hr-panel__title" id="p">Primer</h2><span class="hr-panel__sub">Test „Primer iz zadatka”</span></div>
+  <div class="hr-io-pair">
+    <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">Ulaz</span><span class="hr-io__meta">1 red</span></div><pre class="hr-io__body">
+4096</pre></div>
+    <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">Očekivani ispis</span><span class="hr-io__meta">1 red</span></div><pre class="hr-io__body">
+19</pre></div>
+  </div>
+</section>
+<section class="hr-panel" aria-labelledby="r">
+  <div class="hr-panel__head"><h2 class="hr-panel__title" id="r">Tvoje rešenje</h2></div>
+  <form method="post" action="#" class="hr-form">
+    <button type="submit" hidden></button>
+    <div class="hr-editor">
+      <label class="hr-field__label" for="code">Kod</label>
+      <p class="hr-field__help" id="code-help">Počinje od pokušaja 3. Izmeni ga i pošalji kao novi pokušaj.</p>
+      <div class="hr-editor__frame"><textarea class="hr-editor__input" id="code" name="code" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" data-max="20000" aria-describedby="code-help code-keys">
+# Zbir cifara broja
+n = int(input())
+zbir = 0
+while n > 0:
+    zbir += n % 10
+    n = n // 10
+print("Zbir cifara broja", n, "je", zbir, "i to je ceo rezultat")
+</textarea></div>
+      <p class="hr-editor__bar"><span class="hr-editor__keys" id="code-keys"><kbd>Tab</kbd> uvlači red · <kbd>Esc</kbd> pa <kbd>Tab</kbd> izlazi iz editora</span><span class="hr-editor__count" data-count>Najviše 20.000 znakova</span></p>
+    </div>
+    <div class="hr-actions"><button class="hr-btn hr-btn--primary" type="submit">Pošalji rešenje</button></div>
+  </form>
+  <details class="hr-disclosure">
+    <summary>Imaš fajl iz IDLE-a? Pošalji njega</summary>
+    <form method="post" action="#" enctype="multipart/form-data" class="hr-form" style="margin-top:12px">
+      <div class="hr-field"><label class="hr-field__label" for="f">Fajl sa rešenjem</label><p class="hr-field__help" id="fh">.py ili .txt, najviše 20.000 znakova. Šalje se tačno ono što je u fajlu.</p><input class="hr-file" id="f" name="file" type="file" accept=".py,.txt" aria-describedby="fh"></div>
+      <button class="hr-btn hr-btn--secondary" type="submit"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>Pošalji fajl</button>
+    </form>
+  </details>
+</section>
+<section class="hr-panel" aria-labelledby="a">
+  <div class="hr-panel__head"><h2 class="hr-panel__title" id="a">Moji pokušaji</h2><a href="#" class="hr-panel__sub">Svi pokušaji</a></div>
+  <div class="hr-table-wrap"><table class="hr-table hr-table--stack">
+    <thead><tr><th scope="col" class="hr-num">#</th><th scope="col">Vreme</th><th scope="col">Status</th><th scope="col">Testovi</th><th scope="col">Savet</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Pokušaj" class="hr-num"><a href="#">3</a></td><td data-label="Vreme">danas 10:42</td><td data-label="Status"><span class="hr-tag"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg>Provereno</span></td><td data-label="Testovi"><span class="hr-score--inline">5/8 <span class="hr-meter hr-meter--pass" aria-hidden="true"><span style="--v:62.5%"></span></span></span></td><td data-label="Savet"><svg aria-hidden="true" focusable="false" class="hr-icon hr-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg> da</td></tr>
+      <tr><td data-label="Pokušaj" class="hr-num"><a href="#">2</a></td><td data-label="Vreme">danas 10:31</td><td data-label="Status"><span class="hr-tag"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg>Provereno</span></td><td data-label="Testovi"><span class="hr-score--inline">2/8 <span class="hr-meter hr-meter--pass" aria-hidden="true"><span style="--v:25%"></span></span></span></td><td data-label="Savet"><span class="hr-muted">ne</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+</div>
+</main>
+</body>
+</html>

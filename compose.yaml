@@ -1,0 +1,141 @@
+# Development: `docker compose up -d postgres` is all you need.
+# Production: `docker compose --profile prod up -d` (docs/deployment.md). The worker is
+# not here on purpose: it needs the Docker daemon, which stays out of containers.
+
+x-logging: &rotated-logs
+  # Container output is kept briefly and rotated, so nothing lives on disk for long.
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: hintrun-postgres
+    restart: unless-stopped
+    logging: *rotated-logs
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hintrun}
+      POSTGRES_USER: ${POSTGRES_USER:-hintrun}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hintrun}
+    ports:
+      # Loopback only: the host worker and backups reach it, the internet cannot.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER:-hintrun} -d ${POSTGRES_DB:-hintrun}
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # --- production only ---
+
+  # Applies db/migrations, then exits. The app starts only after it succeeded (D41).
+  migrate:
+    profiles: [prod]
+    image: ghcr.io/amacneil/dbmate:2
+    logging: *rotated-logs
+    command: --no-dump-schema --migrations-dir /db/migrations up
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-hintrun}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-hintrun}?sslmode=disable
+    volumes:
+      - ./db/migrations:/db/migrations:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    profiles: [prod]
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.app
+    image: hintrun-app:latest
+    restart: unless-stopped
+    logging: *rotated-logs
+    # Only what the app needs. No OPENAI_API_KEY: the worker calls the LLM, not the app.
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-hintrun}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-hintrun}
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:?set FLASK_SECRET_KEY in .env}
+      SESSION_COOKIE_SECURE: "true"
+      HINTRUN_LOGGING__FORMAT: json
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_NAME: ${ADMIN_NAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      WEB_WORKERS: ${WEB_WORKERS:-2}
+      WEB_THREADS: ${WEB_THREADS:-4}
+      # FR-95: the waitlist form opens only when both are set in production's .env.
+      HINTRUN_WAITLIST__HOLDER_NAME: ${HINTRUN_WAITLIST__HOLDER_NAME:-}
+      HINTRUN_WAITLIST__HOLDER_EMAIL: ${HINTRUN_WAITLIST__HOLDER_EMAIL:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/login', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  nginx:
+    profiles: [prod]
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    logging: *rotated-logs
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./deploy/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      # nginx serves static files itself, so they never queue behind app requests.
+      - ./src/hintrun/static:/srv/static:ro
+      - letsencrypt:/etc/letsencrypt:ro
+      - certbot_webroot:/var/www/certbot:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    # nginx reads certificates only at start, so a renewed one needs a reload; every 6 h.
+    # The image renders the config template only when its entrypoint script runs, so the
+    # wrapper has to call that script itself.
+    command:
+      - sh
+      - -c
+      - 'while :; do sleep 6h; nginx -s reload; done & exec /docker-entrypoint.sh nginx -g "daemon off;"'
+
+  # Renews the certificate when it is within 30 days of expiry. The first certificate
+  # comes from deploy/init-letsencrypt.sh.
+  certbot:
+    profiles: [prod]
+    image: certbot/certbot:v4.0.0
+    restart: unless-stopped
+    logging: *rotated-logs
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot_webroot:/var/www/certbot
+    entrypoint:
+      - sh
+      - -c
+      - 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'
+
+volumes:
+  postgres_data:
+  letsencrypt:
+  certbot_webroot:

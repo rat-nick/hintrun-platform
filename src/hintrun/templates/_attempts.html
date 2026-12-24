@@ -1,0 +1,43 @@
+{#
+  The attempts table of S-5 and S-7 (FR-36). Macro arguments:
+    attempts   list of AttemptView (row: AttemptRow, when: str), newest first
+    show_language  name each attempt's language (FR-53); only when there is a choice
+  A hint counts as shown only if it passed the leak check; nothing here can tell a
+  rejected hint from no hint.
+#}
+{% macro attempts_table(attempts, caption, open_label, show_language=false) %}
+<div class="hr-table-wrap">
+  <table class="hr-table hr-table--stack">
+    <caption class="hr-sr">{{ caption }}</caption>
+    <thead><tr><th scope="col">{{ _("Pokušaj") }}</th><th scope="col">{{ _("Predato") }}</th>{% if show_language %}<th scope="col">{{ _("Jezik") }}</th>{% endif %}<th scope="col">{{ _("Status") }}</th><th scope="col">{{ _("Testovi") }}</th><th scope="col">{{ _("Savet") }}</th><th scope="col"><span class="hr-sr">{{ _("Rezultat") }}</span></th></tr></thead>
+    <tbody>
+      {% for a in attempts %}
+      <tr>
+        <th scope="row" data-label="{{ _('Pokušaj') }}">{{ a.row.attempt }}</th>
+        <td data-label="{{ _('Predato') }}">{{ a.when }}</td>
+        {% if show_language %}<td data-label="{{ _('Jezik') }}">{{ language_label(a.row.language) }}</td>{% endif %}
+        <td data-label="{{ _('Status') }}">
+          {% if a.row.status == "queued" %}<span class="hr-tag"><span class="hr-icon i i-clock" aria-hidden="true"></span>{{ _("Na čekanju") }}</span>
+          {% elif a.row.status == "running" %}<span class="hr-tag"><span class="hr-icon i i-loader" aria-hidden="true"></span>{{ _("Proverava se") }}</span>
+          {% elif a.row.status == "done" %}<span class="hr-tag"><span class="hr-icon i i-list-checks" aria-hidden="true"></span>{{ _("Provereno") }}</span>
+          {% else %}<span class="hr-tag hr-tag--outline"><span class="hr-icon i i-triangle-alert" aria-hidden="true"></span>{{ _("Greška pri proveri") }}</span>{% endif %}
+        </td>
+        <td data-label="{{ _('Testovi') }}">
+          {% if a.row.tests_total %}<span class="hr-score--inline"><span>{{ _("%(passed)s od %(total)s", passed=a.row.tests_passed, total=a.row.tests_total) }}</span><span class="hr-meter hr-meter--pass" aria-hidden="true"><span style="--v:{{ (a.row.tests_passed * 100 / a.row.tests_total)|round|int }}%"></span></span></span>
+          {% else %}<span class="hr-muted">–<span class="hr-sr"> {{ _("nema rezultata") }}</span></span>{% endif %}
+        </td>
+        <td data-label="{{ _('Savet') }}">
+          {% if a.row.hint_shown %}<span class="hr-tag hr-tag--outline"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{{ _("Prikazan") }}</span>
+          {% else %}<span class="hr-muted">{{ _("Nema saveta") }}</span>{% endif %}
+        </td>
+        <td data-label=""><a href="{{ url_for('student.view_results', submission_id=a.row.submission_id) }}">{{ open_label }}<span class="hr-sr"> {{ _("za pokušaj %(n)s", n=a.row.attempt) }}</span></a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{% macro attempts_empty() %}
+<div class="hr-empty"><span class="hr-icon i i-history" aria-hidden="true"></span><p class="hr-empty__title">{{ _("Još nema pokušaja") }}</p><p class="hr-empty__text">{{ _("Kad predaš rešenje, ovde se pojavljuju svi pokušaji i njihovi rezultati.") }}</p></div>
+{% endmacro %}

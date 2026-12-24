@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% import "_staff.html" as staff_ui %}
+{% block title %}{{ _("Saveti · %(title)s · hintrun", title=assignment.title) }}{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--stack"{% endblock %}
+
+{#
+  All hints of one assignment (FR-47), rejected and failed ones included (D40). Context:
+    assignment    TeacherAssignment
+    params        ListParams (url_args builds the links, so filters survive paging)
+    rows          list of HintRow for this page
+    total_rows    int, rows matching the filters over all pages
+    pages         int, at least 1
+    hidden_tests  set of the names of the assignment's hidden tests
+    show_language bool: name each hint's submission language: more than one configured, or the rows differ
+    teacher_hints dict hint id -> list of TeacherHint, the better hints (FR-64) of this page's rows
+    from_list     the form's `od` value that brings it back to this list
+  A plain GET form: it works without JavaScript. No export. Language: Serbian, Latin (D30).
+#}
+
+{% block content %}
+{% set f = params.filters %}
+{% set filtered = f|length > 0 %}
+
+{% include "_assignment_head.html" %}
+<p class="hr-muted">{{ total_rows }} {{ sr_plural(total_rows, "savet", "saveta", "saveta") }}{% if filtered %} {{ _("prema filterima") }}{% endif %}{% if f.get("test") %} · {{ _("samo za test") }} <strong>{{ f.get("test") }}</strong>{% endif %}</p>
+
+<form method="get" action="{{ url_for('teacher.list_assignment_hints', assignment_id=assignment.id) }}" class="hr-panel" style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: end">
+  <div class="hr-field">
+    <label class="hr-field__label" for="f-state">{{ _("Stanje") }}</label>
+    <select class="hr-select" id="f-state" name="state">
+      <option value="">{{ _("Sva") }}</option>
+      <option value="shown"{% if f.get("state") == "shown" %} selected{% endif %}>{{ _("Prikazan") }}</option>
+      <option value="rejected"{% if f.get("state") == "rejected" %} selected{% endif %}>{{ _("Odbijen") }}</option>
+      <option value="failed"{% if f.get("state") == "failed" %} selected{% endif %}>{{ _("Nije napravljen") }}</option>
+    </select>
+  </div>
+  <div class="hr-field">
+    <label class="hr-field__label" for="f-rating">{{ _("Ocena") }}</label>
+    <select class="hr-select" id="f-rating" name="rating">
+      <option value="">{{ _("Sve") }}</option>
+      <option value="up"{% if f.get("rating") == "up" %} selected{% endif %}>{{ _("Pomogao je") }}</option>
+      <option value="down"{% if f.get("rating") == "down" %} selected{% endif %}>{{ _("Nije pomogao") }}</option>
+      <option value="none"{% if f.get("rating") == "none" %} selected{% endif %}>{{ _("Bez ocene") }}</option>
+    </select>
+  </div>
+  <div class="hr-field">
+    <label class="hr-field__label" for="f-better">{{ _("Bolji savet") }}</label>
+    <select class="hr-select" id="f-better" name="better">
+      <option value="">{{ _("Svi") }}</option>
+      <option value="yes"{% if f.get("better") == "yes" %} selected{% endif %}>{{ _("Napisan") }}</option>
+      <option value="no"{% if f.get("better") == "no" %} selected{% endif %}>{{ _("Nije napisan") }}</option>
+    </select>
+  </div>
+  {% if f.get("test") %}<input type="hidden" name="test" value="{{ f.get('test') }}">{% endif %}
+  <div style="display: flex; gap: var(--space-2)">
+    <button class="hr-btn hr-btn--primary" type="submit">{{ _("Primeni") }}</button>
+    {% if filtered %}<a class="hr-btn hr-btn--secondary" href="{{ url_for('teacher.list_assignment_hints', assignment_id=assignment.id) }}">{{ _("Poništi filtere") }}</a>{% endif %}
+  </div>
+</form>
+
+{% if rows %}
+<div class="hr-table-wrap">
+  <table class="hr-table hr-table--stack">
+    <thead>
+      <tr>
+        <th scope="col">{{ _("Učenik") }}</th>
+        <th scope="col" class="hr-num">{{ _("Pokušaj") }}</th>
+        {% if show_language %}<th scope="col">{{ _("Jezik") }}</th>{% endif %}
+        <th scope="col">{{ _("Test") }}</th>
+        <th scope="col">{{ _("Stanje") }}</th>
+        <th scope="col">{{ _("Tekst saveta") }}</th>
+        <th scope="col">{{ _("Ocena") }}</th>
+        <th scope="col">{{ _("Vreme") }}</th>
+        <th scope="col">{{ _("Predaja") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr id="savet-{{ r.id }}">
+        <th scope="row" data-label="{{ _("Učenik") }}">{{ r.student_name }} <code class="hr-mono">{{ r.username }}</code></th>
+        <td data-label="{{ _("Pokušaj") }}" class="hr-num">{{ r.number }}</td>
+        {% if show_language %}<td data-label="{{ _("Jezik") }}">{{ language_label(r.language) }}</td>{% endif %}
+        <td data-label="{{ _("Test") }}">{% if r.target_test %}{{ r.target_test }}{% if r.target_test in hidden_tests %} {{ staff_ui.visibility_tag(true) }}{% endif %}{% else %}<span class="hr-muted">–</span>{% endif %}</td>
+        <td data-label="{{ _("Stanje") }}">
+          {{ staff_ui.hint_state_tag(r.state) }}
+          {% if r.state == "rejected" %}<br><span class="hr-muted">{{ _("Pravilo: %(leak_check_reason)s. Nije prikazan učeniku.", leak_check_reason=staff_ui.leak_reason(r.leak_check_reason)) }}</span>
+          {% elif r.state == "failed" %}<br><span class="hr-muted">{{ _("Razlog: %(error_reason)s. Nije prikazan učeniku.", error_reason=staff_ui.hint_error(r.error_reason)) }}</span>{% endif %}
+        </td>
+        <td data-label="{{ _("Tekst saveta") }}">{% if r.state != "failed" and r.text %}{{ r.text|hint_html }}
+          {{ staff_ui.better_hints(teacher_hints.get(r.id, [])) }}
+          <p style="margin-top: var(--space-2)"><a href="{{ url_for('teacher.better_hint', hint_id=r.id, od=from_list, **params.url_args()) }}"><span class="hr-icon i i-pencil" aria-hidden="true"></span>{{ _("Bolji savet") }}<span class="hr-sr"> {{ _("za savet %(number)s. pokušaja", number=r.number) }}</span></a></p>
+          {% else %}<span class="hr-muted">–</span>{% endif %}</td>
+        <td data-label="{{ _("Ocena") }}">{% if r.rating == "helpful" %}<span class="hr-tag hr-tag--outline"><span class="hr-icon i i-thumbs-up" aria-hidden="true"></span>{{ _("Pomogao je") }}</span>{% elif r.rating == "not_helpful" %}<span class="hr-tag hr-tag--outline"><span class="hr-icon i i-thumbs-down" aria-hidden="true"></span>{{ _("Nije pomogao") }}</span>{% else %}<span class="hr-muted">–</span>{% endif %}</td>
+        <td data-label="{{ _("Vreme") }}">{{ r.created_at|when_text }}</td>
+        <td data-label="{{ _("Predaja") }}"><a href="{{ url_for('teacher.view_submission', submission_id=r.submission_id) }}">{{ _("Otvori") }}<span class="hr-sr"> {{ _("predaju %(number)s. pokušaja", number=r.number) }}</span></a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pages > 1 %}
+<nav class="hr-pagehead__actions" aria-label="{{ _("Strane") }}">
+  {% if params.page > 1 %}<a class="hr-btn hr-btn--secondary" rel="prev" href="{{ url_for('teacher.list_assignment_hints', assignment_id=assignment.id, **params.url_args(page=params.page - 1)) }}">{{ _("Prethodna") }}</a>{% endif %}
+  <span class="hr-muted">{{ _("Strana %(page)s od %(pages)s", page=params.page, pages=pages) }}</span>
+  {% if params.page < pages %}<a class="hr-btn hr-btn--secondary" rel="next" href="{{ url_for('teacher.list_assignment_hints', assignment_id=assignment.id, **params.url_args(page=params.page + 1)) }}">{{ _("Sledeća") }}</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="hr-empty">
+  <span class="hr-icon i i-lightbulb" aria-hidden="true"></span>
+  <p class="hr-empty__title">{% if filtered %}{{ _("Nijedan savet ne odgovara filterima.") }}{% else %}{{ _("Još nema saveta.") }}{% endif %}</p>
+  <p class="hr-empty__text">{% if filtered %}{{ _("Promenite ili poništite filtere.") }}{% else %}{{ _("Saveti se pojavljuju ovde čim učenici zatraže savet.") }}{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}

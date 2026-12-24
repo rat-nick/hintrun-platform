@@ -1,0 +1,51 @@
+<!-- @dsCard group="Hints" height=1160 -->
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HintPanel</title>
+</head>
+<body>
+<div class="hr-demo" style="max-width:760px">
+<div><p class="hr-demo__label">can ask</p>
+<section class="hr-hint" aria-labelledby="h1">
+  <h2 class="hr-hint__head" id="h1"><span class="hr-hint__badge"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>Savet</h2>
+  <p class="hr-hint__text">Savet ti kaže gde je problem, a ne daje rešenje. Za ovaj pokušaj možeš dobiti jedan.</p>
+  <form method="post" action="#" class="hr-hint__actions">
+    <button class="hr-btn hr-btn--secondary" type="submit"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Zatraži savet</button>
+    <span class="hr-hint__quota">Danas ti je ostalo <strong>17 od 20</strong> saveta.</span>
+  </form>
+</section></div>
+<div><p class="hr-demo__label">asked, waiting (page reloads)</p>
+<div class="hr-wait" role="status"><span class="hr-wait__dots" style="--phase:-300ms" aria-hidden="true"><i></i><i></i><i></i></span><div><p class="hr-wait__title">Savet se piše…</p><p class="hr-wait__text">Obično traje do 15 sekundi. Stranica se sama osvežava.</p></div></div></div>
+<div><p class="hr-demo__label">hint shown, not rated yet</p>
+<section class="hr-hint hr-hint--shown" aria-labelledby="h2">
+  <h2 class="hr-hint__head" id="h2"><span class="hr-hint__badge"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>Savet</h2>
+  <p class="hr-hint__text">Šta se desi kad je ulaz prazan red? Funkcija <span class="hr-mono">int()</span> ne može da pretvori prazan tekst u broj. Proveri ulaz pre pretvaranja.</p>
+  <p class="hr-hint__meta">Odnosi se na test 4, „Prazan unos”.</p>
+  <div class="hr-rate">
+    <p class="hr-rate__q" id="rq">Da li ti je savet pomogao?</p>
+    <form method="post" action="#" aria-labelledby="rq">
+      <button class="hr-btn hr-btn--secondary hr-btn--small" type="submit" name="rating" value="up"><svg aria-hidden="true" focusable="false" class="hr-icon hr-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/><path d="M7 10v12"/></svg>Pomogao je</button>
+      <button class="hr-btn hr-btn--secondary hr-btn--small" type="submit" name="rating" value="down"><svg aria-hidden="true" focusable="false" class="hr-icon hr-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/><path d="M17 14V2"/></svg>Nije pomogao</button>
+    </form>
+  </div>
+</section></div>
+<div><p class="hr-demo__label">hint shown, rated (final)</p>
+<section class="hr-hint hr-hint--shown" aria-labelledby="h3">
+  <h2 class="hr-hint__head" id="h3"><span class="hr-hint__badge"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>Savet</h2>
+  <p class="hr-hint__text">Tvoj program je tačan za većinu brojeva. Razmisli šta petlja radi kada je broj od početka jednak nuli.</p>
+  <p class="hr-hint__meta">Odnosi se na jedan od skrivenih testova.</p>
+  <div class="hr-rate"><p class="hr-rate__done"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/><path d="M7 10v12"/></svg>Tvoja ocena: pomogao je. Hvala!</p></div>
+</section></div>
+<div><p class="hr-demo__label">all passed · already solved · daily limit · unavailable</p>
+<div class="hr-stack--tight">
+<section class="hr-hint hr-hint--quiet"><p class="hr-hint__head"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>Svi testovi su prošli, savet ti ne treba.</p></section>
+<section class="hr-hint hr-hint--quiet"><p class="hr-hint__head"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>Ovaj zadatak je već rešen u pokušaju 4.</p><p class="hr-hint__text">Za rešene zadatke saveti se ne daju. Ako želiš, slobodno vežbaj dalje.</p></section>
+<section class="hr-hint hr-hint--quiet"><p class="hr-hint__head"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Svih 20 saveta za danas je iskorišćeno.</p><p class="hr-hint__text">Novi saveti stižu posle ponoći. Do tada probaj sa porukom o grešci iznad.</p></section>
+<section class="hr-hint hr-hint--quiet"><p class="hr-hint__head"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/></svg>Savet za ovaj pokušaj nije dostupan.</p><p class="hr-hint__text">Potraži grešku uz pomoć testova i poruke iznad, ili pošalji izmenjeno rešenje i zatraži savet za njega.</p></section>
+</div></div>
+</div>
+</body>
+</html>

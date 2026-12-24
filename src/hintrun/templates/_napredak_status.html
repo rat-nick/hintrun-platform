@@ -1,0 +1,9 @@
+{# FR-104: the live line beside the controls; a closed assignment says so here instead (FR-107). Rendered in the page head and again, as an
+   out-of-band swap, with every refresh of the grid. "osveženo pre N s" counts up in
+   napredak-live.js from the server's clock reading in data-at. #}
+<span id="nap-status" role="status" class="hr-nap-status"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% if assignment is defined and not assignment.open %}<span class="hr-nap-status__dot hr-nap-status__dot--closed" aria-hidden="true"></span><strong>{{ _("Zatvoren") }}</strong> <span class="hr-muted">{{ _("nove predaje se ne primaju") }}</span>
+  {% elif refresh %}<span class="hr-nap-status__dot" aria-hidden="true"></span><strong>{{ _("Uživo") }}</strong>
+  <span class="hr-muted">{{ _("osveženo pre") }} <span data-at="{{ now_epoch }}">0</span> {{ _("s") }}</span>
+  {% else %}<span class="hr-muted">{{ _("Osvežavanje je isključeno") }}</span>{% endif %}
+</span>

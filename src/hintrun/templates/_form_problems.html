@@ -1,0 +1,81 @@
+{# FR-114: the error texts of the assignment form, for the page and for the autosave answer
+   (_autosave_result.html). Imported with context: they read the limits the route passes. #}
+{% macro field_problem(code) -%}
+  {%- if code == "title_missing" -%}{{ _("Unesite naslov.") }}
+  {%- elif code == "title_too_long" -%}{{ _("Naslov je predugačak (najviše 255 znakova).") }}
+  {%- elif code == "description_too_long" -%}{{ _("Tekst zadatka je predugačak.") }}
+  {%- elif code == "reference_too_long" -%}{{ _("Rešenje je predugačko.") }}
+  {%- elif code == "reference_language_invalid" -%}{{ _("Izaberite jezik rešenja sa spiska.") }}
+  {%- elif code == "time_invalid" -%}{{ _("Vremensko ograničenje mora biti ceo pozitivan broj milisekundi.") }}
+  {%- elif code == "time_too_high" -%}{{ _("Vremensko ograničenje može biti najviše %(max_time_ms)s ms.", max_time_ms=max_time_ms) }}
+  {%- elif code == "time_too_low" -%}{{ _("Vremensko ograničenje ne može biti manje od %(min_time_ms)s ms: pokretanje Pythona samo troši deo tog vremena, pa bi i tačna rešenja povremeno prekoračila.", min_time_ms=min_time_ms) }}
+  {%- elif code == "memory_too_low" -%}{{ _("Memorijsko ograničenje ne može biti manje od %(min_memory_mb)s MB: manja vrednost se ne može pouzdano izmeriti.", min_memory_mb=min_memory_mb) }}
+  {%- elif code == "memory_invalid" -%}{{ _("Memorijsko ograničenje mora biti ceo pozitivan broj megabajta.") }}
+  {%- elif code == "memory_too_high" -%}{{ _("Memorijsko ograničenje može biti najviše %(max_memory_mb)s MB.", max_memory_mb=max_memory_mb) }}
+  {%- elif code == "lesson_date_invalid" -%}{{ _("Datum časa nije ispravan. Izaberite dan u kalendaru ili ostavite polje prazno.") }}
+  {%- elif code == "lesson_date_missing_open" -%}{{ _("Zadatak je otvoren za predaje, pa mora imati datum časa. Izaberite dan.") }}
+  {%- elif code == "tests_locked_meanwhile" -%}{{ _("Dok ste menjali zadatak, neko je predao rešenje, pa se testovi više ne mogu menjati. Ostale izmene nisu sačuvane; sačuvajte ponovo.") }}
+  {%- elif code == "open_no_text" -%}{{ _("Zadatak se ne može otvoriti bez teksta. Napišite ga u koraku Tekst.") }}
+  {%- elif code == "open_no_tests" -%}{{ _("Zadatak se ne može otvoriti bez testova. Dodajte ih u koraku Rešenje i testovi.") }}
+  {%- else -%}{{ _("Neispravna vrednost.") }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro web_problem(p) -%}
+  {%- if p.code == "sql_missing" -%}{{ _("Unesite SQL baze: bez njega aplikacija nema podatke.") }}
+  {%- elif p.code == "sql_too_long" -%}{{ _("SQL baze je predugačak (najviše %(max_sql_chars_text)s znakova).", max_sql_chars_text=max_sql_chars_text) }}
+  {%- elif p.code == "upload_type" -%}{{ _("Fajl mora da ima nastavak .sql.") }}
+  {%- elif p.code == "upload_too_long" -%}{{ _("Fajl je predugačak (najviše %(max_sql_chars_text)s znakova).", max_sql_chars_text=max_sql_chars_text) }}
+  {%- elif p.code == "cases_db_check" -%}{{ _("Upit u „db_check” ne radi na SQL-u baze: %(detail)s", detail=p.detail) }}
+  {%- elif p.code == "upload_text" -%}{{ _("Fajl ne može da se pročita kao tekst. Sačuvajte ga kao UTF-8 i izaberite ga ponovo.") }}
+  {%- elif p.code == "sql_invalid" -%}{{ _("SQL baze nije prošao proveru (SQLite): %(detail)s", detail=p.detail) }}
+  {%- elif p.code == "sql_unconfirmed" -%}{{ _("SQL nije mogao da se proveri na vreme (server je zauzet ili je SQL veoma spor). Pokušajte ponovo; ako se ponavlja, skratite SQL.") }}
+  {%- elif p.code == "cases_missing" -%}{{ _("Unesite testove u YAML-u.") }}
+  {%- elif p.code == "cases_yaml" -%}{{ _("Testovi nisu ispravan YAML: %(detail)s", detail=p.detail) }}
+  {%- elif p.code == "cases_shape" -%}{{ _("Testovi moraju biti YAML sa spiskom „cases”.") }}
+  {%- elif p.code == "cases_database" -%}{{ _("Baza se ne piše u testovima: izbacite ključ „database” i SQL stavite u polje „SQL baze” iznad.") }}
+  {%- elif p.code == "cases_kind" -%}{{ _("Ključ „kind” može da bude samo http, ili ga izostavite.") }}
+  {%- elif p.code == "file_too_long" -%}{{ _("Testovi su predugački (najviše %(max_test_file_kb)s KB).", max_test_file_kb=max_test_file_kb) }}
+  {%- elif p.code == "file_invalid" -%}{{ _("Testovi nisu ispravni: %(detail)s", detail=p.detail) }}
+  {%- else -%}{{ _("Neispravna vrednost.") }}
+  {%- endif -%}
+{%- endmacro %}
+
+{# The id of the input a web problem belongs to. #}
+{% macro web_field_of(p) -%}
+  {%- if p.code.startswith("upload_") -%}sql-fajl{%- elif p.field == "sql" -%}sql{%- else -%}testovi-yaml{%- endif -%}
+{%- endmacro %}
+
+{# The id of the input a field-level code belongs to; "testovi-h" (the tests heading) for the rest. #}
+{% macro field_of(code) -%}
+  {%- if code.startswith("title_") -%}naslov
+  {%- elif code.startswith("description_") -%}opis
+  {%- elif code == "reference_too_long" -%}ref
+  {%- elif code == "reference_language_invalid" -%}{% if languages %}ref-jezik{% else %}ref{% endif %}
+  {%- elif code.startswith("time_") -%}vreme
+  {%- elif code.startswith("memory_") -%}mem
+  {%- elif code.startswith("lesson_date_") -%}datum-casa
+  {%- elif code.startswith("open_") -%}spremno-h
+  {%- else -%}testovi-h
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro case_problem(code) -%}
+  {%- if code == "no_cases" -%}{{ _("Dodajte bar jedan test.") }}
+  {%- elif code == "too_many_cases" -%}{{ _("Previše testova (najviše 100).") }}
+  {%- elif code == "name_missing" -%}{{ _("Unesite naziv testa.") }}
+  {%- elif code == "name_too_long" -%}{{ _("Naziv je predugačak (najviše 100 znakova).") }}
+  {%- elif code == "name_duplicate" -%}{{ _("Ovaj naziv već ima drugi test. Nazivi moraju biti različiti.") }}
+  {%- elif code == "input_too_long" -%}{{ _("Ulaz je predugačak (najviše 1000 znakova).") }}
+  {%- elif code == "expected_too_long" -%}{{ _("Očekivani izlaz je predugačak (najviše 1000 znakova).") }}
+  {%- else -%}{{ _("Neispravan test.") }}
+  {%- endif -%}
+{%- endmacro %}
+
+{# Which input of a case a case-level code belongs to: name, input, expected. #}
+{% macro case_part(code) -%}
+  {%- if code.startswith("name_") -%}name
+  {%- elif code == "input_too_long" -%}input
+  {%- elif code == "expected_too_long" -%}expected
+  {%- endif -%}
+{%- endmacro %}

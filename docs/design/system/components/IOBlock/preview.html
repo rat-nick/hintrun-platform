@@ -1,0 +1,30 @@
+<!-- @dsCard group="Code" height=520 -->
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IOBlock</title>
+</head>
+<body>
+<div class="hr-demo" style="max-width:760px">
+<div><p class="hr-demo__label">S-5 example test: input and expected output</p>
+<div class="hr-io-pair">
+  <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">Ulaz</span><span class="hr-io__meta">1 red</span></div><pre class="hr-io__body">
+4096</pre></div>
+  <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">Očekivani ispis</span><span class="hr-io__meta">1 red</span></div><pre class="hr-io__body">
+19</pre></div>
+</div></div>
+<div><p class="hr-demo__label">T-5b: expected vs actual, first differing line marked; empty input</p>
+<div class="hr-io-pair">
+  <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">Ulaz</span></div><p class="hr-io__empty">(prazno: program ne dobija ulaz)</p></div>
+  <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">Očekivani ispis</span><span class="hr-io__meta">2 reda</span></div><pre class="hr-io__body">
+Zbir: 0
+Kraj</pre></div>
+  <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">Dobijeni ispis</span><span class="hr-io__meta">2 reda · razlika u redu 1</span></div><pre class="hr-io__body">
+<mark>Zbir:0</mark>
+Kraj</pre></div>
+</div></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}{{ _("hintrun: vežbanje programiranja uz savete bez rešenja") }}{% endblock %}
+{% block main_attrs %} class="hr-main hr-landing"{% endblock %}
+
+{#
+  The page a visitor who is not logged in gets at "/" (FR-94, ticket 109). It sells the
+  product to teachers and school leaders, so it addresses them with "Vi". Every claim is
+  true of the app today (the ticket lists the sources); do not add one without a source.
+  No JavaScript, no third-party resource.
+
+  The waitlist (FR-95, ticket 110), from waitlist_routes.render_landing:
+    waitlist_open   bool: the data holder is configured; otherwise one line, no form
+    thanks          bool: back from a signup (/?prijava=ok); the thank-you replaces the
+                    form and is the same for a new and a repeated email
+    values          dict of the typed text fields (email, name, institution, role,
+                    message), empty on a fresh page
+    consented       bool: the consent box was ticked
+    problems        dict field name -> problem code (waitlist.Problem); empty when fine
+    roles           the role codes in order; limits: max characters per text field
+#}
+
+{% macro problem_text(code) -%}
+  {%- if code == "email_missing" -%}{{ _("Upišite adresu e-pošte.") }}
+  {%- elif code == "email_invalid" -%}{{ _("Adresa e-pošte nije ispravna. Primer: ime@skola.rs.") }}
+  {%- elif code == "email_too_long" -%}{{ _("Adresa e-pošte je predugačka.") }}
+  {%- elif code == "name_missing" -%}{{ _("Upišite ime i prezime.") }}
+  {%- elif code == "name_too_long" -%}{{ _("Ime je predugačko (najviše %(n)s znakova).", n=limits.name) }}
+  {%- elif code == "institution_missing" -%}{{ _("Upišite školu ili fakultet.") }}
+  {%- elif code == "institution_too_long" -%}{{ _("Naziv ustanove je predugačak (najviše %(n)s znakova).", n=limits.institution) }}
+  {%- elif code == "role_missing" -%}{{ _("Izaberite ulogu.") }}
+  {%- elif code == "message_too_long" -%}{{ _("Poruka je predugačka (najviše %(n)s znakova).", n=limits.message) }}
+  {%- elif code == "consent_missing" -%}{{ _("Bez saglasnosti ne možemo da sačuvamo prijavu.") }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro role_text(code) -%}
+  {%- if code == "teacher" -%}{{ _("Nastavnik") }}
+  {%- elif code == "school_leadership" -%}{{ _("Rukovodstvo škole") }}
+  {%- elif code == "university" -%}{{ _("Univerzitet") }}
+  {%- else -%}{{ _("Drugo") }}
+  {%- endif -%}
+{%- endmacro %}
+
+{# The error line above a field and the attributes its control needs. #}
+{% macro field_error(name, id) -%}
+  {%- if problems[name] %}<p class="hr-field__error" id="{{ id }}-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Greška:") }} </span>{{ problem_text(problems[name]) }}</span></p>{% endif -%}
+{%- endmacro %}
+{% macro invalid(name, id) -%}
+  {%- if problems[name] %} aria-invalid="true" aria-describedby="{{ id }}-err"{% endif -%}
+{%- endmacro %}
+
+{% macro waitlist_fields() %}
+{% set ids = {"email": "lc-mail", "name": "lc-ime", "institution": "lc-ustanova", "role": "lc-uloga", "message": "lc-poruka", "consent": "lc-saglasnost"} %}
+{% if problems %}
+<div class="hr-errors hr-landing__after hr-landing__form" role="alert" aria-labelledby="lc-err-t">
+  <p class="hr-errors__title" id="lc-err-t"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Prijava nije sačuvana") }}</p>
+  <ul>{% for name, code in problems.items() %}<li><a href="#{{ ids[name] }}">{{ problem_text(code) }}</a></li>{% endfor %}</ul>
+</div>
+{% endif %}
+<form method="post" action="{{ url_for('waitlist.sign_up') }}#lista-cekanja" class="hr-form hr-landing__after hr-landing__form">
+  <div class="hr-landing__fields">
+    <div class="hr-field{% if problems.email %} hr-field--error{% endif %}">
+      <label class="hr-field__label" for="lc-mail">{{ _("E-pošta") }}</label>
+      {{ field_error("email", "lc-mail") }}
+      <input class="hr-input" id="lc-mail" name="email" type="email" value="{{ values.email }}" maxlength="{{ limits.email }}" autocomplete="email" spellcheck="false" required{{ invalid("email", "lc-mail") }}>
+    </div>
+    <div class="hr-field{% if problems.name %} hr-field--error{% endif %}">
+      <label class="hr-field__label" for="lc-ime">{{ _("Ime i prezime") }}</label>
+      {{ field_error("name", "lc-ime") }}
+      <input class="hr-input" id="lc-ime" name="name" value="{{ values.name }}" maxlength="{{ limits.name }}" autocomplete="name" required{{ invalid("name", "lc-ime") }}>
+    </div>
+    <div class="hr-field{% if problems.institution %} hr-field--error{% endif %}">
+      <label class="hr-field__label" for="lc-ustanova">{{ _("Škola ili fakultet") }}</label>
+      {{ field_error("institution", "lc-ustanova") }}
+      <input class="hr-input" id="lc-ustanova" name="institution" value="{{ values.institution }}" maxlength="{{ limits.institution }}" autocomplete="organization" required{{ invalid("institution", "lc-ustanova") }}>
+    </div>
+    <div class="hr-field{% if problems.role %} hr-field--error{% endif %}">
+      <label class="hr-field__label" for="lc-uloga">{{ _("Uloga") }}</label>
+      {{ field_error("role", "lc-uloga") }}
+      <select class="hr-select" id="lc-uloga" name="role" required{{ invalid("role", "lc-uloga") }}>
+        <option value=""{% if values.role not in roles %} selected{% endif %}>{{ _("Izaberite") }}</option>
+        {% for code in roles %}<option value="{{ code }}"{% if values.role == code %} selected{% endif %}>{{ role_text(code) }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="hr-field{% if problems.message %} hr-field--error{% endif %}">
+    <label class="hr-field__label" for="lc-poruka">{{ _("Poruka") }} <span class="hr-field__optional">{{ _("(nije obavezno)") }}</span></label>
+    {{ field_error("message", "lc-poruka") }}
+    <textarea class="hr-textarea" id="lc-poruka" name="message" rows="3" maxlength="{{ limits.message }}"{{ invalid("message", "lc-poruka") }}>
+{{ values.message }}</textarea>
+  </div>
+  <div class="hr-field{% if problems.consent %} hr-field--error{% endif %}">
+    <p class="hr-field__help" id="lc-saglasnost-help">{{ _("Ko ih čuva, koliko dugo i kako da ih obrišete piše u") }} <a href="{{ url_for('waitlist.privacy_notice') }}">{{ _("obaveštenju o privatnosti") }}</a>.</p>
+    {{ field_error("consent", "lc-saglasnost") }}
+    <label class="hr-check"><input type="checkbox" id="lc-saglasnost" name="consent" value="1"{% if consented %} checked{% endif %} required{% if problems["consent"] %} aria-invalid="true" aria-describedby="lc-saglasnost-help lc-saglasnost-err"{% else %} aria-describedby="lc-saglasnost-help"{% endif %}><span class="hr-check__text">{{ _("Slažem se da se ovi podaci čuvaju da bismo Vam se javili u vezi sa hintrunom.") }}</span></label>
+  </div>
+  <div>
+    {# Hidden inputs last: as the form's first children they would push the fields down (hr-form spacing). #}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {# A bot fills every field; a person never sees this one. #}
+    <div class="hr-landing__trap" aria-hidden="true"><label for="lc-web">Website</label><input id="lc-web" name="website" tabindex="-1" autocomplete="off"></div>
+    <button class="hr-btn hr-btn--primary" type="submit">{{ _("Prijavite se na listu čekanja") }}</button>
+  </div>
+</form>
+{% endmacro %}
+
+{% block head %}
+  {% set page_title = _("hintrun: vežbanje programiranja uz savete bez rešenja") %}
+  {% set page_description = _("Učenici predaju kod i za nekoliko sekundi dobijaju rezultat po svakom testu, a uz njega savet koji ne otkriva rešenje. Nastavnik vidi ceo razred i svaki pokušaj. Napravljeno za gimnazijske časove, bez e-pošte i telefona učenika.") %}
+  <meta name="description" content="{{ page_description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="hintrun">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ page_description }}">
+  {# https always: production is served only over https behind nginx, and the app does not read X-Forwarded-Proto. #}
+  <meta property="og:image" content="{{ url_for('static', filename='landing/rezultat.png', _external=True, _scheme='https') }}">
+  <meta property="og:image:alt" content="{{ _('Rezultat provere: koji testovi su prošli, a koji nisu, i savet koji ne otkriva rešenje.') }}">
+  <meta property="og:locale" content="{{ 'en_US' if page_language() == 'en' else 'sr_Latn_RS' }}">
+{% endblock %}
+
+{% block content %}
+<section class="hr-landing__hero" aria-labelledby="naslov">
+  <div class="hr-landing__intro">
+    <p class="hr-landing__eyebrow">hintrun</p>
+    <h1 class="hr-landing__title" id="naslov">{{ _("Vežbanje programiranja uz savete koji ne otkrivaju rešenje") }}</h1>
+    <p class="hr-landing__lead">{{ _("Učenik preda kod i odmah vidi koji testovi prolaze. Kad nešto ne radi, dobija savet o tome šta je pogrešno, a ne gotov odgovor. Nastavnik vidi kako ide celom razredu.") }}</p>
+    <div class="hr-actions">
+      <a class="hr-btn hr-btn--primary" href="#lista-cekanja">{{ _("Prijavite se na listu čekanja") }}</a>
+      <a class="hr-btn hr-btn--secondary" href="{{ url_for('auth.login') }}">{{ _("Prijava") }}</a>
+    </div>
+  </div>
+  <figure class="hr-landing__shot">
+    <img src="{{ url_for('static', filename='landing/rezultat.png') }}" width="1200" height="720" fetchpriority="high"
+         alt="{{ _('Rezultat provere: koji testovi su prošli, a koji nisu, i savet koji ne otkriva rešenje.') }}">
+    <figcaption>{{ _("Rezultat provere sa savetom (primer sa izmišljenim podacima).") }}</figcaption>
+  </figure>
+</section>
+
+<section class="hr-landing__section" aria-labelledby="kako">
+  <h2 class="hr-landing__h2" id="kako">{{ _("Kako radi") }}</h2>
+  <ol class="hr-landing__steps">
+    <li class="hr-panel">
+      <h3 class="hr-landing__h3">{{ _("Nastavnik zadaje zadatak") }}</h3>
+      <p>{{ _("Upisujete opis i probne primere: ulaz i očekivani izlaz. Primeri mogu biti vidljivi ili skriveni, a mogu se i nalepiti kao YAML.") }}</p>
+    </li>
+    <li class="hr-panel">
+      <h3 class="hr-landing__h3">{{ _("Učenik predaje rešenje") }}</h3>
+      <p>{{ _("Kod se pokreće u izolovanom okruženju bez mreže i sa ograničenjima, koje se posle pokretanja briše. Rezultat po svakom testu stiže za nekoliko sekundi.") }}</p>
+    </li>
+    <li class="hr-panel">
+      <h3 class="hr-landing__h3">{{ _("Savet kad test ne prolazi") }}</h3>
+      <p>{{ _("Učenik može da zatraži savet. On objašnjava šta nije u redu, a ne daje rešenje, i svaki savet se proverava pre nego što se prikaže. Učenik ga zatim oceni.") }}</p>
+    </li>
+  </ol>
+  {% if video_url %}
+  <figure class="hr-landing__shot">
+    <video controls preload="none" src="{{ video_url }}" aria-label="{{ _('Kratak snimak kako hintrun radi') }}"></video>
+  </figure>
+  {% endif %}
+</section>
+
+<section class="hr-landing__section" aria-labelledby="dobit">
+  <h2 class="hr-landing__h2" id="dobit">{{ _("Šta dobijaju nastavnici i učenici") }}</h2>
+  <div class="hr-grid-2">
+    <div class="hr-panel">
+      <h3 class="hr-landing__h3">{{ _("Nastavnici") }}</h3>
+      <ul class="hr-landing__list">
+        <li>{{ _("Ceo razred na jednoj tabeli: ko je rešio koji zadatak, a ko zapinje.") }}</li>
+        <li>{{ _("Svaki pokušaj učenika, sa kodom i rezultatom po testovima.") }}</li>
+        <li>{{ _("Svaki savet koji je učenik dobio. Možete da napišete bolji.") }}</li>
+        <li>{{ _("Zadatak pišete jednom, a testovi proveravaju svako rešenje na isti način.") }}</li>
+      </ul>
+    </div>
+    <div class="hr-panel">
+      <h3 class="hr-landing__h3">{{ _("Učenici") }}</h3>
+      <ul class="hr-landing__list">
+        <li>{{ _("Rezultat po svakom testu za nekoliko sekundi, bez čekanja na nastavnika.") }}</li>
+        <li>{{ _("Savet koji pokazuje pravac, a rešenje ostavlja učeniku.") }}</li>
+        <li>{{ _("Uređivač koda kao u pravim alatima: brojevi redova, bojenje koda, zagrade i pretraga.") }}</li>
+        <li>{{ _("Stranice na srpskom ili engleskom.") }}</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="hr-landing__section" aria-labelledby="jezici">
+  <h2 class="hr-landing__h2" id="jezici">{{ _("Jezici") }}</h2>
+  <p class="hr-landing__text">{{ _("Python, C, C++, NASM (asembler) i Flask veb aplikacije. Nastavnik za svaki razred bira koji jezici su dostupni, a stranice se prikazuju na srpskom ili engleskom.") }}</p>
+</section>
+
+<section class="hr-landing__section" aria-labelledby="privatnost">
+  <h2 class="hr-landing__h2" id="privatnost">{{ _("Privatnost i bezbednost") }}</h2>
+  <p class="hr-landing__text">{{ _("hintrun je pravljen za maloletne učenike.") }}</p>
+  <ul class="hr-landing__list hr-landing__list--wide">
+    <li>{{ _("Učenik je u sistemu samo korisničko ime koje dodeli škola i ime. Ne čuvamo e-poštu, telefon ni IP adresu učenika.") }}</li>
+    <li>{{ _("Imena učenika ne odlaze ni veštačkoj inteligenciji ni u zapise sistema, samo interna oznaka.") }}</li>
+    <li>{{ _("Učenikov kod se pokreće samo u izolovanom okruženju, bez mreže i sa ograničenjem memorije, procesora i vremena.") }}</li>
+    <li>{{ _("Savet se proverava pre prikaza, da ne bi otkrio rešenje.") }}</li>
+  </ul>
+</section>
+
+<section class="hr-landing__section" aria-labelledby="skole">
+  <h2 class="hr-landing__h2" id="skole">{{ _("Za škole i fakultete") }}</h2>
+  <p class="hr-landing__text">{{ _("hintrun se koristi na pravim časovima u jednoj gimnaziji od novembra 2026. Tražimo škole i fakultete koji žele da ga isprobaju sa svojim razredima.") }}</p>
+</section>
+
+<section class="hr-landing__section" id="lista-cekanja" aria-labelledby="lista">
+  <div class="hr-panel">
+    <h2 class="hr-landing__h2" id="lista">{{ _("Lista čekanja") }}</h2>
+    <p class="hr-landing__text">{{ _("Ostavite podatke i javićemo Vam se kad možete da počnete.") }}</p>
+    {% block waitlist_form %}
+    {% if thanks %}
+    <div class="hr-alert hr-alert--success hr-landing__after" role="status"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Hvala, prijava je primljena.") }}</p><p>{{ _("Javićemo Vam se na adresu koju ste upisali. Ako ste se ranije prijavili sa istom adresom, Vaši podaci su sada ažurirani.") }}</p></div></div>
+    {% elif waitlist_open %}
+    {{ waitlist_fields() }}
+    {% else %}
+    <p class="hr-muted hr-landing__after">{{ _("Uskoro ovde možete da se prijavite.") }}</p>
+    {% endif %}
+    {% endblock %}
+  </div>
+</section>
+
+<footer class="hr-landing__footer">
+  <span>hintrun</span>
+  <a href="{{ url_for('auth.login') }}">{{ _("Prijava za nastavnike i učenike") }}</a>
+</footer>
+{% endblock %}

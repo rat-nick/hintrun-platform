@@ -1,0 +1,56 @@
+{% from "_admin_status.html" import updated_line %}
+{# FR-111: the body of Pregled, the part htmx refreshes. Context: tiles (Tile), thresholds,
+   today (TodayCounts), updated_at (HH:MM:SS), refresh (seconds). No student appears here. #}
+<div id="pregled-live" class="hr-stack"
+     hx-get="{{ url_for('admin.pregled_live') }}" hx-trigger="every {{ refresh }}s [document.visibilityState=='visible']" hx-swap="outerHTML">
+  {% if live %}{{ updated_line(updated_at, refresh, oob=True) }}{% endif %}
+  {% for banner in banners %}
+  <section class="hr-alert hr-alert--error" aria-labelledby="problem-{{ loop.index }}-h">
+    <span class="hr-icon i i-octagon-alert" aria-hidden="true"></span>
+    <div class="hr-alert__body">
+      <h2 id="problem-{{ loop.index }}-h" class="hr-alert__title t-heading">{{ banner.title }}</h2>
+      <p>{{ banner.lead }}</p>
+      <p class="hr-alert__title">Šta da proverite</p>
+      <ol>{% for step in banner.steps %}<li>{{ step.text }}{% if step.link %}<a href="{{ step.link }}" target="_blank" rel="noopener noreferrer">{{ step.link|replace("https://", "") }}<span class="hr-icon hr-icon--sm i i-external-link" aria-hidden="true"></span></a>{% endif %}{% if step.code %}<code class="hr-mono">{{ step.code }}</code>{% endif %}</li>{% endfor %}</ol>
+      <p class="hr-muted">{{ banner.note }}</p>
+    </div>
+  </section>
+  {% endfor %}
+  <section aria-labelledby="stanje-h" class="hr-stack--tight">
+    <h2 id="stanje-h" class="t-heading">Stanje sistema</h2>
+    <div class="hr-health">
+      {% for tile in tiles %}
+      {% set tag = {"ok": "hr-tag--pass", "warn": "hr-tag--halt", "problem": "hr-tag--fail", "off": "hr-tag--outline"}[tile.status.level] %}
+      <article class="hr-panel hr-health__tile hr-health__tile--{{ tile.status.level }}">
+        <div class="hr-health__head"><h3 class="hr-health__title">{{ tile.title }}</h3><span class="hr-tag {{ tag }}"><span class="hr-icon i {{ tile.status.icon }}" aria-hidden="true"></span>{{ tile.status.word }}</span></div>
+        <p class="hr-health__big"><span class="hr-health__num">{{ tile.big }}</span> <span class="hr-muted">{{ tile.big_note }}</span></p>
+        {% if tile.share is not none %}<span class="hr-meter{% if tile.status.level == 'warn' %} hr-meter--fail{% endif %}" role="img" aria-label="Potrošeno {{ tile.share }}% limita" style="--v: {{ tile.share }}%"><span></span></span>{% endif %}
+        <div class="hr-health__lines">{% for line in tile.lines %}<p>{{ line }}</p>{% endfor %}</div>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="hr-muted">{{ thresholds }}</p>
+  </section>
+  <section class="hr-panel hr-stack--tight" aria-labelledby="greske-h">
+    <div class="hr-health__head"><h2 id="greske-h" class="t-heading">Greške sistema</h2><span class="hr-muted">Poslednjih {{ errors_days }} dana · iste greške su spojene u jedan red</span></div>
+    {% if errors %}
+    <table class="hr-table hr-table--stack">
+      <thead><tr><th scope="col">Kada</th><th scope="col">Gde</th><th scope="col">Poruka</th><th scope="col" class="hr-num">Puta</th></tr></thead>
+      <tbody>{% for e in errors %}
+        <tr><td data-label="Kada">{{ e.when }}</td><td data-label="Gde">{{ e.place }}</td><td data-label="Poruka">{{ e.message }}</td><td class="hr-num" data-label="Puta">{{ e.count }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    {% else %}
+    <p class="hr-muted">Nema grešaka u poslednjih {{ errors_days }} dana.</p>
+    {% endif %}
+  </section>
+  <section class="hr-panel hr-stack--tight" aria-labelledby="danas-h">
+    <div class="hr-health__head hr-health__head--link"><h2 id="danas-h" class="t-heading">Danas</h2><a class="hr-health__more" href="{{ url_for('admin.statistics_tab') }}">Sve brojke u Statistici<span class="hr-icon hr-icon--sm i i-chevron-right" aria-hidden="true"></span></a></div>
+    <dl class="hr-health__today">
+      <div><dt>Učenika predalo</dt><dd><span class="hr-health__num">{{ today.students }}</span> <span class="hr-muted">od {{ today.students_in_courses }}</span></dd></div>
+      <div><dt>Predaja</dt><dd><span class="hr-health__num">{{ today.submissions }}</span></dd></div>
+      <div><dt>Saveta prikazano</dt><dd><span class="hr-health__num">{{ today.hints_shown }}</span></dd></div>
+      <div><dt>Kurseva sa predajama</dt><dd><span class="hr-health__num">{{ today.courses }}</span> <span class="hr-muted">od {{ today.active_courses }}</span></dd></div>
+    </dl>
+  </section>
+</div>

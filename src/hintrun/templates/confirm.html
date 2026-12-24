@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{% if action == "archive_assignment" %}{{ _("Arhivirati zadatak?") }}{% elif action == "undo_ai_change" %}{{ _("Poništiti izmenu AI-ja?") }}{% elif action == "accept_solution" %}{{ _("Zameniti rešenje?") }}{% else %}{{ _("Deaktivirati kurs?") }}{% endif %} · hintrun{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--narrow" style="display: flex; flex-direction: column; gap: var(--space-5)"{% endblock %}
+
+{#
+  Confirmation of a destructive action (FR-40). Context the route must pass:
+    action      "archive_assignment" | "deactivate_class" | "undo_ai_change" | "accept_solution"
+    assignment  TeacherAssignment (archive_assignment, undo_ai_change, accept_solution)
+    plan        UndoPlan (undo_ai_change only): what undoing loses
+    cls         TeacherClass (deactivate_class only)
+    post_url    where the confirmed form goes: the same route as the first button
+    fields      dict of the non-secret fields to post again; confirm=1 is added here
+    back_url    where "Otkaži" leads
+  Password resets have no page here: their password form is their confirmation page,
+  so a typed password is never sent back into HTML.
+  Language: Serbian, Latin script (D30), teachers addressed with "Vi".
+#}
+
+{% block content %}
+<div class="hr-pagehead" style="margin-bottom: 0">
+  <nav class="hr-crumbs" aria-label="{{ _('Putanja') }}"><ol>
+    <li><a href="{{ url_for('teacher.home') }}">{{ _("Kursevi") }}</a></li>
+    {% if action in ("archive_assignment", "undo_ai_change", "accept_solution") %}
+    <li><a href="{{ url_for('teacher.view_class', class_id=assignment.class_id) }}">{{ assignment.class_name }}</a></li>
+    <li><a href="{{ back_url }}">{{ assignment.title }}</a></li>
+    <li><span aria-current="page">{% if action == "undo_ai_change" %}{{ _("Poništavanje") }}{% elif action == "accept_solution" %}{{ _("Zamena rešenja") }}{% else %}{{ _("Arhiviranje") }}{% endif %}</span></li>
+    {% else %}
+    <li><a href="{{ back_url }}">{{ cls.name }}</a></li>
+    <li><span aria-current="page">{{ _("Deaktiviranje") }}</span></li>
+    {% endif %}
+  </ol></nav>
+  <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{% if action == "archive_assignment" %}{{ _("Arhivirati zadatak?") }}{% elif action == "undo_ai_change" %}{{ _("Poništiti izmenu AI-ja?") }}{% elif action == "accept_solution" %}{{ _("Zameniti rešenje?") }}{% else %}{{ _("Deaktivirati kurs?") }}{% endif %}</h1></div>
+</div>
+
+<section class="hr-panel" aria-label="{{ _('Šta menjate') }}">
+  <dl class="hr-kv">
+    {% if action in ("archive_assignment", "undo_ai_change", "accept_solution") %}
+    <dt>{{ _("Zadatak") }}</dt><dd><strong>{{ assignment.title }}</strong></dd>
+    <dt>{{ _("Kurs") }}</dt><dd>{{ assignment.class_name }}</dd>
+    {% else %}
+    <dt>{{ _("Kurs") }}</dt><dd><strong>{{ cls.name }}</strong></dd>
+    <dt>{{ _("Učenika") }}</dt><dd>{{ cls.student_count }}</dd>
+    {% endif %}
+  </dl>
+</section>
+
+<div class="hr-alert hr-alert--info"><span class="hr-icon i {% if action in ("undo_ai_change", "accept_solution") %}i-history{% else %}i-archive{% endif %}" aria-hidden="true"></span><div class="hr-alert__body">
+  {% if action == "accept_solution" %}
+  <p>{{ _("Rešenje koje je napisao AI zamenjuje Vaše rešenje i jezik. Rešenje se zatim proverava na svim testovima. Izmenu možete da poništite u „Izmene AI”.") }}</p>
+  {% elif action == "undo_ai_change" %}
+  <p>{{ _("Korak se vraća na stanje pre ove izmene AI-ja. Izgubiće se i:") }}</p>
+  <ul>
+    {% if plan.edited_since %}<li>{{ _("sve što ste u ovom koraku sami promenili posle izmene AI-ja.") }}</li>{% endif %}
+    {% if plan.later_changes %}<li>{{ plan.later_changes }} {{ sr_plural(plan.later_changes, "kasnija izmena AI-ja", "kasnije izmene AI-ja", "kasnijih izmena AI-ja") }} {{ _("(i one se označavaju kao poništene)") }}</li>{% endif %}
+  </ul>
+  {% elif action == "archive_assignment" %}
+  <p>{{ _("Zadatak se zatvara i učenici ga više ne vide: ni zadatak, ni svoje rezultate, ni pokušaje. Ništa se ne briše: predaje, rezultati i saveti ostaju, a Vi zadatak nalazite pod filterom „Arhivirane” na stranici kursa. Kad ga vratite iz arhive, ostaje zatvoren dok ga ne otvorite.") }}</p>
+  {% else %}
+  <p>{{ _("Kod za upis prestaje da važi i učenici kurs više ne vide. Ništa se ne briše: zadaci, predaje i rezultati ostaju, a kurs možete ponovo aktivirati.") }}</p>
+  {% endif %}
+</div></div>
+
+<form method="post" action="{{ post_url }}" class="hr-actions">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for name, value in fields.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+  <input type="hidden" name="confirm" value="1">
+  <button class="hr-btn hr-btn--{% if action == "accept_solution" %}primary{% else %}danger{% endif %}" type="submit"><span class="hr-icon i {% if action in ("undo_ai_change", "accept_solution") %}i-history{% else %}i-archive{% endif %}" aria-hidden="true"></span>{% if action == "archive_assignment" %}{{ _("Arhiviraj zadatak") }}{% elif action == "undo_ai_change" %}{{ _("Poništi izmenu") }}{% elif action == "accept_solution" %}{{ _("Zameni rešenje") }}{% else %}{{ _("Deaktiviraj kurs") }}{% endif %}</button>
+  <a href="{{ back_url }}">{{ _("Otkaži") }}</a>
+</form>
+{% endblock %}

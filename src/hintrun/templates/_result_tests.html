@@ -1,0 +1,20 @@
+{# The other tests of the result page (tickets 121, 170); the first one that did not pass is in
+   _result_first.html. Same two users as _result_hint.html. #}
+{% import "_limits.html" as limits %}
+{% import "_result_case.html" as rc with context %}
+
+{% if total %}
+<section aria-labelledby="testovi-h">
+  <h2 id="testovi-h" class="hr-sr">{{ _("Testovi") }}</h2>
+  {% set can_pick = hint_state == "available" and (hint_choices or hint_choice_hidden) %}
+  {% if cases|length > (1 if open_case is not none else 0) or hidden_total %}
+  <ol class="hr-tests">
+    {% for c in cases %}{% if loop.index0 != open_case %}{{ rc.case_row(c, loop.index) }}{% endif %}{% endfor %}
+    {% if hidden_total %}
+    <li class="hr-tests__row hr-tests__row--hidden{% if can_pick and hint_choice_hidden %} hr-tests__row--pick{% endif %}"><span class="hr-tests__name"><span class="hr-icon i i-eye-off" aria-hidden="true"></span>{{ _("Skriveni testovi: %(n)s", n=hidden_total) }}</span><span class="hr-tag {% if hidden_passed == hidden_total %}hr-tag--pass{% else %}hr-tag--outline{% endif %}">{{ _("%(passed)s od %(total)s prošao", passed=hidden_passed, total=hidden_total) }}</span>{% if hidden_max_kb is not none %}<span class="hr-muted t-small" data-hidden-max>{{ _("najviše %(ms)s ms · %(mb)s MB", ms=hidden_max_ms, mb=hidden_max_kb|mb_text) }}</span>{% endif %}{% if can_pick and hint_choice_hidden %}{{ rc.pick(hint_choice_hidden_value, _("skrivene testove")) }}{% endif %}</li>
+    {% endif %}
+  </ol>
+  {% endif %}
+  <div style="margin-top:8px">{{ limits.note(summary.time_limit_ms, summary.memory_limit_mb) }}{{ limits.imprecise(summary.memory_limit_mb, submitted_in) }}</div>
+</section>
+{% endif %}

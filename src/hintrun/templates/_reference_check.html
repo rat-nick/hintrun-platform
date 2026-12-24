@@ -1,0 +1,50 @@
+{#
+  FR-82. The reference solution's check on T-4: one panel, also the poll route's answer.
+  Context: check (ReferenceCheckView, never None here), check_poll_url.
+  Every hx-
+  attribute is behind check.waiting, so a finished panel stops the polling by itself.
+  Hidden cases are named: the teacher wrote them (D39 is about students).
+#}
+{% import "_staff.html" as staff_ui %}
+{% import "_io.html" as io %}
+{% import "_web_case.html" as web_case %}
+<section class="hr-panel hr-stack--tight" id="provera-resenja" aria-labelledby="provera-h"{% if check.waiting %} hx-get="{{ check_poll_url }}" hx-trigger="every {{ poll_every }}" hx-swap="outerHTML"{% endif %}>
+  <div class="hr-panel__head"><h2 id="provera-h" class="hr-panel__title">{{ _("Provera rešenja") }}</h2><p class="hr-panel__sub">{{ _("Rešenje koje ste sačuvali, pokrenuto na svim testovima, i skrivenim") }}</p></div>
+  {% if check.status == "queued" %}
+  <p role="status"><span class="hr-tag hr-tag--info"><span class="hr-icon i i-hourglass" aria-hidden="true"></span>{{ _("U redu čeka") }}</span> {{ _("Provera počinje čim radnik završi predaje učenika.") }}{% if check.stopped %} {{ _("Stranica se više ne osvežava sama, osvežite je kasnije.") }}{% endif %}</p>
+  {% elif check.status == "running" %}
+  <p role="status"><span class="hr-tag hr-tag--info"><span class="hr-icon i i-hourglass" aria-hidden="true"></span>{{ _("Proverava se") }}</span>{% if check.stopped %} {{ _("Traje duže nego obično. Stranica se više ne osvežava sama, osvežite je kasnije.") }}{% elif check.slow %} {{ _("Traje duže nego obično.") }}{% endif %}</p>
+  {% elif check.status == "failed" %}
+  <div class="hr-alert hr-alert--error" role="status"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Provera nije uspela") }}</p><p>{{ _("Rešenje nije pokrenuto na testovima. Proverite jezik rešenja i da li odgovara vrsti testova, pa sačuvajte zadatak ponovo. Zadatak možete otvoriti i bez provere.") }}</p></div></div>
+  {% elif not check.problems %}
+  <p role="status"><span class="hr-tag hr-tag--pass"><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("U redu") }}</span> {{ _("Rešenje prolazi") }} {% if check.total == 1 %}{{ _("jedini test") }}{% else %}{{ _("svih %(total)s %(word)s", total=check.total, word=sr_plural(check.total, "testa", "testa", "testova")) }}{% endif %}.</p>
+  {% else %}
+  {% set bad = check.problems|length %}
+  <div class="hr-alert hr-alert--error" role="status"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Rešenje ne prolazi %(bad)s od %(total)s %(word)s", bad=bad, total=check.total, word=sr_plural(check.total, "testa", "testa", "testova")) }}</p><p>{{ _("Ispravite test ili rešenje pre nego što zadatak otvorite. Otvaranje nije blokirano.") }}</p></div></div>
+  {% for c in check.problems %}
+  <details class="hr-testcase"{% if loop.index <= 3 %} open{% endif %}>
+    <summary><span class="hr-testcase__name">{{ c.name }}</span>{{ staff_ui.visibility_tag(c.hidden) }}{{ staff_ui.outcome_tag(c.outcome) }}</summary>
+    <div class="hr-testcase__body">
+      {% if c.web %}
+      {{ web_case.web_case(c.web) }}
+      {% elif c.is_web %}
+      {% if c.output_cut %}
+      {{ io.io_block(_("Odgovor rešenja"), c.output, _("Rešenje nije dalo odgovor.")) }}
+      <p class="hr-muted t-small">{{ _("Odgovor rešenja je skraćen, pa se zahtevi ne mogu prikazati.") }}</p>
+      {% endif %}
+      {% elif c.outcome == "failed" %}
+      <div class="hr-io-pair">
+        {{ io.io_block(_("Očekivani izlaz"), c.expected_output, _("Test ne očekuje nikakav izlaz.")) }}
+        {{ io.io_block(_("Izlaz rešenja"), c.output, _("Rešenje nije ništa ispisalo.")) }}
+      </div>
+      {% if c.output_cut %}<p class="hr-muted t-small">{{ _("Izlaz rešenja je skraćen.") }}</p>{% endif %}
+      {% endif %}
+      {% if c.outcome == "correct_mle" %}<p class="hr-muted t-small">{{ _("Izlaz rešenja je tačan, ali je rešenje prekoračilo ograničenje memorije.") }}</p>
+      {% elif c.outcome != "failed" and not c.error %}<p class="hr-muted t-small">{{ _("Rešenje nije dovršilo ovaj test, pa izlaz nije upoređen.") }}</p>{% endif %}
+      {% if c.error %}<div class="hr-io hr-io--error"><div class="hr-io__head"><span class="hr-io__label">{{ _("Izlaz greške (stderr)") }}</span></div><pre class="hr-io__body">
+{{ c.error }}</pre></div>{% endif %}
+    </div>
+  </details>
+  {% endfor %}
+  {% endif %}
+</section>

@@ -1,0 +1,49 @@
+{#
+  A web case's steps (FR-77), shared by the student's result page, the teacher's
+  submission page and the assignment page's example. `web` is a WebCaseView
+  (web_result.py): every mark and every "differs" comes from the judge, never from here.
+  A step with no mark is shown as sent. Values are text in <pre>, whitespace kept; a
+  differing returned one is wrapped in <mark> and says "Razlikuje se", so colour is not
+  the only sign.
+#}
+{% macro block(label, text, differs=false, empty_text=_("(prazno)")) -%}
+<div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">{{ label }}</span>{% if differs %}<span class="hr-tag hr-tag--fail"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Razlikuje se") }}</span>{% endif %}</div>
+  {% if text %}<pre class="hr-io__body">
+{% if differs %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}</pre>{% elif text == "" %}<p class="hr-io__empty">{{ _("(prazno)") }}</p>{% else %}<p class="hr-io__empty">{{ empty_text }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro mark_tag(mark) -%}
+{%- if mark == "passed" -%}<span class="hr-tag hr-tag--pass"><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("Prošlo") }}</span>
+{%- elif mark == "failed" -%}<span class="hr-tag hr-tag--fail"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Palo") }}</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro web_case(web) -%}
+{% if web.changed %}<p class="hr-muted t-small">{{ _("Ovaj test je u međuvremenu izmenjen, pa se vide samo zahtevi.") }}</p>{% endif %}
+{% for step in web.steps %}
+<section class="hr-panel hr-stack--tight" data-web-step="{{ step.number }}"{% if step.mark %} data-mark="{{ step.mark }}"{% endif %} aria-label="{{ _('Zahtev %(n)s od %(total)s', n=step.number, total=web.steps|length) }}">
+  <div class="hr-sectionhead"><h3 class="t-heading">{{ _("Zahtev %(n)s:", n=step.number) }} <code>{{ step.method }} {{ step.path }}</code></h3>{{ mark_tag(step.mark) }}</div>
+  {% for label, text in step.request %}
+  {{ block(label, text) }}
+  {% endfor %}
+  {% for part in step.parts %}
+  <div class="hr-io-pair">
+    {{ block(_("Očekivano: %(part)s", part=part.label), part.expected, empty_text=_("(test ovo ne proverava)")) }}
+    {% if part.returned is not none %}{{ block(_("Vraćeno: %(part)s", part=part.label), part.returned, part.differs) }}{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+{% if web.db %}
+<section class="hr-panel hr-stack--tight" data-web-db{% if web.db.mark %} data-mark="{{ web.db.mark }}"{% endif %} aria-label="{{ _('Provera baze') }}">
+  <div class="hr-sectionhead"><h3 class="t-heading">{{ _("Provera baze posle zahteva") }}</h3>{{ mark_tag(web.db.mark) }}</div>
+  {{ block(_("Upit"), web.db.query) }}
+  <div class="hr-io-pair">
+    {{ block(_("Očekivani redovi"), web.db.expected) }}
+    {% if web.db.returned is not none %}{{ block(_("Vraćeni redovi"), web.db.returned, web.db.mark == "failed") }}{% endif %}
+  </div>
+  {% if web.db.note %}<p class="hr-muted t-small">{{ web.db.note }}</p>{% endif %}
+</section>
+{% endif %}
+{% if web.cut %}<p class="hr-muted t-small">{{ _("Duge vrednosti su skraćene.") }}</p>{% endif %}
+{%- endmacro %}

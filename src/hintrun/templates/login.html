@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% import "_peek.html" as peek %}
+{% block title_prefix %}{% if error %}{{ _("Greška:") }} {% endif %}{% endblock %}
+{% block title %}{{ _("Prijava") }} · hintrun{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--form hr-login"{% endblock %}
+
+{#
+  Context the route must pass (D29, D30):
+    error       None on first load (GET). After a failed POST, a stable code:
+                  "missing_fields"       username or password was empty
+                  "invalid_credentials"  wrong username/email or password
+    csrf_token  sent back as a hidden field
+
+    username    the typed username, put back in the field after a failed attempt (the
+                password is never put back). Only whoever typed it sees it.
+  Language: Serbian, Latin script (D30). Impersonal, because nobody is known yet.
+  One fixed sentence per failure; never say which half of the credentials was wrong
+  (D29). Nobody is logged in here, so base.html draws no header (someone already
+  logged in who opens /login still gets one, with the logout button).
+#}
+
+{% block scripts %}<script src="{{ url_for('static', filename='login-caps.js') }}" defer></script>{% endblock %}
+
+{% block content %}
+<div><h1 class="hr-pagehead__title hr-login__title">{{ _("Prijava") }}</h1>
+<p class="hr-muted hr-login__sub">{{ _("hintrun: vežbanje programiranja uz savete.") }}</p></div>
+
+{% if error %}
+<div class="hr-alert hr-alert--error hr-alert--board" role="alert" id="login-err">
+  <span class="hr-icon i i-octagon-alert" aria-hidden="true"></span>
+  <div class="hr-alert__body">
+    {%- if error == "missing_fields" %}
+    <p class="hr-alert__title">{{ _("Unesite korisničko ime i lozinku.") }}</p>
+    {%- else %}
+    <p class="hr-alert__title">{{ _("Korisničko ime ili lozinka nisu tačni.") }}</p>
+    <p>{{ _("Proverite da li je uključen Caps Lock i da li kucate latinicom.") }}</p>
+    {%- endif %}
+  </div>
+</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('auth.login') }}" class="hr-panel hr-form hr-login__form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="hr-field{% if error %} hr-field--error{% endif %}">
+    <label class="hr-field__label" for="user">{{ _("Korisničko ime ili e-pošta") }}</label>
+    <p class="hr-field__help" id="user-help">{{ _("Učenici upisuju korisničko ime, nastavnici e-poštu.") }}</p>
+    <input class="hr-input" id="user" name="username" autocomplete="username" autocapitalize="none"
+           spellcheck="false" required autofocus value="{{ username or '' }}"
+           aria-describedby="user-help{% if error %} login-err{% endif %}"{% if error %} aria-invalid="true"{% endif %}>
+  </div>
+  <div class="hr-field{% if error %} hr-field--error{% endif %}">
+    <label class="hr-field__label" for="pass">{{ _("Lozinka") }}</label>
+    {% call peek.field() %}<input class="hr-input" id="pass" name="password" type="password" autocomplete="current-password" required aria-describedby="caps-note{% if error %} login-err{% endif %}"{% if error %} aria-invalid="true"{% endif %}>{% endcall %}
+    <p class="hr-field__help hr-login__caps" id="caps-note" aria-live="polite" data-caps-text="{{ _('Uključen je Caps Lock.') }}"></p>
+  </div>
+  <button class="hr-btn hr-btn--primary hr-btn--block" type="submit">{{ _("Prijavi se") }}</button>
+</form>
+
+<details class="hr-disclosure hr-login__forgot">
+  <summary><span class="hr-icon i i-chevron-right" aria-hidden="true"></span>{{ _("Zaboravljena lozinka?") }}</summary>
+  <p class="hr-muted t-small">{{ _("Učenicima novu lozinku postavlja nastavnik, a nastavnicima administrator škole. Zbog bezbednosti maloletnih učenika lozinka se ne šalje e-poštom.") }}</p>
+</details>
+<div class="hr-login__notes hr-muted t-small">
+  <p class="hr-login__shared"><span class="hr-icon i i-monitor" aria-hidden="true"></span><span>{{ _("Na školskom računaru se odjavite kad završite. Zato ovde nema opcije „Zapamti me”.") }}</span></p>
+  <p>{{ _("Nemate nalog?") }} {{ _("Nastavnici:") }} <a href="{{ url_for('index') }}#lista-cekanja">{{ _("lista čekanja") }}</a></p>
+</div>
+{% endblock %}

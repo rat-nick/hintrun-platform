@@ -1,0 +1,20 @@
+{#
+  One labelled block of text with whitespace kept, shared by the teacher's and the
+  student's result pages. Shows empty_text instead of an empty box.
+  <pre> blocks start with a line break: HTML drops one right after the opening tag.
+#}
+{#
+  FR-69. The button copies the text of the <pre> in the same .hr-io block (copy.js).
+  It is hidden by CSS until the script finds a working clipboard, so without
+  JavaScript the page is as before. Call it only where a <pre> follows in the block.
+#}
+{% macro copy_button(label=_("Kopiraj ulaz")) -%}
+<span class="hr-copy"><button type="button" class="hr-btn" aria-label="{{ label }}" title="{{ label }}" data-copied-text="{{ _('Kopirano') }}" data-not-copied-text="{{ _('Nije kopirano') }}" data-copy><span class="hr-icon i i-copy" data-copy-icon aria-hidden="true"></span></button><span class="hr-sr" role="status" data-copy-status></span></span>
+{%- endmacro %}
+
+{% macro io_block(label, text, empty_text, copy=false, copy_label=_("Kopiraj ulaz")) -%}
+<div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">{{ label }}</span>{% if copy and text %}{{ copy_button(copy_label) }}{% endif %}</div>
+  {% if text %}<pre class="hr-io__body">
+{{ text }}</pre>{% else %}<p class="hr-io__empty">{{ empty_text }}</p>{% endif %}
+</div>
+{%- endmacro %}

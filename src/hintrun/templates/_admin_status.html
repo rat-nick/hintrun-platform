@@ -1,0 +1,4 @@
+{# The "Ažurirano" line sits in the head row (T11 board); the 30 s refresh swaps it out of band. #}
+{% macro updated_line(updated_at, refresh, oob=False) -%}
+<p id="pregled-status" class="hr-muted hr-health__updated" role="status"{% if oob %} hx-swap-oob="true"{% endif %}><span class="hr-icon hr-icon--sm i i-history" aria-hidden="true"></span>Ažurirano u <time id="pregled-updated">{{ updated_at }}</time> · osvežava se na {{ refresh }} s</p>
+{%- endmacro %}

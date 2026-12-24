@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% import "_staff.html" as staff_ui %}
+{% block title %}{{ _("Sve predaje · %(title)s · hintrun", title=assignment.title) }}{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--stack"{% endblock %}
+
+{#
+  All submissions of one assignment (FR-45). Context the route must pass:
+    assignment   TeacherAssignment
+    params       ListParams (page, sort, direction, filters; url_args and sort_link_args
+                 build the links, so filters and sort survive paging)
+    rows         list of SubmissionRow for this page
+    show_language  bool: name each submission's language (FR-53): more than one configured, or the rows differ
+    total_rows   int, rows matching the filters over all pages
+    pages        int, at least 1
+    submitters   list of Submitter, students with at least one submission
+  A plain GET form: it works without JavaScript. Language: Serbian, Latin script (D30).
+#}
+
+{% macro sort_header(key, label, numeric=false) -%}
+  {%- set active = params.sort == key -%}
+  <th scope="col"{% if numeric %} class="hr-num"{% endif %}{% if active %} aria-sort="{{ 'ascending' if params.direction == 'asc' else 'descending' }}"{% endif %}>
+    <a href="{{ url_for('teacher.list_assignment_submissions', assignment_id=assignment.id, **params.sort_link_args(key)) }}">{{ label }}{% if active %} {{ '▲' if params.direction == 'asc' else '▼' }}{% endif %}</a>
+  </th>
+{%- endmacro %}
+
+{% block content %}
+{% set f = params.filters %}
+{% set filtered = f|length > 0 %}
+
+{% include "_assignment_head.html" %}
+<p class="hr-muted">{{ total_rows }} {{ sr_plural(total_rows, "predaja", "predaje", "predaja") }}{% if filtered %} {{ _("prema filterima") }}{% endif %}</p>
+
+<form method="get" action="{{ url_for('teacher.list_assignment_submissions', assignment_id=assignment.id) }}" class="hr-panel" style="display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: end">
+  {% if params.sort_is_custom() %}
+  <input type="hidden" name="sort" value="{{ params.sort }}">
+  <input type="hidden" name="dir" value="{{ params.direction }}">
+  {% endif %}
+  <div class="hr-field">
+    <label class="hr-field__label" for="f-student">{{ _("Učenik") }}</label>
+    <select class="hr-select" id="f-student" name="student">
+      <option value="">{{ _("Svi") }}</option>
+      {% for s in submitters %}<option value="{{ s.id }}"{% if f.get("student") == s.id %} selected{% endif %}>{{ s.name }} ({{ s.username }})</option>{% endfor %}
+    </select>
+  </div>
+  <div class="hr-field">
+    <label class="hr-field__label" for="f-result">{{ _("Rezultat") }}</label>
+    <select class="hr-select" id="f-result" name="result">
+      <option value="">{{ _("Svi") }}</option>
+      <option value="all_passed"{% if f.get("result") == "all_passed" %} selected{% endif %}>{{ _("Svi testovi prošli") }}</option>
+      <option value="not_all_passed"{% if f.get("result") == "not_all_passed" %} selected{% endif %}>{{ _("Nisu svi prošli") }}</option>
+      <option value="check_failed"{% if f.get("result") == "check_failed" %} selected{% endif %}>{{ _("Greška pri proveri") }}</option>
+    </select>
+  </div>
+  <div class="hr-field">
+    <label class="hr-field__label" for="f-from">{{ _("Od datuma") }}</label>
+    <input class="hr-input" id="f-from" name="from" type="date" value="{{ f.get('from', '') }}">
+  </div>
+  <div class="hr-field">
+    <label class="hr-field__label" for="f-to">{{ _("Do datuma") }}</label>
+    <input class="hr-input" id="f-to" name="to" type="date" value="{{ f.get('to', '') }}">
+  </div>
+  <div class="hr-field">
+    <label class="hr-field__label" for="f-hint">{{ _("Savet") }}</label>
+    <select class="hr-select" id="f-hint" name="hint">
+      <option value="">{{ _("Svi") }}</option>
+      <option value="shown"{% if f.get("hint") == "shown" %} selected{% endif %}>{{ _("Prikazan") }}</option>
+      <option value="rejected"{% if f.get("hint") == "rejected" %} selected{% endif %}>{{ _("Odbijen") }}</option>
+      <option value="failed"{% if f.get("hint") == "failed" %} selected{% endif %}>{{ _("Nije napravljen") }}</option>
+      <option value="requested"{% if f.get("hint") == "requested" %} selected{% endif %}>{{ _("Tražen, bez saveta") }}</option>
+      <option value="none"{% if f.get("hint") == "none" %} selected{% endif %}>{{ _("Nije tražen") }}</option>
+    </select>
+  </div>
+  <div style="display: flex; gap: var(--space-2)">
+    <button class="hr-btn hr-btn--primary" type="submit">{{ _("Primeni") }}</button>
+    {% if filtered %}<a class="hr-btn hr-btn--secondary" href="{{ url_for('teacher.list_assignment_submissions', assignment_id=assignment.id) }}">{{ _("Poništi filtere") }}</a>{% endif %}
+  </div>
+</form>
+
+{% if rows %}
+<div class="hr-table-wrap">
+  <table class="hr-table hr-table--stack">
+    <thead>
+      <tr>
+        {{ sort_header("student", _("Učenik")) }}
+        <th scope="col" class="hr-num">{{ _("Pokušaj") }}</th>
+        {% if show_language %}<th scope="col">{{ _("Jezik") }}</th>{% endif %}
+        {{ sort_header("time", _("Vreme")) }}
+        <th scope="col">{{ _("Status") }}</th>
+        {{ sort_header("passed", _("Testova prošlo"), true) }}
+        <th scope="col">{{ _("Savet") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <th scope="row" data-label="{{ _("Učenik") }}"><a href="{{ url_for('teacher.view_submission', submission_id=r.id) }}">{{ r.student_name }}</a> <code class="hr-mono">{{ r.username }}</code></th>
+        <td data-label="{{ _("Pokušaj") }}" class="hr-num">{{ r.number }}</td>
+        {% if show_language %}<td data-label="{{ _("Jezik") }}">{{ language_label(r.language) }}</td>{% endif %}
+        <td data-label="{{ _("Vreme") }}">{{ r.created_at|when_text }}</td>
+        <td data-label="{{ _("Status") }}">{{ staff_ui.status_tag(r.status) }}</td>
+        <td data-label="{{ _("Testova prošlo") }}" class="hr-num">{% if r.status == "done" %}{{ staff_ui.score(r.passed, r.total) }}{% else %}<span class="hr-muted">–</span>{% endif %}</td>
+        <td data-label="{{ _("Savet") }}">{{ staff_ui.hint_state_tag(r.hint_state) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pages > 1 %}
+<nav class="hr-pagehead__actions" aria-label="{{ _("Strane") }}">
+  {% if params.page > 1 %}<a class="hr-btn hr-btn--secondary" rel="prev" href="{{ url_for('teacher.list_assignment_submissions', assignment_id=assignment.id, **params.url_args(page=params.page - 1)) }}">{{ _("Prethodna") }}</a>{% endif %}
+  <span class="hr-muted">{{ _("Strana %(page)s od %(pages)s", page=params.page, pages=pages) }}</span>
+  {% if params.page < pages %}<a class="hr-btn hr-btn--secondary" rel="next" href="{{ url_for('teacher.list_assignment_submissions', assignment_id=assignment.id, **params.url_args(page=params.page + 1)) }}">{{ _("Sledeća") }}</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="hr-empty">
+  <span class="hr-icon i i-list-checks" aria-hidden="true"></span>
+  <p class="hr-empty__title">{% if filtered %}{{ _("Nijedna predaja ne odgovara filterima.") }}{% else %}{{ _("Još nema predaja.") }}{% endif %}</p>
+  <p class="hr-empty__text">{% if filtered %}{{ _("Promenite ili poništite filtere.") }}{% else %}{{ _("Predaje se pojavljuju ovde čim učenici predaju kod.") }}{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_join_form.html" import join_form with context %}
+{% from "_course_parts.html" import nastavi_card, progress_bar with context %}
+{% block title_prefix %}{% if error %}{{ _("Greška:") }} {% endif %}{% endblock %}
+{% block title %}{{ _("Moji predmeti") }} · hintrun{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--course hr-main--home"{% endblock %}
+
+{#
+  Context the route must pass:
+    courses      list of CourseCard (class_: id, name, teacher_name, class_code;
+                 progress: solved, total, unsolved_today), sorted by name; empty if the
+                 student has joined no active predmet. The student's own numbers only.
+    nastavi      NastaviCard or None (hidden)
+    ago          function: moment -> (unit, amount) for "pre N min"
+    error        None normally. After a failed join, a stable code:
+                   "missing_code"  the field was empty
+                   "invalid_code"  no active predmet has that code
+    typed_code   what the student typed, put back into the field after an error
+  Language: Serbian, Latin script (D30), students addressed with "ti". The route sends
+  codes, the words are chosen here. With exactly one predmet a plain GET redirects to its
+  page, so this page shows one only after a failed join.
+#}
+
+{% block content %}
+<div class="hr-stack">
+  <div class="hr-pagehead">
+    <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{{ _("Moji predmeti") }}</h1></div>
+  </div>
+
+  {% if courses %}
+  {% if nastavi %}{{ nastavi_card(nastavi, ago, true) }}{% endif %}
+  <ul class="hr-items hr-items--courses" aria-label="{{ _('Predmeti') }}">
+    {% for course in courses %}{% set c = course.class_ %}{% set p = course.progress %}
+    <li class="hr-item hr-item--link">
+      <div class="hr-item__main">
+        <h2 class="hr-item__title"><a href="{{ url_for('student.view_class', class_id=c.id) }}">{{ c.name }}</a></h2>
+        <p class="hr-item__meta"><span>{{ c.teacher_name }} · {{ _("kod") }} <span class="hr-codechip" title="{{ _('Kod predmeta') }}"><span>{{ c.class_code[:5] }}</span><span>{{ c.class_code[5:] }}</span></span></span></p>
+        <p class="hr-item__meta">
+          {% if p.total %}{{ progress_bar(p.solved, p.total) }}{% endif %}
+          <span>{% if p.unsolved_today %}{{ sr_plural(p.unsolved_today, "%d zadatak danas još nije rešen", "%d zadatka danas još nisu rešena", "%d zadataka danas još nije rešeno") % p.unsolved_today }}{% else %}{{ _("nema novih zadataka") }}{% endif %}</span>
+        </p>
+      </div>
+      <span class="hr-item__go" aria-hidden="true"><span class="hr-icon i i-chevron-right" aria-hidden="true"></span></span>
+    </li>
+    {% endfor %}
+  </ul>
+  {{ join_form("upis-h", "hr-btn--secondary", error, typed_code) }}
+  {% else %}
+  {{ join_form("upis0-h", "hr-btn--primary", error, typed_code, first=true) }}
+  <div class="hr-empty"><span class="hr-icon i i-users" aria-hidden="true"></span><p class="hr-empty__title">{{ _("Ovde će biti tvoji predmeti") }}</p><p class="hr-empty__text">{{ _("Kad se upišeš, predmet se pojavljuje na ovoj listi sa imenom nastavnika i kodom, da znaš da je pravi.") }}</p></div>
+  {% endif %}
+</div>
+{% endblock %}

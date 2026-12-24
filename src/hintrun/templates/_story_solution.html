@@ -1,0 +1,126 @@
+{#
+  FR-119 and FR-120 (ticket 190). The story button of step 1 and the solution button of
+  step 2, as macros imported with context into assignment_form.html. Context: ai_story
+  (StoryPanel, step 1), ai_solve (SolvePanel, step 2), target, languages, fields,
+  theme_ideas. The buttons are submit buttons of the page's own form with their own
+  formaction, so the page works without JavaScript (only the theme ideas need it, and
+  are hidden without it). Everything here is opted out of autosave: none of it is a
+  field of the assignment.
+#}
+{% import "_checks.html" as chk with context %}
+{% import "_tests_ai.html" as ai with context %}
+
+{# --- step 1: "Pretvori u priču" / "Promeni priču" ------------------------------------ #}
+
+{% macro story_button() %}
+{% set s = ai_story %}
+<div class="hr-field" data-no-autosave>
+  <label class="hr-field__label" for="tema">{{ _("Tema priče") }} <span class="hr-field__optional">{{ _("(nije obavezno)") }}</span></label>
+  <input class="hr-input hr-input--short" id="tema" type="text" name="story_theme" value="{{ s.theme }}" maxlength="120" autocomplete="off" aria-describedby="tema-help">
+  <div class="hr-actions" data-theme-ideas hidden>
+    {% for idea in theme_ideas %}<button type="button" class="hr-btn hr-btn--quiet" data-theme-idea="{{ idea }}">{{ idea }}</button>{% endfor %}
+  </div>
+  <p class="hr-field__help" id="tema-help">{{ _("Na primer sport ili muzika. AI piše samo uvodnu priču; zadatak ostaje onakav kakav ste ga napisali.") }}</p>
+</div>
+<div class="hr-aibtn" data-no-autosave>
+  <button type="submit" formaction="{{ url_for('proposals.run_restory', assignment_id=target.stored.id) }}" formnovalidate class="hr-btn hr-btn--secondary"{% if s.blocked or s.waiting %} disabled aria-describedby="prica-razlog"{% endif %}><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{% if s.changes_story %}{{ _("Promeni priču") }}{% else %}{{ _("Pretvori u priču") }}{% endif %}</button>
+  <span class="hr-muted t-small" id="prica-razlog">{% if s.blocked %}{{ chk.blocked_line(s.blocked) }}{% else %}{{ _("Piše novi uvod od najviše 4 rečenice · oko %(amount)s %(currency)s", amount=s.estimate, currency=s.currency) }} · {{ _("preostalo %(amount)s %(currency)s", amount=s.remaining, currency=s.currency) }}{% endif %}</span>
+</div>
+{% endmacro %}
+
+{% macro story_result() %}
+{% set s = ai_story %}
+{% if s.mode == "waiting" %}
+<section class="hr-panel hr-form" aria-labelledby="prica-h" data-no-autosave>
+  <h2 id="prica-h" class="hr-panel__title">{{ _("Priča") }}</h2>
+  {{ chk.waiting("restory", url_for('proposals.restory_poll', assignment_id=target.stored.id)) }}
+</section>
+{% elif s.mode == "failed" %}
+<div class="hr-alert hr-alert--error" role="status" data-no-autosave><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Priča nije napisana.") }} {{ ai.failure_text(s.failure) }}</p></div></div>
+{% elif s.mode == "result" %}
+{% set run_url = url_for('proposals.run_restory', assignment_id=target.stored.id) %}
+{% set ignore_url = url_for('proposals.ignore_restory', assignment_id=target.stored.id, run_id=s.run_id) %}
+<section class="hr-panel hr-form" aria-labelledby="prica-h" data-no-autosave>
+  <div class="hr-panel__head">
+    <h2 id="prica-h" class="hr-panel__title">{{ _("Predlog priče") }}</h2>
+    <p class="hr-panel__sub">{{ _("napisano") }} {{ chk.ago(s.seconds_ago) }} · {{ s.cost }} {{ s.currency }}</p>
+  </div>
+  {% if s.stale %}
+  <p class="hr-muted">{{ _("Tekst je izmenjen posle ovog predloga, pa se predlog ne primenjuje. Napravite novu priču.") }}</p>
+  <div class="hr-actions">
+    <button type="submit" formaction="{{ run_url }}" formnovalidate class="hr-btn hr-btn--primary"{% if s.blocked %} disabled{% endif %}>{{ _("Druga priča") }}</button>
+    <button type="submit" formaction="{{ ignore_url }}" formnovalidate class="hr-btn hr-btn--quiet">{{ _("Zanemari") }}</button>
+  </div>
+  {% else %}
+  {% if s.replaced %}
+  <div class="hr-story__gone">
+    <p class="hr-clarity__label"><strong>{{ _("Ovo se zamenjuje") }}</strong></p>
+    {% for paragraph in s.replaced %}<p class="hr-story__old">{{ paragraph }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  <p class="hr-clarity__label"><strong>{{ _("Novi uvod") }}</strong> <span class="hr-tag hr-tag--outline"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{{ _("AI predlog") }}</span></p>
+  <p class="hr-clarity__addition">{{ s.opening }}</p>
+  <p class="hr-clarity__label"><strong>{{ _("Ostaje isto, od ovog mesta") }}</strong></p>
+  <p class="hr-story__locked">{{ s.locked|truncate(400, True, "…") }}</p>
+  <p class="hr-muted t-small">{{ _("Najviše 4 rečenice, bez stvarnih brendova i osoba, bez nagoveštaja rešenja. Zadatak se ne menja: server ga prepisuje bajt po bajt.") }}</p>
+  <div class="hr-actions">
+    <button type="submit" formaction="{{ url_for('proposals.accept_restory', assignment_id=target.stored.id, run_id=s.run_id) }}" formnovalidate class="hr-btn hr-btn--primary"><span class="hr-icon i i-check" aria-hidden="true"></span>{{ _("Prihvati priču") }}</button>
+    <button type="submit" formaction="{{ run_url }}" formnovalidate class="hr-btn hr-btn--secondary"{% if s.blocked %} disabled{% endif %}>{{ _("Druga priča") }}</button>
+    <button type="submit" formaction="{{ ignore_url }}" formnovalidate class="hr-btn hr-btn--quiet">{{ _("Zanemari") }}</button>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% endmacro %}
+
+{# --- step 2: "Generiši rešenje" ------------------------------------------------------ #}
+
+{% macro solve_button() %}
+{% set s = ai_solve %}
+<div class="hr-aibtn" data-no-autosave>
+  <button type="submit" formaction="{{ url_for('proposals.run_solve', assignment_id=target.stored.id) }}" formnovalidate class="hr-btn hr-btn--secondary"{% if s.blocked or s.waiting %} disabled aria-describedby="resenje-razlog"{% endif %}><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{{ _("Generiši rešenje") }}</button>
+  <span class="hr-muted t-small" id="resenje-razlog">{% if s.blocked %}{{ chk.blocked_line(s.blocked) }}{% else %}{{ _("AI piše jedno rešenje iz teksta i pokreće ga na primeru · oko %(amount)s %(currency)s", amount=s.estimate, currency=s.currency) }} · {{ _("preostalo %(amount)s %(currency)s", amount=s.remaining, currency=s.currency) }}{% endif %}</span>
+</div>
+{% endmacro %}
+
+{% macro solve_outcome(s) -%}
+  {%- if s.outcome == "passed" -%}{{ _("Rešenje prolazi primer iz teksta.") }}
+  {%- elif s.outcome == "no_example" -%}{{ _("Rešenje se prevodi. Nema primera iz teksta, pa izlaz nije proveren.") }}
+  {%- elif s.outcome == "wrong" -%}{{ _("Rešenje ne daje očekivani izlaz na primeru iz teksta.") }}
+  {%- elif s.outcome == "crash" -%}{{ _("Rešenje se na primeru zaustavlja greškom.") }}
+  {%- elif s.outcome == "timeout" -%}{{ _("Rešenje na primeru prekoračuje vremensko ograničenje.") }}
+  {%- elif s.outcome == "memory" -%}{{ _("Rešenje na primeru prekoračuje memorijsko ograničenje.") }}
+  {%- elif s.outcome == "output_limit" -%}{{ _("Rešenje na primeru ispisuje previše.") }}
+  {%- else -%}{{ _("Rešenje se ne prevodi.") }}{%- endif -%}
+{%- endmacro %}
+
+{% macro solve_result() %}
+{% set s = ai_solve %}
+{% if s.mode == "waiting" %}
+<div data-no-autosave>{{ chk.waiting("solve", url_for('proposals.solve_poll', assignment_id=target.stored.id)) }}</div>
+{% elif s.mode == "failed" %}
+<div class="hr-alert hr-alert--error" role="status" data-no-autosave><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Rešenje nije napisano.") }} {{ ai.failure_text(s.failure) }}</p></div></div>
+{% elif s.mode == "result" %}
+{% set ref_language = languages|selectattr("name", "equalto", s.language)|first %}
+<article class="hr-clarity" aria-labelledby="gen-h" data-no-autosave>
+  <h3 class="hr-clarity__title" id="gen-h">{{ _("Rešenje koje je napisao AI") }} <span class="hr-tag hr-tag--outline"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{{ _("AI predlog") }}</span></h3>
+  <p class="hr-solve__outcome{% if s.outcome in ('passed', 'no_example') %} hr-solve__outcome--ok{% endif %}"><span class="hr-icon i {% if s.outcome in ('passed', 'no_example') %}i-circle-check{% else %}i-triangle-alert{% endif %}" aria-hidden="true"></span>{{ solve_outcome(s) }}</p>
+  <pre class="hr-checktable__io" tabindex="0" aria-label="{{ _('Rešenje koje je napisao AI') }}">{{ s.code }}</pre>
+  {% if s.outcome == "wrong" %}
+  <dl class="hr-kv">
+    <dt>{{ _("Ulaz") }}</dt><dd><pre class="hr-checktable__io">{{ s.input }}</pre></dd>
+    <dt>{{ _("Očekivano") }}</dt><dd><pre class="hr-checktable__io">{{ s.expected }}</pre></dd>
+    <dt>{{ _("Ispisano") }}</dt><dd><pre class="hr-checktable__io">{{ s.output }}</pre></dd>
+  </dl>
+  {% elif s.detail %}
+  <pre class="hr-checktable__io">{{ s.detail }}</pre>
+  {% endif %}
+  <p class="hr-muted t-small">{{ ref_language.label if ref_language else s.language }} · {{ _("napisano") }} {{ chk.ago(s.seconds_ago) }} · {{ s.cost }} {{ s.currency }}{% if fields.reference_solution|trim %} · {{ _("Prihvatanjem se zamenjuje Vaše rešenje; pitamo Vas pre toga.") }}{% endif %}</p>
+  <div class="hr-actions">
+    <button type="submit" formaction="{{ url_for('proposals.accept_solve', assignment_id=target.stored.id, run_id=s.run_id) }}" formnovalidate class="hr-btn hr-btn--primary"><span class="hr-icon i i-check" aria-hidden="true"></span>{{ _("Prihvati rešenje") }}</button>
+    <button type="submit" formaction="{{ url_for('proposals.run_solve', assignment_id=target.stored.id) }}" formnovalidate class="hr-btn hr-btn--secondary"{% if s.blocked %} disabled{% endif %}>{{ _("Napravi ponovo") }}</button>
+    <button type="submit" formaction="{{ url_for('proposals.ignore_solve', assignment_id=target.stored.id, run_id=s.run_id) }}" formnovalidate class="hr-btn hr-btn--quiet">{{ _("Zanemari") }}</button>
+  </div>
+</article>
+{% endif %}
+{% endmacro %}

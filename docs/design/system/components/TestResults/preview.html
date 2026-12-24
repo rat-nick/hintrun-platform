@@ -1,0 +1,33 @@
+<!-- @dsCard group="Results" height=600 -->
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TestResults</title>
+</head>
+<body>
+<div class="hr-demo" style="max-width:760px">
+<div class="hr-score">
+  <p class="hr-score__figure">5 <small>/ 8</small></p>
+  <p class="hr-score__label">testova je prošlo</p>
+  <span class="hr-meter hr-meter--pass" role="img" aria-label="5 od 8 testova je prošlo"><span style="--v:62.5%"></span></span>
+</div>
+<ol class="hr-tests" aria-label="Vidljivi testovi">
+  <li class="hr-tests__row"><span class="hr-tests__name"><span class="hr-tests__num">1</span>Primer iz zadatka</span><span class="hr-tag hr-tag--pass"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>Prošao</span></li>
+  <li class="hr-tests__row"><span class="hr-tests__name"><span class="hr-tests__num">2</span>Jednocifren broj</span><span class="hr-tag hr-tag--pass"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>Prošao</span></li>
+  <li class="hr-tests__row"><span class="hr-tests__name"><span class="hr-tests__num">3</span>Nula</span><span class="hr-tag hr-tag--fail"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>Pao</span></li>
+  <li class="hr-tests__row"><span class="hr-tests__name"><span class="hr-tests__num">4</span>Prazan unos</span><span class="hr-tag hr-tag--halt"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16h.01"/><path d="M12 8v4"/><path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"/></svg>Greška u programu</span></li>
+  <li class="hr-tests__row hr-tests__row--hidden"><span class="hr-tests__name"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>Skriveni testovi: 4</span><span><strong>3 od 4</strong> prošla</span></li>
+</ol>
+<div class="hr-trace">
+  <p class="hr-trace__head"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16h.01"/><path d="M12 8v4"/><path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"/></svg><span>Greška u programu na testu 4, „Prazan unos”</span></p>
+  <pre class="hr-trace__body">Traceback (most recent call last):
+  File "resenje.py", line <a href="#L-2">2</a>, in &lt;module&gt;
+    n = int(input())
+ValueError: invalid literal for int() with base 10: ''</pre>
+  <p class="hr-trace__foot">Klikni na broj reda da ga vidiš u svom kodu ispod.</p>
+</div>
+</div>
+</body>
+</html>

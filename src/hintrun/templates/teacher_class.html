@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+{% import "_staff.html" as staff_ui %}
+{% block title %}{{ _("%(name)s · hintrun", name=cls.name) }}{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--wide hr-main--staffcourse"{% endblock %}
+
+{#
+  T-2, one template for the four tabs (FR-105). The route passes `tab` (napredak,
+  zadaci, ucenici, podesavanja) and only the context its tab shows:
+    napredak     nap, refresh, sort_stuck, weekday, now_epoch
+    zadaci       params, assignments, drafts
+    ucenici      students
+    podesavanja  languages, allowed
+  Always: cls, tab, changed. To add a tab: one entry in `tabs` below and a route.
+  Context in detail:
+    cls          TeacherClass (id, name, class_code, active, teacher_name, counts,
+                 languages, ui_language)
+    params       ListParams of CLASS_ASSIGNMENT_LIST_SPEC (FR-46): filter "state"
+                 (open | closed | archived; none = open and closed), sorts created,
+                 title, submissions
+    assignments  list of ClassAssignment (id, title, open, archived, created_at,
+                 submission_count, student_count), already filtered and sorted
+    students     list of EnrolledStudent (id, username, name, last_login)
+    nap          NapredakView (FR-104), or None without students or assignments
+    refresh      the grid's refresh interval in seconds, 0 = off
+    sort_stuck   True when "Ko zapinje prvi" is on
+    weekday      today's weekday name
+    now_epoch    the server's clock when the page was made
+    changed      None, or "deactivated" | "activated" right after FR-4, "languages"
+                 right after FR-52, "ui_language" right after FR-85 (a redirect flag)
+    drafts       list of DraftListItem (id, topic, status, verified, title, created_at,
+                 teacher_name): the viewer's newest drafts (all of them for an admin)
+    languages    list of Language: every configured one, or [] when there is only one
+                 (then the page says nothing about languages)
+    allowed      list of Language the class allows now (its list, or all if empty)
+  Language: Serbian, Latin script (D30), teachers addressed with "Vi".
+  A POST form per action (no JavaScript): deactivate and reactivate take the CSRF token.
+  Deactivating answers with a confirmation page first (FR-40).
+#}
+
+{% macro sort_header(key, label, numeric=false) -%}
+  {%- set active = params.sort == key -%}
+  <th scope="col"{% if numeric %} class="hr-num"{% endif %}{% if active %} aria-sort="{{ 'ascending' if params.direction == 'asc' else 'descending' }}"{% endif %}>
+    <a href="{{ url_for('teacher.class_assignments', class_id=cls.id, **params.sort_link_args(key)) }}">{{ label }}{% if active %} {{ '▲' if params.direction == 'asc' else '▼' }}{% endif %}</a>
+  </th>
+{%- endmacro %}
+
+{% block head %}
+{# The grid refreshes with htmx; without JavaScript the whole page reloads (FR-104). #}
+{% if nap and refresh %}<noscript><meta http-equiv="refresh" content="{{ refresh }}"></noscript>{% endif %}
+{% endblock %}
+{% block scripts %}{% if nap and refresh %}<script src="{{ url_for('static', filename='napredak-live.js') }}" defer></script>{% endif %}{% endblock %}
+
+{% block content %}
+{% set state = params.filters.get("state") if tab == "zadaci" else none %}
+{% set tabs = [
+  ("napredak", url_for('teacher.view_class', class_id=cls.id), _("Napredak")),
+  ("predaje", url_for('teacher.class_predaje', class_id=cls.id), _("Predaje")),
+  ("zadaci", url_for('teacher.class_assignments', class_id=cls.id), _("Zadaci")),
+  ("ucenici", url_for('teacher.class_students', class_id=cls.id), _("Učenici")),
+  ("podesavanja", url_for('teacher.class_settings', class_id=cls.id), _("Podešavanja")),
+] %}
+{% set code_spelled = cls.class_code | list | join(" ") %}
+
+<div class="hr-pagehead hr-pagehead--tight">
+  <nav class="hr-crumbs" aria-label="{{ _("Putanja") }}"><ol><li><a href="{{ url_for('teacher.home') }}">{{ _("Kursevi") }}</a></li><li><span aria-current="page">{{ cls.name }}</span></li></ol></nav>
+  <div class="hr-pagehead__row hr-pagehead__row--center">
+    <div class="hr-pagehead__lead">
+      <h1 class="hr-pagehead__title">{{ cls.name }}</h1>
+      <div class="hr-pagehead__meta">
+        {% if not cls.active %}<span class="hr-tag"><span class="hr-icon i i-archive" aria-hidden="true"></span>{{ _("Neaktivan") }}</span>{% endif %}
+        <span>{{ cls.student_count }} {{ sr_plural(cls.student_count, "učenik", "učenika", "učenika") }}</span>
+        <span>{{ _("Kod predmeta") }} <span class="hr-codechip{% if not cls.active %} hr-codechip--inactive{% endif %}" aria-label="{{ code_spelled }}"><span>{{ cls.class_code[:5] }}</span><span>{{ cls.class_code[5:] }}</span></span></span>
+        {% if current_staff().is_admin %}<span>{{ _("Nastavnik: %(teacher_name)s", teacher_name=cls.teacher_name) }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="hr-pagehead__actions">
+      <a class="hr-btn hr-btn--primary" href="{{ url_for('teacher.new_assignment', class_id=cls.id) }}"><span class="hr-icon i i-plus" aria-hidden="true"></span>{{ _("Novi zadatak") }}</a>
+    </div>
+  </div>
+</div>
+{# What the code is for: said where a teacher hands it out, and on every tab once it stops working. #}
+{% if not cls.active %}<p class="hr-classcode__help">{{ _("Kod ne važi dok kurs ne aktivirate ponovo.") }}</p>
+{% elif tab in ("ucenici", "podesavanja") %}<p class="hr-classcode__help">{{ _("Učenici ga upisuju na stranici „Moji razredi”. Velika i mala slova i razmak nisu bitni.") }}</p>{% endif %}
+
+<nav class="hr-coursetabs" aria-label="{{ _("Delovi kursa") }}">
+  {% for key, href, label in tabs %}<a href="{{ href }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
+{% if tab != "podesavanja" %}{% elif changed == "deactivated" %}
+<div class="hr-alert hr-alert--success" role="status"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Kurs je deaktiviran") }}</p><p>{{ _("Kod za upis više ne važi i učenici kurs ne vide. Možete ga ponovo aktivirati kad god želite.") }}</p></div></div>
+{% elif changed == "activated" %}
+<div class="hr-alert hr-alert--success" role="status"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Kurs je ponovo aktivan") }}</p><p>{{ _("Kod za upis opet važi i učenici kurs opet vide.") }}</p></div></div>
+{% elif changed == "languages" %}
+<div class="hr-alert hr-alert--success" role="status"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Jezici su sačuvani") }}</p><p>{{ _("Učenici sada predaju na: %(allowed)s.", allowed=allowed|map(attribute="label")|join(", ")) }}</p></div></div>
+{% elif changed == "ui_language" %}
+<div class="hr-alert hr-alert--success" role="status"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Jezik kursa je sačuvan") }}</p><p>{% if cls.ui_language == "en" %}{{ _("Učenici sada vide stranice ovog kursa na engleskom.") }}{% else %}{{ _("Učenici sada vide stranice ovog kursa na srpskom.") }}{% endif %}</p></div></div>
+{% endif %}
+
+{% if tab == "napredak" and nap %}
+{# FR-104. Today's lesson live: the head and controls stay, the grid refreshes alone. #}
+<section class="hr-grid-section" aria-labelledby="nap-h">
+  <div class="hr-nap-head">
+    <div>
+      <h2 id="nap-h" class="t-heading">{{ _("Danas, %(weekday)s %(day)s. %(month)s.", weekday=weekday, day=nap.today.day, month=nap.today.month) }}</h2>
+      <p class="hr-muted">{% if nap.columns %}{{ nap.columns|length }} {{ sr_plural(nap.columns|length, "zadatak", "zadatka", "zadataka") }} {{ _("danas") }} · {{ _("ranije zadati su sažeti u poslednjoj koloni") }}{% else %}{{ _("Nijedan zadatak nema današnji datum časa.") }}{% endif %}</p>
+    </div>
+    <div class="hr-nap-controls">
+      {% include "_napredak_status.html" %}
+      <form class="hr-nap-controls__form" method="get" action="{{ url_for('teacher.view_class', class_id=cls.id) }}">
+        {% if sort_stuck %}<input type="hidden" name="redosled" value="zapeli">{% endif %}
+        <label for="osvezavanje">{{ _("Osvežavanje") }}</label>
+        <select class="hr-select" id="osvezavanje" name="osvezavanje">
+          {% for seconds in (10, 30, 60, 0) %}<option value="{{ seconds }}"{% if seconds == refresh %} selected{% endif %}>{% if seconds == 0 %}{{ _("isključeno") }}{% elif seconds == 60 %}{{ _("svakog minuta") }}{% else %}{{ _("svakih %(seconds)s s", seconds=seconds) }}{% endif %}</option>{% endfor %}
+        </select>
+        <button class="hr-btn hr-btn--secondary" type="submit">{{ _("Primeni") }}</button>
+      </form>
+      <a class="hr-nap-switch" role="switch" aria-checked="{{ 'true' if sort_stuck else 'false' }}" href="{{ url_for('teacher.view_class', class_id=cls.id, redosled=none if sort_stuck else 'zapeli') }}"><span class="hr-nap-switch__track" aria-hidden="true"></span>{{ _("Ko zapinje prvi") }}</a>
+    </div>
+  </div>
+  <ul class="hr-nap-legend" aria-label="{{ _("Legenda") }}">
+    <li class="hr-nap-legend--muted"><span class="hr-icon i i-circle-dashed" aria-hidden="true"></span>{{ _("Nije počeo") }}<span class="hr-nap-legend__bar" aria-hidden="true"></span></li>
+    <li><span class="hr-icon i i-circle-dot" aria-hidden="true"></span>{{ _("Radi") }}<span class="hr-nap-legend__bar hr-nap-legend__bar--working" aria-hidden="true"></span></li>
+    <li class="hr-nap-legend--stuck"><span class="hr-icon i i-circle-alert" aria-hidden="true"></span>{{ _("Zapeo") }}<span class="hr-muted">· {{ _("3+ pokušaja bez napretka") }}</span><span class="hr-nap-legend__bar hr-nap-legend__bar--stuck" aria-hidden="true"></span></li>
+    <li class="hr-nap-legend--solved"><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("Rešeno") }}<span class="hr-muted">· {{ _("1 do 3 pokušaja") }}</span><span class="hr-nap-legend__bar hr-nap-legend__bar--solved" aria-hidden="true"></span></li>
+    <li class="hr-nap-legend--solved"><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("Rešeno uz muku") }}<span class="hr-muted">· {{ _("4 ili više pokušaja") }}</span><span class="hr-nap-legend__bar hr-nap-legend__hatch" aria-hidden="true"></span></li>
+  </ul>
+  {% include "_napredak.html" %}
+</section>
+{% elif tab == "napredak" %}
+{# No grid: say why and where to go next (FR-105). #}
+<section aria-labelledby="nap-h">
+  <h2 id="nap-h" class="hr-sr">{{ _("Napredak") }}</h2>
+  <div class="hr-empty">
+    <span class="hr-icon i i-list-checks" aria-hidden="true"></span>
+    {% if cls.student_count == 0 %}
+    <p class="hr-empty__title">{{ _("Napredak se vidi kad u kursu ima učenika.") }}</p>
+    <p class="hr-empty__action"><a class="hr-btn hr-btn--secondary" href="{{ url_for('roster.show_import_form', **{'class': cls.id}) }}"><span class="hr-icon i i-users" aria-hidden="true"></span>{{ _("Uvezi učenike") }}</a></p>
+    {% else %}
+    <p class="hr-empty__title">{{ _("Napredak se vidi kad kurs ima zadatak.") }}</p>
+    <p class="hr-empty__action"><a class="hr-btn hr-btn--primary" href="{{ url_for('teacher.new_assignment', class_id=cls.id) }}"><span class="hr-icon i i-plus" aria-hidden="true"></span>{{ _("Novi zadatak") }}</a></p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if tab == "predaje" %}
+{% include "_predaje.html" %}
+{% endif %}
+
+{% if tab == "zadaci" %}
+
+<section aria-labelledby="zad-h">
+  <div class="hr-sectionhead"><h2 id="zad-h" class="t-heading">{{ _("Zadaci") }}</h2><span class="hr-sectionhead__links"><a href="{{ url_for('draft.new_draft_form', class_id=cls.id) }}">{{ _("Nacrt zadatka") }}</a>{% if cls.assignment_count %}<a href="{{ url_for('teacher.new_assignment', class_id=cls.id) }}">{{ _("Novi zadatak") }}</a>{% endif %}</span></div>
+  {% if cls.assignment_count %}<p class="hr-muted">{{ cls.assignment_count }} {{ sr_plural(cls.assignment_count, "zadatak", "zadatka", "zadataka") }}, {{ cls.open_count }} {{ sr_plural(cls.open_count, "otvoren", "otvorena", "otvorenih") }}{% if cls.archived_count %}, {{ cls.archived_count }} {{ sr_plural(cls.archived_count, "arhiviran", "arhivirana", "arhiviranih") }}{% endif %}</p>{% endif %}
+  {% if cls.assignment_count %}
+  <form method="get" action="{{ url_for('teacher.class_assignments', class_id=cls.id) }}" style="display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-bottom: var(--space-4)">
+    {% if params.sort_is_custom() %}
+    <input type="hidden" name="sort" value="{{ params.sort }}">
+    <input type="hidden" name="dir" value="{{ params.direction }}">
+    {% endif %}
+    <div class="hr-field">
+      <label class="hr-field__label" for="f-state">{{ _("Prikaži") }}</label>
+      <select class="hr-select" id="f-state" name="state">
+        <option value="">{{ _("Otvorene i zatvorene") }}</option>
+        <option value="open"{% if state == "open" %} selected{% endif %}>{{ _("Samo otvorene") }}</option>
+        <option value="closed"{% if state == "closed" %} selected{% endif %}>{{ _("Samo zatvorene") }}</option>
+        <option value="archived"{% if state == "archived" %} selected{% endif %}>{{ _("Arhivirane") }}</option>
+      </select>
+    </div>
+    <button class="hr-btn hr-btn--secondary" type="submit">{{ _("Primeni") }}</button>
+  </form>
+  {% endif %}
+  {% if assignments %}
+  <div class="hr-table-wrap">
+    <table class="hr-table hr-table--stack">
+      <thead><tr>{{ sort_header("title", _("Zadatak")) }}<th scope="col">{{ _("Stanje") }}</th>{{ sort_header("created", _("Napravljen")) }}{{ sort_header("submissions", _("Predaja"), true) }}<th scope="col" class="hr-num">{{ _("Predalo učenika") }}</th></tr></thead>
+      <tbody>
+        {% for a in assignments %}
+        <tr>
+          <th scope="row" data-label="{{ _("Zadatak") }}"><a href="{{ url_for('teacher.view_assignment', assignment_id=a.id) }}">{{ a.title }}</a></th>
+          <td data-label="{{ _("Stanje") }}">
+            {%- if a.archived -%}<span class="hr-tag"><span class="hr-icon i i-archive" aria-hidden="true"></span>{{ _("Arhiviran") }}</span>
+            {%- elif a.open -%}<span class="hr-tag hr-tag--info"><span class="hr-icon i i-lock-open" aria-hidden="true"></span>{{ _("Otvoren") }}</span>
+            {%- else -%}<span class="hr-tag"><span class="hr-icon i i-lock" aria-hidden="true"></span>{{ _("Zatvoren") }}</span>{%- endif -%}
+          </td>
+          <td data-label="{{ _("Napravljen") }}">{{ a.created_at|when_text }}</td>
+          <td data-label="{{ _("Predaja") }}" class="hr-num">{{ a.submission_count }}</td>
+          <td data-label="{{ _("Predalo učenika") }}" class="hr-num">{{ _("%(student_count)s od %(students)s", student_count=a.student_count, students=cls.student_count) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% elif cls.assignment_count %}
+  <div class="hr-empty">
+    <span class="hr-icon i i-list-checks" aria-hidden="true"></span>
+    {% if state is none %}
+    <p class="hr-empty__title">{{ _("Svi zadaci ovog kursa su arhivirani.") }}</p>
+    <p class="hr-empty__action"><a class="hr-btn hr-btn--secondary" href="{{ url_for('teacher.class_assignments', class_id=cls.id, state='archived') }}">{{ _("Prikaži arhivirane") }}</a></p>
+    {% else %}
+    <p class="hr-empty__title">{% if state == "archived" %}{{ _("Nema arhiviranih zadataka.") }}{% else %}{{ _("Nema zadataka za ovaj izbor.") }}{% endif %}</p>
+    <p class="hr-empty__action"><a class="hr-btn hr-btn--secondary" href="{{ url_for('teacher.class_assignments', class_id=cls.id) }}">{{ _("Prikaži otvorene i zatvorene") }}</a></p>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="hr-empty">
+    <span class="hr-icon i i-list-checks" aria-hidden="true"></span>
+    <p class="hr-empty__title">{{ _("Još nema zadataka.") }}</p>
+    <p class="hr-empty__text">{{ _("Novi zadatak počinje zatvoren, pa ga otvorite kad je spreman.") }}</p>
+    <p class="hr-empty__action"><a class="hr-btn hr-btn--primary" href="{{ url_for('teacher.new_assignment', class_id=cls.id) }}"><span class="hr-icon i i-plus" aria-hidden="true"></span>{{ _("Novi zadatak") }}</a></p>
+  </div>
+  {% endif %}
+</section>
+
+{% if drafts %}
+{# FR-90. Drafts belong to the teacher, not to a class: the same list on every class page. #}
+<section aria-labelledby="nacrti-h">
+  <div class="hr-sectionhead"><h2 id="nacrti-h" class="t-heading">{{ _("Nacrti zadataka") }}</h2></div>
+  <div class="hr-table-wrap">
+    <table class="hr-table hr-table--stack">
+      <thead><tr><th scope="col">{{ _("Tema") }}</th><th scope="col">{{ _("Stanje") }}</th><th scope="col">{{ _("Zatražen") }}</th>{% if current_staff().is_admin %}<th scope="col">{{ _("Nastavnik") }}</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for d in drafts %}
+        <tr>
+          <th scope="row" data-label="{{ _("Tema") }}"><a href="{{ url_for('draft.view_draft', draft_id=d.id, kurs=cls.id) }}">{{ d.title or d.topic|truncate(80) }}</a></th>
+          <td data-label="{{ _("Stanje") }}">
+            {%- if d.status == "queued" -%}<span class="hr-tag hr-tag--info"><span class="hr-icon i i-hourglass" aria-hidden="true"></span>{{ _("U redu čeka") }}</span>
+            {%- elif d.status == "running" -%}<span class="hr-tag hr-tag--info"><span class="hr-icon i i-hourglass" aria-hidden="true"></span>{{ _("Piše se") }}</span>
+            {%- elif d.status == "failed" -%}<span class="hr-tag hr-tag--fail"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Nije uspeo") }}</span>
+            {%- elif d.verified -%}<span class="hr-tag hr-tag--pass"><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("Proveren") }}</span>
+            {%- elif d.title is none -%}<span class="hr-tag"><span class="hr-icon i i-circle-slash" aria-hidden="true"></span>{{ _("Bez nacrta") }}</span>
+            {%- else -%}<span class="hr-tag hr-tag--halt"><span class="hr-icon i i-triangle-alert" aria-hidden="true"></span>{{ _("Nije proveren") }}</span>{%- endif -%}
+          </td>
+          <td data-label="{{ _("Zatražen") }}">{{ d.created_at|when_text }}</td>
+          {% if current_staff().is_admin %}<td data-label="{{ _("Nastavnik") }}">{{ d.teacher_name }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endif %}
+
+{% if tab == "ucenici" %}
+<section aria-labelledby="uc-h">
+  <div class="hr-sectionhead"><h2 id="uc-h" class="t-heading">{{ _("Učenici · %(students)s", students=students|length) }}</h2>{% if students %}<a href="{{ url_for('roster.show_import_form', **{'class': cls.id}) }}">{{ _("Uvezi učenike") }}</a>{% endif %}</div>
+  {% if students %}
+  <div class="hr-table-wrap">
+    <table class="hr-table hr-table--stack">
+      <thead><tr><th scope="col">{{ _("Ime i prezime") }}</th><th scope="col">{{ _("Korisničko ime") }}</th><th scope="col">{{ _("Poslednja prijava") }}</th><th scope="col"><span class="hr-sr">{{ _("Radnja") }}</span></th></tr></thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <th scope="row" data-label="{{ _("Učenik") }}">{{ s.name }}</th>
+          <td data-label="{{ _("Korisničko ime") }}"><code class="hr-mono">{{ s.username }}</code></td>
+          <td data-label="{{ _("Poslednja prijava") }}">{% if s.last_login is none %}<span class="hr-muted">{{ _("nikad") }}</span>{% else %}{{ s.last_login | when_text }}{% endif %}</td>
+          <td data-label=""><a href="{{ url_for('teacher.reset_student_password', class_id=cls.id, student_id=s.id) }}">{{ _("Nova lozinka") }}<span class="hr-sr"> {{ _("za učenika %(name)s", name=s.name) }}</span></a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="hr-empty">
+    <span class="hr-icon i i-users" aria-hidden="true"></span>
+    <p class="hr-empty__title">{{ _("Nijedan učenik još nije u kursu.") }}</p>
+    <p class="hr-empty__text">{{ _("Dajte učenicima kod za upis") }} <span class="hr-codechip"><span>{{ cls.class_code[:5] }}</span><span>{{ cls.class_code[5:] }}</span></span> {{ _("ili ih uvezite iz tabele.") }}</p>
+    <p class="hr-empty__action"><a class="hr-btn hr-btn--secondary" href="{{ url_for('roster.show_import_form', **{'class': cls.id}) }}"><span class="hr-icon i i-users" aria-hidden="true"></span>{{ _("Uvezi učenike") }}</a></p>
+  </div>
+  {% endif %}
+</section>
+
+{% endif %}
+
+{% if tab == "podesavanja" %}
+{# FR-85. One POST, no JavaScript. The two names stay in their own language. #}
+<section class="hr-panel" aria-labelledby="jezik-h">
+  <div class="hr-panel__head"><h2 id="jezik-h" class="hr-panel__title">{{ _("Jezik kursa") }}</h2></div>
+  <form method="post" action="{{ url_for('teacher.set_class_page_language', class_id=cls.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset class="hr-choice">
+      <legend class="hr-field__label">{{ _("Na kom jeziku učenici vide stranice kursa") }}</legend>
+      <p class="hr-field__help">{{ _("Naslove, opise i nazive testova učenici vide onako kako ste ih napisali. Učenici kursa na engleskom dobijaju i savete na engleskom, za sada samo za Python.") }}</p>
+      <div class="hr-choice__options">
+        <label><input type="radio" name="ui_language" value="sr"{% if cls.ui_language == "sr" %} checked{% endif %}><span lang="sr-Latn">{{ _("Srpski") }}</span></label>
+        <label><input type="radio" name="ui_language" value="en"{% if cls.ui_language == "en" %} checked{% endif %}><span lang="en">{{ _("English") }}</span></label>
+      </div>
+    </fieldset>
+    <div class="hr-panel__foot">
+      <button class="hr-btn hr-btn--secondary" type="submit">{{ _("Sačuvaj jezik") }}</button>
+    </div>
+  </form>
+</section>
+
+{% if languages %}
+{# FR-52. One POST, no JavaScript; no box checked allows every language. #}
+<section class="hr-panel" aria-labelledby="jezici-h">
+  <h2 id="jezici-h" class="hr-panel__title">{{ _("Jezici") }}</h2>
+  <form method="post" action="{{ url_for('teacher.set_class_language_list', class_id=cls.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset class="hr-checks" style="margin-top: var(--space-2)">
+      <legend class="hr-field__label">{{ _("Na kojim jezicima učenici predaju rešenja") }}</legend>
+      <p class="hr-field__help">{{ _("Učenici biraju jezik pri svakoj predaji. Ako ne označite nijedan, dozvoljeni su svi. Sada: %(allowed)s.", allowed=allowed|map(attribute="label")|join(", ")) }}</p>
+      <div class="hr-checks__list">
+        {% for lang in languages %}
+        <label class="hr-check"><input type="checkbox" name="language" value="{{ lang.name }}"{% if lang.name in cls.languages %} checked{% endif %}><span><span class="hr-check__text">{{ lang.label }}</span></span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <div class="hr-panel__foot">
+      <button class="hr-btn hr-btn--secondary" type="submit">{{ _("Sačuvaj jezike") }}</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+
+<section class="hr-panel" aria-labelledby="kraj-h">
+  {% if cls.active %}
+  <h2 id="kraj-h" class="hr-panel__title">{{ _("Kraj školske godine") }}</h2>
+  <p style="margin-top: var(--space-2); max-width: 68ch">{{ _("Kad deaktivirate kurs, kod za upis prestaje da važi i učenici ga više ne vide. Ništa se ne briše: zadaci, predaje i rezultati ostaju, a kurs možete ponovo aktivirati.") }}</p>
+  <form method="post" action="{{ url_for('teacher.set_class_active_state', class_id=cls.id) }}" class="hr-panel__foot">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="active" value="0">
+    <button class="hr-btn hr-btn--danger" type="submit"><span class="hr-icon i i-archive" aria-hidden="true"></span>{{ _("Deaktiviraj kurs") }}</button>
+  </form>
+  {% else %}
+  <h2 id="kraj-h" class="hr-panel__title">{{ _("Kurs je neaktivan") }}</h2>
+  <p style="margin-top: var(--space-2); max-width: 68ch">{{ _("Kod za upis ne važi i učenici kurs ne vide. Zadaci, predaje i rezultati su sačuvani i Vi ih i dalje vidite. Kad aktivirate kurs, sve se vraća kako je bilo.") }}</p>
+  <form method="post" action="{{ url_for('teacher.set_class_active_state', class_id=cls.id) }}" class="hr-panel__foot">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="active" value="1">
+    <button class="hr-btn hr-btn--secondary" type="submit"><span class="hr-icon i i-lock-open" aria-hidden="true"></span>{{ _("Aktiviraj kurs") }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

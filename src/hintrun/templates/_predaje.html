@@ -1,0 +1,72 @@
+{#
+  The Predaje tab of the course page (FR-106). Context from `class_predaje`:
+    page       PredajePage: groups (day label + rows), shown, total, next_key
+    filters    PredajeFilters; filters.as_args() keeps them on every link
+    assignments, students   the options of the two selects
+  A plain GET form and a plain "Prikaži starije" link: no JavaScript needed. The rows are
+  `_predaje_rows.html`, shared with the Kursevi page.
+  Language: Serbian, Latin script (D30), teachers addressed with "Vi".
+#}
+{% set base = url_for('teacher.class_predaje', class_id=cls.id) %}
+<section aria-labelledby="pre-h" class="hr-predaje">
+  <div class="hr-predaje__intro">
+    <h2 id="pre-h" class="t-heading">{{ _("Poslednje predaje") }}</h2>
+    <p>{{ _("Najnovije prve. Lista je tačna u trenutku kad otvorite stranicu.") }}</p>
+  </div>
+
+  <div class="hr-panel hr-predaje__panel">
+  <form method="get" action="{{ base }}" class="hr-predaje__filters">
+    <div class="hr-field">
+      <label class="hr-field__label" for="f-zadatak">{{ _("Zadatak") }}</label>
+      <select class="hr-select" id="f-zadatak" name="zadatak">
+        <option value="">{{ _("Svi zadaci") }}</option>
+        {% for a in assignments %}<option value="{{ a.id }}"{% if filters.assignment_id == a.id %} selected{% endif %}>{{ a.title }}</option>{% endfor %}
+      </select>
+    </div>
+    <fieldset class="hr-field hr-seg">
+      <legend class="hr-field__label">{{ _("Ishod") }}</legend>
+      <div class="hr-seg__options">
+        {% for value, label in (("", _("Sve")), ("resene", _("Rešene")), ("neresene", _("Nerešene")), ("greske", _("Greške"))) %}
+        <label class="hr-seg__option"><input type="radio" name="ishod" value="{{ value }}"{% if (filters.outcome or "") == value %} checked{% endif %}><span>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <div class="hr-field hr-predaje__grow">
+      <label class="hr-field__label" for="f-ucenik">{{ _("Učenik") }}</label>
+      <select class="hr-select" id="f-ucenik" name="ucenik">
+        <option value="">{{ _("Svi učenici") }}</option>
+        {% for s in students %}<option value="{{ s.id }}"{% if filters.student_id == s.id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="hr-actions">
+      <button class="hr-btn hr-btn--primary" type="submit">{{ _("Primeni") }}</button>
+      {% if filters.is_set() %}<a class="hr-btn hr-btn--secondary" href="{{ base }}">{{ _("Poništi filtere") }}</a>{% endif %}
+    </div>
+  </form>
+
+  {% if page.groups %}
+  {% with show_course = false, next_url = url_for('teacher.class_predaje', class_id=cls.id, pre=page.next_key, od=page.newest_key, **filters.as_args()) if page.next_key else "" %}
+  {% include "_predaje_rows.html" %}
+  {% endwith %}
+  {% elif paged %}
+  <div class="hr-empty">
+    <span class="hr-icon i i-list-checks" aria-hidden="true"></span>
+    <p class="hr-empty__title">{{ _("Nema starijih predaja.") }}</p>
+    <p class="hr-empty__action"><a class="hr-btn hr-btn--secondary" href="{{ url_for('teacher.class_predaje', class_id=cls.id, **filters.as_args()) }}">{{ _("Nazad na najnovije") }}</a></p>
+  </div>
+  {% elif filters.is_set() %}
+  <div class="hr-empty">
+    <span class="hr-icon i i-list-checks" aria-hidden="true"></span>
+    <p class="hr-empty__title">{{ _("Nijedna predaja ne odgovara filterima.") }}</p>
+    <p class="hr-empty__text">{{ _("Promenite filtere ili ih poništite.") }}</p>
+    <p class="hr-empty__action"><a class="hr-btn hr-btn--secondary" href="{{ base }}">{{ _("Poništi filtere") }}</a></p>
+  </div>
+  {% else %}
+  <div class="hr-empty">
+    <span class="hr-icon i i-list-checks" aria-hidden="true"></span>
+    <p class="hr-empty__title">{{ _("U ovom kursu još nema predaja.") }}</p>
+    <p class="hr-empty__text">{{ _("Predaje se pojavljuju ovde čim učenici predaju kod.") }}</p>
+  </div>
+  {% endif %}
+  </div>
+</section>

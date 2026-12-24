@@ -1,0 +1,41 @@
+<!-- @dsCard group="Feedback" height=560 -->
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waiting</title>
+</head>
+<body>
+<div class="hr-demo" style="max-width:680px">
+<div class="hr-wait" role="status">
+  <span class="hr-wait__dots" style="--phase:-480ms" aria-hidden="true"><i></i><i></i><i></i></span>
+  <div>
+    <p class="hr-wait__title">Proverava se…</p>
+    <p class="hr-wait__text">Obično traje do 10 sekundi. Stranica se sama osvežava.</p>
+    <ol class="hr-wait__steps" aria-label="Tok provere">
+      <li class="is-done"><svg aria-hidden="true" focusable="false" class="hr-icon hr-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>Primljeno</li>
+      <li aria-current="step"><svg aria-hidden="true" focusable="false" class="hr-icon hr-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>Proverava se</li>
+      <li><svg aria-hidden="true" focusable="false" class="hr-icon hr-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg>Provereno</li>
+    </ol>
+    <p class="hr-wait__refresh"><a href="">Osveži sada</a></p>
+  </div>
+</div>
+<div class="hr-wait" role="status">
+  <span class="hr-wait__dots" style="--phase:-900ms" aria-hidden="true"><i></i><i></i><i></i></span>
+  <div>
+    <p class="hr-wait__title">Savet se piše…</p>
+    <p class="hr-wait__text">Obično traje do 15 sekundi. Stranica se sama osvežava.</p>
+  </div>
+</div>
+<div class="hr-wait hr-wait--slow" role="status">
+  <span class="hr-wait__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+  <div>
+    <p class="hr-wait__title">Na čekanju duže nego obično</p>
+    <p class="hr-wait__text">Mnogo rešenja stiže u isto vreme. Možeš da sačekaš ili da se vratiš kasnije: rezultat će te čekati u Mojim pokušajima.</p>
+    <p class="hr-wait__refresh"><a href="">Osveži sada</a></p>
+  </div>
+</div>
+</div>
+</body>
+</html>

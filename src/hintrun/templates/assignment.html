@@ -1,0 +1,169 @@
+{% extends "workspace.html" %}
+{% block title_prefix %}{% if error %}{{ _("Greška:") }} {% endif %}{% endblock %}
+{% block title %}{{ assignment.title }} · hintrun{% endblock %}
+{% import "_task.html" as task_view with context %}
+{% import "_submit.html" as submit with context %}
+{% import "_io.html" as io with context %}
+{% import "_web_case.html" as web_case with context %}
+
+{#
+  Context the route must pass:
+    assignment        AssignmentPage (id, class_id, class_name, teacher_name, title,
+                      description, open). On "closed" the route sends open=False.
+    code              str: what the code box shows. After a refused submit, the code
+                      just sent; otherwise the latest submission, or "" (FR-34)
+    error             None normally. After a refused submit, a stable code:
+                        "empty_code"     nothing but whitespace was sent
+                        "code_too_long"  more than max_code_chars typed
+                        "closed"         the assignment was closed meanwhile
+                        "too_soon"       submitted within cooldown_s of the last one (FR-12)
+                        "file_type"      not an ending of the chosen language
+                        "language"       a language the class does not allow
+                        "code_nul"       a NUL was typed or pasted; `code` is without it
+                        "file_text"      not UTF-8, or it holds a NUL
+                        "file_empty"     the file has no code in it
+                        "file_long"      more than max_code_chars
+    wait_s            int, seconds still to wait; only read on "too_soon"
+    sent_length       str, the length of `code`, written like "21.348"
+    database          str or None: a web assignment's database SQL (FR-76), shown
+                      read-only with a schema.sql download; None for a stdin one,
+                      which shows the example case instead
+    web_example       (name, WebCaseView) or None: a web assignment's first visible case (FR-31)
+    example           ExampleView (name, input, expected_output, input_lines,
+                      output_lines) or None: the first visible test case (FR-31).
+                      Hidden cases never reach this template.
+    from_attempt      int or None: the attempt the code box was filled from, when the
+                      student followed "Popravi ovo rešenje" from S-6 (FR-35)
+    latest            LatestSubmission (attempt, ...) or None; latest_when is its time
+    attempts          list of AttemptView, the newest few, newest first (FR-36);
+                      attempts_total is how many the student has in all
+    max_code_chars_text  str, the limit written like "20.000"
+    languages         list of Language the class allows (FR-52), configured order.
+                      The picker is shown only when there are two or more (FR-53).
+    no_language       True when no language can be submitted: the form is not drawn
+    chosen_language   Language the picker starts at and the editor highlights
+    python_only       True when Python is the only language: IDLE is named, as before
+  The description is written by the teacher in Markdown (FR-49). The description_html
+  filter is the one place that turns it into markup: raw HTML is escaped, only http,
+  https and mailto links work, images show their alt text.
+  One newline after <textarea> and <pre> on purpose: the HTML parser eats exactly one,
+  so code or input that starts with an empty line would lose it.
+  The layout is workspace.html (FR-91); the task is _task.html. The editor script is
+  loaded by the code_field macro.
+  Language: Serbian, Latin script (D30), students addressed with "ti", no gendered verb
+  forms. The route sends codes, the words are chosen here.
+#}
+
+{% set is_file_error = error in ["file_type", "file_text", "file_empty", "file_long"] %}
+{% set has_picker = languages|length > 1 %}
+{# FR-110: the editor opens with the student's draft when it is newer than the latest attempt. #}
+{% set from_draft = draft_age_s is not none %}
+{% set shown_attempt = from_attempt or (latest.attempt if latest and not from_draft else none) %}
+
+{% block work_head %}
+    <nav class="hr-crumbs" aria-label="{{ _('Putanja') }}"><ol><li><a href="{{ url_for('student.dashboard') }}">{{ _("Moji predmeti") }}</a></li><li><a href="{{ url_for('student.view_class', class_id=assignment.class_id) }}">{{ assignment.class_name }}</a></li><li><span aria-current="page">{{ assignment.title }}</span></li></ol></nav>
+    <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{{ assignment.title }}</h1></div>
+    <div class="hr-pagehead__meta">
+      {% if assignment.open %}<span class="hr-tag hr-tag--info"><span class="hr-icon i i-lock-open" aria-hidden="true"></span>{{ _("Otvoren") }}</span>
+      {% else %}<span class="hr-tag"><span class="hr-icon i i-lock" aria-hidden="true"></span>{{ _("Zatvoren") }}</span>{% endif %}
+      <span>{{ assignment.class_name }} · {{ assignment.teacher_name }}</span>
+    </div>
+    {% if attempts %}<div class="hr-work__links"><a href="{{ url_for('student.view_attempts', assignment_id=assignment.id) }}">{{ _("Svi pokušaji") }}{% if attempts_total > attempts|length %} ({{ attempts_total }}){% endif %}</a></div>{% endif %}
+{% endblock %}
+
+{% block work_task %}{{ task_view.task() }}{% endblock %}
+
+{% block work_editor %}
+  {% if not assignment.open and error != "closed" %}
+  <div class="hr-alert"><span class="hr-icon i i-lock" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Zadatak je zatvoren") }}</p><p>{{ _("Predaja više nije moguća.") }}{% if latest %} {{ _("Tvoji pokušaji i rezultati ostaju ovde.") }}{% endif %}</p></div></div>
+  {% endif %}
+  <section id="predaja" aria-labelledby="resenje-h" class="hr-stack--tight">
+    <div class="hr-sectionhead"><h2 id="resenje-h" class="t-heading">{% if error == "closed" %}{{ _("Kod koji nije predat") }}{% elif assignment.open and not no_language %}<label for="code">{{ _("Tvoj kod") }}</label>{% else %}{{ _("Tvoj kod") }}{% endif %}</h2>{% if languages|length == 1 %}<p class="hr-muted hr-lang">· {{ chosen_language.label }}</p>{% endif %}{% if shown_attempt %}<p class="hr-muted">{% if error == "closed" %}{{ _("kopiraj ga ako želiš da ga sačuvaš") }}{% else %}{{ _("pokušaj %(n)s", n=shown_attempt) }}{% endif %}</p>{% endif %}{% if assignment.open and not no_language %}{{ submit.draft_note() }}{% endif %}</div>
+    {% if error %}
+    <div class="hr-errors" role="alert" aria-labelledby="err-t">
+      <p class="hr-errors__title" id="err-t"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Rešenje nije predato") }}</p>
+      <ul><li><a href="{% if error == 'closed' %}#kod-zadnji{% elif is_file_error %}#file{% elif error == 'language' and has_picker %}#language{% else %}#code{% endif %}">{{ submit.error_text(error) }}</a></li></ul>
+    </div>
+    {% endif %}
+
+    {% if assignment.open and no_language %}
+    <div class="hr-alert"><span class="hr-icon i i-lock" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Predaja trenutno nije moguća") }}</p><p>{{ _("Za ovaj zadatak nijedan jezik nije podešen. Javi se nastavniku.") }}</p></div></div>
+    {% elif assignment.open %}
+    {% if newer_draft_when %}
+    {# FR-110: "Popravi ovo rešenje" opened an attempt; the draft stays saved until the student types here. #}
+    <div class="hr-alert hr-alert--info" data-newer-draft><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Imaš noviji nacrt, sačuvan %(when)s.", when=newer_draft_when) }} <a href="{{ url_for('student.view_assignment', assignment_id=assignment.id) }}#predaja">{{ _("Otvori nacrt") }}</a></p></div></div>
+    {% endif %}
+    {# One form for both ways of handing in. A file, if chosen, wins over the text. #}
+    <form method="post" action="{{ url_for('student.submit_code', assignment_id=assignment.id) }}#predaja" enctype="multipart/form-data" class="hr-stack--tight hr-split__form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {{ submit.language_picker(error, with_file=true) }}
+      {% call submit.code_field(error, completion=assignment.editor_completion) -%}
+        {%- if error %}{{ _("Tvoj kod je ostao ovde, ništa nije izgubljeno.") }}
+        {%- elif from_attempt %}{{ _("Ovde je kod iz pokušaja %(n)s. Popravi ga i predaj ponovo.", n=from_attempt) }}
+        {%- elif from_draft %}{{ _("Ovde je tvoj nacrt (sačuvan %(when)s), još nije predat.", when=draft_when) }}
+        {%- elif latest %}{{ _("Ovde je tvoje poslednje rešenje (pokušaj %(n)s, %(when)s). Popravi ga i predaj ponovo.", n=latest.attempt, when=latest_when) }}
+        {%- else %}{{ _("Napiši rešenje ovde ili izaberi fajl iz IDLE-a (ispod).") if python_only else _("Napiši rešenje ovde ili izaberi fajl (ispod).") }}{% endif %}
+      {%- endcall %}
+
+
+      {# The file upload shares the foot with the button, so the editor keeps its height (FR-91). #}
+      <div class="hr-actions hr-split__foot"><button class="hr-btn hr-btn--primary" type="submit"><span class="hr-icon i i-send" aria-hidden="true"></span>{{ _("Predaj rešenje") }}</button>
+      <details class="hr-disclosure"{% if is_file_error %} open{% endif %}>
+        <summary><span class="hr-icon i i-upload" aria-hidden="true"></span>{{ _("Imaš fajl iz IDLE-a? Predaj fajl") if python_only else _("Imaš fajl sa kodom? Predaj fajl") }}</summary>
+        <div class="hr-panel hr-stack--tight">
+          <div class="hr-field{% if is_file_error %} hr-field--error{% endif %}">
+            <label class="hr-field__label" for="file">{{ _("Fajl sa kodom") }}</label>
+            <p class="hr-field__help" id="file-help"><span id="file-endings">{{ submit.or_list(chosen_language.upload_suffixes) }}</span>{{ _(", najviše %(max)s znakova. Predaje se tačno ono što piše u fajlu, kao da je ukucano ovde. Ime fajla se ne čuva. Ako izabereš fajl, predaje se fajl, a tekst iznad se ne predaje.", max=max_code_chars_text) }}</p>
+            {% if is_file_error %}<p class="hr-field__error" id="file-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Greška:") }} </span>{{ submit.error_text(error) }}</span></p>{% endif %}
+            <input class="hr-file" type="file" id="file" name="file" accept="{{ chosen_language.upload_suffixes|join(',') }}" aria-describedby="file-help{% if is_file_error %} file-err{% endif %}"{% if is_file_error %} aria-invalid="true"{% endif %}>
+          </div>
+        </div>
+      </details>
+      </div>
+    </form>
+    {% elif code %}
+    <pre id="kod-zadnji" class="hr-code" tabindex="0" aria-label="{{ _('Kod') }}">{{ code_markup }}</pre>
+    {% else %}
+    <p class="hr-muted">{{ _("Još nema predatih rešenja.") }}</p>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% block work_results %}
+  <section aria-labelledby="pokusaji-h" class="hr-stack--tight">
+    <h2 id="pokusaji-h" class="hr-sr">{{ _("Rezultat") }}</h2>
+    {% if attempts %}
+    {% set last = attempts[0] %}
+    <p><strong>{{ _("Poslednji pokušaj: %(n)s", n=last.row.attempt) }}</strong> ·
+      {% if last.row.tests_total %}{{ _("%(passed)s / %(total)s testova prošlo", passed=last.row.tests_passed, total=last.row.tests_total) }} ·
+      {% endif %}
+      <a href="{{ url_for('student.view_results', submission_id=last.row.submission_id) }}">{{ _("Otvori rezultat") }}<span class="hr-sr"> {{ _("za pokušaj %(n)s", n=last.row.attempt) }}</span></a></p>
+    {% else %}
+    <p class="hr-muted">{{ _("Još nema pokušaja. Rezultat provere pojavljuje se ovde.") }}</p>
+    {% endif %}
+  </section>
+  {# FR-91: the Testovi tab of S-5 lists the visible tests (no outcome yet); the stacked layout has the example in the task and shows no list. #}
+  {% if visible_tests or hidden_tests %}
+  <section class="hr-work__tests" aria-labelledby="spisak-h">
+    <div class="hr-sectionhead"><h2 id="spisak-h" class="t-heading">{{ _("Vidljivi testovi") }}</h2></div>
+    <ol class="hr-tests">
+      {% for t in visible_tests %}
+      <li class="hr-tests__row hr-tests__row--detail"><details class="hr-testcase">
+        <summary><span class="hr-tests__name"><span class="hr-tests__num">{{ loop.index }}</span>{{ t.name }}</span></summary>
+        <div class="hr-testcase__body">
+          {% if t.web %}{{ web_case.web_case(t.web) }}{% else %}
+          <div class="hr-io-pair">
+            {{ io.io_block(_("Ulaz"), t.input, _("Test nema ulaz."), copy=true) }}
+            {{ io.io_block(_("Očekivani izlaz"), t.expected_output, _("Test ne očekuje nikakav izlaz.")) }}
+          </div>
+          {% endif %}
+        </div>
+      </details></li>
+      {% endfor %}
+      {% if hidden_tests %}
+      <li class="hr-tests__row hr-tests__row--hidden"><span class="hr-tests__name"><span class="hr-icon i i-eye-off" aria-hidden="true"></span>{{ _("Skriveni testovi: %(n)s", n=hidden_tests) }}</span></li>
+      {% endif %}
+    </ol>
+  </section>
+  {% endif %}
+{% endblock %}

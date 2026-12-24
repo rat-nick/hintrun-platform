@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Kopiranje zadatka · hintrun") }}{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--narrow" style="display: flex; flex-direction: column; gap: var(--space-5)"{% endblock %}
+
+{#
+  Copy an assignment (FR-38). Context the route must pass:
+    assignment  TeacherAssignment, the source
+    classes     list of TeacherClass the teacher may copy into (admin: all)
+    target_id   id of the class selected by default (the source's class)
+  Language: Serbian, Latin script (D30), teachers addressed with "Vi".
+#}
+
+{% block content %}
+<div class="hr-pagehead" style="margin-bottom: 0">
+  <nav class="hr-crumbs" aria-label="{{ _("Putanja") }}"><ol><li><a href="{{ url_for('teacher.home') }}">{{ _("Kursevi") }}</a></li><li><a href="{{ url_for('teacher.view_assignment', assignment_id=assignment.id) }}">{{ assignment.title }}</a></li><li><span aria-current="page">{{ _("Kopiraj") }}</span></li></ol></nav>
+  <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{{ _("Kopiraj zadatak") }}</h1></div>
+</div>
+
+<form method="post" action="{{ url_for('teacher.copy_assignment_to_class', assignment_id=assignment.id) }}" class="hr-panel hr-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p>{{ _("Kopija dobija opis, testove, rešenje, ograničenja, dopunu koda i savete. Predaje se ne kopiraju, a kopija je zatvorena dok je ne otvorite.") }}</p>
+  <div class="hr-field">
+    <label class="hr-field__label" for="kurs">{{ _("U koji kurs") }}</label>
+    <select class="hr-select" id="kurs" name="class_id" required>
+      {% for c in classes %}
+      <option value="{{ c.id }}"{% if c.id == target_id %} selected{% endif %}>{{ c.name }}{% if not c.active %} {{ _("(neaktivan)") }}{% endif %}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="hr-actions"><button class="hr-btn hr-btn--primary" type="submit"><span class="hr-icon i i-plus" aria-hidden="true"></span>{{ _("Napravi kopiju") }}</button><a href="{{ url_for('teacher.view_assignment', assignment_id=assignment.id) }}">{{ _("Otkaži") }}</a></div>
+</form>
+{% endblock %}

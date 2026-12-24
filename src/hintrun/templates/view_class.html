@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "_join_form.html" import join_form with context %}
+{% from "_course_parts.html" import nastavi_card, progress_bar, test_bar, ago_text with context %}
+{% block title %}{{ class_.name }} · hintrun{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--course"{% endblock %}
+
+{#
+  Context the route must pass:
+    class_       ClassSummary (id, name, teacher_name, class_code)
+    just_joined  bool, True right after a join with the class code (FR-27)
+    progress     CourseProgress (solved, total): the student's own, open and closed
+    groups       CourseGroups: today, earlier_unsolved, closed_unsolved, solved_earlier, lists of
+                 CourseAssignment (id, title, open, lesson_date, attempts, latest_*,
+                 solved_attempt / solved_total). Only the student's own attempts.
+    today        the school's today; today_label: "Danas, subota 19. 12." (predaje.day_label)
+    nastavi      NastaviCard or None; ago: moment -> (unit, amount)
+    draft_when   function: moment -> "16. 12. u 10:44" (school zone)
+  submission_error_reason is deliberately not read: it is for the teacher and logs.
+  No Zapeo or "uz muku" here, and nothing about other students (FR-108).
+  Language: Serbian, Latin script (D30), students addressed with "ti".
+#}
+
+{% macro assignment_row(a) %}
+<li class="hr-item hr-item--link hr-course__row{% if nastavi and nastavi.row.id == a.id %} hr-item--current{% endif %}">
+  <div class="hr-item__main">
+    <h3 class="hr-item__title"><a href="{{ url_for('student.view_assignment', assignment_id=a.id) }}">{{ a.title }}</a>{% if not a.open %} <span class="hr-tag hr-tag--closed"><span class="hr-icon i i-lock" aria-hidden="true"></span>{{ _("Zatvoren") }}</span>{% endif %}</h3>
+    <p class="hr-item__meta">
+      {%- if a.solved %}{{ _("rešeno u %(n)s. pokušaju", n=a.solved_attempt) }} · {{ _("%(passed)s od %(total)s testova", passed=a.solved_total, total=a.solved_total) }}
+      {%- elif a.lesson_date and a.lesson_date != today %}{{ _("čas %(d)s. %(m)s.", d=a.lesson_date.day, m=a.lesson_date.month) }}{% if a.draft_is_newer %} · {{ _("nacrt sačuvan %(when)s", when=draft_when(a.draft_at)) }}{% endif %}
+      {%- elif a.attempts %}{{ _("%(n)s. pokušaj", n=a.attempts) }} · {{ ago_text(ago(a.latest_at)) }}
+      {%- elif a.draft_only %}{{ _("nacrt sačuvan %(when)s", when=draft_when(a.draft_at)) }}
+      {%- elif a.lesson_date %}{{ _("čas %(d)s. %(m)s.", d=a.lesson_date.day, m=a.lesson_date.month) }}{% endif %}
+      {%- if not a.open %}{% if a.solved or a.attempts or a.draft_only or a.lesson_date %} · {% endif %}{{ _("nastavnik je zatvorio predaje; rezultat i dalje vidiš") }}{% endif %}
+    </p>
+  </div>
+  <div class="hr-course__status">
+    {% if a.solved %}<span class="hr-tag hr-tag--pass"><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("Rešeno") }}</span>
+    {% elif a.latest_status in ("queued", "running") %}<span class="hr-tag"><span class="hr-icon i i-loader" aria-hidden="true"></span>{{ _("Provera u toku") }}</span>
+    {% elif a.latest_total %}{{ test_bar(a.latest_passed, a.latest_total) }}
+    {% elif a.latest_status == "done" %}<span class="hr-tag"><span class="hr-icon i i-list-checks" aria-hidden="true"></span>{{ _("Provereno") }}</span>
+    {% elif a.attempts %}<span class="hr-tag hr-tag--outline"><span class="hr-icon i i-triangle-alert" aria-hidden="true"></span>{{ _("Greška pri proveri") }}</span>
+    {% else %}<span class="hr-tag hr-tag--outline"><span class="hr-icon i {{ 'i-save' if a.draft_only else 'i-circle-dashed' }}" aria-hidden="true"></span>{{ _("Nacrt, nije predato") if a.draft_only else _("Nije predato") }}</span>{% endif %}
+  </div>
+  <span class="hr-item__go" aria-hidden="true"><span class="hr-icon i i-chevron-right" aria-hidden="true"></span></span>
+</li>
+{% endmacro %}
+
+{% block content %}
+<div class="hr-stack">
+  <div class="hr-pagehead">
+    <nav class="hr-crumbs" aria-label="{{ _('Putanja') }}"><ol><li><a href="{{ url_for('student.dashboard') }}">{{ _("Moji predmeti") }}</a></li><li><span aria-current="page">{{ class_.name }}</span></li></ol></nav>
+    <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{{ class_.name }}</h1></div>
+    <div class="hr-pagehead__meta"><span>{{ _("Nastavnik: %(name)s", name=class_.teacher_name) }}</span><span>{{ _("kod") }} <span class="hr-codechip"><span>{{ class_.class_code[:5] }}</span><span>{{ class_.class_code[5:] }}</span></span></span>{% if progress.total %}{{ progress_bar(progress.solved, progress.total) }}{% endif %}</div>
+  </div>
+
+  {% if just_joined %}
+  <div class="hr-alert hr-alert--success" role="status"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Sada si na predmetu „%(name)s”", name=class_.name) }}</p><p>{{ _("Ovo su njegovi zadaci. Predmet od sada vidiš i na stranici „Moji predmeti”.") }}</p></div></div>
+  {% endif %}
+
+  {% if nastavi %}{{ nastavi_card(nastavi, ago, false) }}{% endif %}
+
+  {% if progress.total %}
+  {% if groups.today %}
+  <section aria-labelledby="danas-h">
+    <div class="hr-sectionhead hr-sectionhead--left"><h2 id="danas-h" class="t-heading">{{ today_label }}</h2><p class="hr-muted">{{ sr_plural(groups.today|length, "%d zadatak sa današnjeg časa", "%d zadatka sa današnjeg časa", "%d zadataka sa današnjeg časa") % groups.today|length }}</p></div>
+    <ul class="hr-items">{% for a in groups.today %}{{ assignment_row(a) }}{% endfor %}</ul>
+  </section>
+  {% endif %}
+  {% if groups.earlier_unsolved %}
+  <section aria-labelledby="ranije-h">
+    <div class="hr-sectionhead hr-sectionhead--left"><h2 id="ranije-h" class="t-heading">{{ _("Ranije, još nerešeno") }}</h2><p class="hr-muted">{{ _("najnoviji prvi") }}</p></div>
+    <ul class="hr-items">{% for a in groups.earlier_unsolved %}{{ assignment_row(a) }}{% endfor %}</ul>
+  </section>
+  {% endif %}
+  {% if groups.closed_unsolved %}
+  <details class="hr-disclosure hr-course__solved" id="zatvoreni-h">
+    <summary><span class="hr-icon i i-chevron-right" aria-hidden="true"></span>{{ _("Zatvoreni") }} <span class="hr-muted">({{ groups.closed_unsolved|length }})</span></summary>
+    <p class="hr-muted hr-course__solved-note">{{ _("Ovde su zadaci na kojima ne možeš više da predaješ. Možeš da ih otvoriš i vidiš rezultate.") }}</p>
+    <ul class="hr-items">{% for a in groups.closed_unsolved %}{{ assignment_row(a) }}{% endfor %}</ul>
+  </details>
+  {% endif %}
+  {% if groups.solved_earlier %}
+  <details class="hr-disclosure hr-course__solved">
+    <summary><span class="hr-icon i i-chevron-right" aria-hidden="true"></span>{{ _("Rešeni ranije") }} <span class="hr-muted">({{ groups.solved_earlier|length }})</span></summary>
+    <p class="hr-muted hr-course__solved-note">{{ _("Ovde su zadaci rešeni na ranijim časovima. Možeš da ih otvoriš i predaš ponovo.") }}</p>
+    <ul class="hr-items">{% for a in groups.solved_earlier %}{{ assignment_row(a) }}{% endfor %}</ul>
+  </details>
+  {% endif %}
+  {% else %}
+  <div class="hr-empty"><span class="hr-icon i i-list-checks" aria-hidden="true"></span><p class="hr-empty__title">{{ _("Još nema zadataka") }}</p><p class="hr-empty__text">{{ _("Nastavnik još nije dodao nijedan zadatak u ovaj predmet.") }}</p></div>
+  {% endif %}
+
+  {{ join_form("upis-h", "hr-btn--secondary", error, typed_code) }}
+</div>
+{% endblock %}

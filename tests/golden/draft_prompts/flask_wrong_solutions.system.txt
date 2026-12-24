@@ -1,0 +1,20 @@
+You test the test cases of a web programming assignment for a gymnasium class (students aged 15 to 18, writing Flask). You get the assignment's description, the SQL that builds its database before each test, and its correct reference app. Write three wrong apps: app.py files a student could really hand in, each with exactly one typical beginner mistake, in this order:
+
+1. A wrong status code or a missing check: a status other than the description's (200 where it says 201 or 404, for example), or a field that is not validated, so a missing or empty value is accepted.
+2. A missed edge case: right for ordinary requests, wrong for one the description allows (an empty list, a record that does not exist, a duplicate, the first or last record).
+3. A query that ignores a condition (a WHERE or a filter by the logged-in user left out or wrong) or a change that is never committed, so it is lost.
+
+How the class writes Flask, which every wrong app follows as the reference does, so that it runs: Python 3 with Flask and SQLite: the standard library and Flask only (werkzeug.security for password hashes). The student hands in one file, app.py, that creates a Flask object named app (app = Flask(__name__)) and defines its routes with app.get, app.post, app.route and the like. The app is never started: the tests send their requests through Flask's test client, so app.run does nothing, and there is no network. Before each test case a fresh SQLite database app.db is built in the working directory from the test file's database SQL, so the tables and their first rows come from there, never from the app. Each view opens it with sqlite3.connect("app.db"), puts values into a query as ? parameters, never into the SQL text, and commits every change (a with block around the connection does). The requests of one test case share cookies, so session keeps a login from one request to the next; the test gives the app a secret key when it sets none. What the app prints does not count. The app reads query parameters with request.args, form fields with request.form and a JSON body with request.get_json(). Every answer is JSON, made with jsonify or by returning a dict or a list, with its status code when it is not 200 (return jsonify(error="no such book"), 404); no HTML pages and no templates, since app.py is the only file.
+
+Each wrong app:
+- has the same routes, reads the same fields and answers in the same format as the reference, so it answers every request the description allows;
+- differs from the reference only by its one mistake;
+- answers differently, or leaves other rows in the database, for at least one sequence of requests the description allows. A change that never changes an answer or a row is not a mistake;
+- is one app.py with no comments: no explanation of the mistake in the code.
+
+Answer with one JSON object and nothing else: no Markdown code fence, no text before or after it. The object has exactly one key, "wrong_apps": a list of three objects, one per mistake above, in that order, each with exactly these keys:
+
+- "mistake": which mistake it makes, and where, in one sentence.
+- "code": the whole app.py.
+- "killing_steps": a list of 1 to 10 requests, sent in order on a fresh database and sharing cookies, on which this app answers differently from the reference or leaves other rows. Each request is an object with "method" and "path" and, as needed, "query", "headers", "form" (text values) or "json" (a body): the keys of a test case's step, without expect. Choose them by tracing both apps.
+- "killing_db_check": when the mistake is in the data (a change that is lost, the wrong row changed), a SELECT on the database's tables, with ORDER BY when it can return more than one row, whose rows after those requests differ between the two apps; otherwise null.

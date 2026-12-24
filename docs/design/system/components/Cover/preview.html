@@ -1,0 +1,58 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<title>hintrun</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--page); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; width: 480px; height: 288px; }
+  .brand { fill: var(--primary); }
+  .deep { fill: var(--ink); }
+  .mark { fill: var(--hint-mark); }
+  .pass { fill: var(--pass); }
+  .line { fill: var(--page); }
+  .line.on { fill: var(--on-hint); }
+  .slab { rx: var(--radius-lg); }
+  .hl { rx: var(--radius-sm); }
+  .pill { rx: 4px; }
+  .tag { rx: 12px; }
+  .words { position: absolute; left: var(--space-6); bottom: var(--space-6); max-width: 440px; }
+  .name { margin: 0; font-family: var(--font-mono); font-size: 96px; line-height: .92; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
+  .tag-line { margin: var(--space-3) 0 0 4px; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      primary 144x240 slab bled off the top (the one interactive color, largest) · ink 336x240 "editor" bled off right and bottom · hint-mark 208x24 highlight behind one line (the product: a hint marks the line that matters) · pass 64x24 pill, small because it only ever means a state. About 40% of 960x288.
+  arrangement one tall slab with the editor block beside it, space-4 gutter; the pass pill sits under the slab like a result tag.
+  pattern     literal motif, "code lines": space-2-tall pills at a space-5 pitch, indented in space-6 steps (4 spaces of mono), one of them highlighted. Chosen because the README's center is Python code read line by line, and the highlighter is reserved for hints.
+  scales      sides in space-2 multiples; gutter space-4; pitch space-5; indent space-6; corners radius-lg (slabs), radius-sm (highlight), pills rx = half of space-2, tag rx = half of space-5.
+-->
+<rect class="brand slab" x="0" y="-16" width="144" height="240" rx="12"/>
+<rect class="pass tag" x="0" y="240" width="64" height="24" rx="12"/>
+<rect class="deep slab" x="160" y="48" width="336" height="256" rx="12"/>
+<rect class="line pill" x="184" y="80" width="112" height="8" rx="4"/>
+<rect class="line pill" x="184" y="104" width="160" height="8" rx="4"/>
+<rect class="line pill" x="184" y="128" width="88" height="8" rx="4"/>
+<rect class="mark hl" x="208" y="144" width="208" height="24" rx="4"/>
+<rect class="line pill on" x="216" y="152" width="136" height="8" rx="4"/>
+<rect class="line pill" x="216" y="176" width="96" height="8" rx="4"/>
+<rect class="line pill" x="248" y="200" width="120" height="8" rx="4"/>
+<rect class="line pill" x="184" y="224" width="144" height="8" rx="4"/>
+<rect class="line pill" x="184" y="248" width="64" height="8" rx="4"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">hintrun</h1>
+<p class="tag-line">Python zadaci, testovi i saveti koji ne otkrivaju rešenje.</p>
+</div>
+</div>
+</body>
+</html>

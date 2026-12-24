@@ -1,0 +1,27 @@
+<!-- @dsCard group="Forms" height=560 -->
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PasswordRules</title>
+</head>
+<body>
+<div class="hr-demo" style="max-width:440px">
+<div class="hr-rules" id="pw-rules">
+  <p class="hr-rules__title">Tvoja nova lozinka</p>
+  <ul>
+    <li><svg aria-hidden="true" focusable="false" class="hr-icon hr-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg><span>ima od 8 do 128 znakova (razmaci se računaju),</span></li>
+    <li class="is-broken"><svg aria-hidden="true" focusable="false" class="hr-icon hr-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg><span><span class="hr-sr">Ovo pravilo nije ispunjeno: </span>ima samo slova bez kvačica (ne č, ć, š, ž, đ), cifre, razmake i znakove kao <kbd>!</kbd> <kbd>?</kbd> <kbd>.</kbd> <kbd>-</kbd> <kbd>_</kbd>,</span></li>
+    <li><svg aria-hidden="true" focusable="false" class="hr-icon hr-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg><span>nema zarez <kbd>,</kbd> tačku i zarez <kbd>;</kbd> ni uspravnu crtu <kbd>|</kbd>,</span></li>
+    <li><svg aria-hidden="true" focusable="false" class="hr-icon hr-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg><span>nije ista kao lozinka koju ti je dao nastavnik.</span></li>
+  </ul>
+</div>
+<div class="hr-field hr-field--error">
+  <label class="hr-field__label" for="np">Nova lozinka</label>
+  <p class="hr-field__error" id="npe"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg><span>Lozinka ima slovo sa kvačicom. Zameni č sa c, š sa s i slično.</span></p>
+  <input class="hr-input" id="np" type="password" autocomplete="new-password" aria-describedby="pw-rules npe" aria-invalid="true">
+</div>
+</div>
+</body>
+</html>

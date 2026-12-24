@@ -1,0 +1,33 @@
+{#
+  Limits and measurements (FR-41, FR-42, FR-43), shared by the student and teacher pages.
+  Language: Serbian, Latin script (D30). Every macro prints nothing when a value is
+  None, so a submission from before limits were stored renders without them.
+  The time limit is per test; the memory limit is what the program itself uses,
+  without the idle Python interpreter. Memory in MB comes from the mb_text filter.
+#}
+
+{% macro note(time_ms, memory_mb) -%}
+  {%- if time_ms is not none and memory_mb is not none -%}
+  <p class="hr-muted t-small" data-limits>{{ _("Ograničenja: vreme %(time)s ms za svaki test posebno, memorija %(memory)s MB (računa se samo ono što program sam koristi).", time=time_ms, memory=memory_mb) }}</p>
+  {%- endif -%}
+{%- endmacro %}
+
+{# D49, ticket 031: a limit below the language's smallest measurable one. Memory then
+   gives no verdict (no "Tačan ispis, prekoračena memorija"), and the page says why.
+   `lang` is a Language (min_memory_limit_mb, label). #}
+{% macro imprecise(memory_mb, lang) -%}
+  {%- if memory_mb is not none and not lang.measures_memory_for(memory_mb) -%}
+  <p class="hr-muted t-small" data-memory-imprecise>{{ _("Memorija ispod %(min)s MB ne može tačno da se izmeri za %(language)s, pa se ograničenje od %(memory)s MB ovde ne proverava.", min=lang.min_memory_limit_mb, language=lang.label, memory=memory_mb) }}</p>
+  {%- endif -%}
+{%- endmacro %}
+
+{# One test's measured time and memory. Only rows that carry a memory measurement
+   have one; older rows show nothing. #}
+{% macro measured(duration_ms, peak_kb) -%}
+  {%- if peak_kb is not none -%}<span class="hr-muted t-small" data-measured>{{ duration_ms }} ms · {{ peak_kb|mb_text }} MB</span>{%- endif -%}
+{%- endmacro %}
+
+{# FR-43: correct output, memory over the limit. #}
+{% macro memory_used(peak_kb, limit_mb) -%}
+  {%- if peak_kb is not none and limit_mb is not none -%}<span class="hr-muted t-small" data-memory-used>{{ _("iskorišćeno %(used)s MB od %(limit)s MB", used=peak_kb|mb_text, limit=limit_mb) }}</span>{%- endif -%}
+{%- endmacro %}

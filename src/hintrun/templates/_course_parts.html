@@ -1,0 +1,56 @@
+{# Pieces shared by Moji predmeti and the predmet page (FR-108). #}
+
+{# One block per test (or assignment), green for passed, as on the boards; a long row shrinks its blocks. #}
+{% macro blocks(passed, total) %}
+<span class="hr-blocks" aria-hidden="true" style="--n: {{ total }}">{% for n in range(total) %}<span{% if n < passed %} class="hr-blocks__done"{% endif %}></span>{% endfor %}</span>
+{%- endmacro %}
+
+{% macro test_bar(passed, total) %}
+<span class="hr-course__score">{{ blocks(passed, total) }}<span class="hr-num">{{ _("%(passed)s od %(total)s testova", passed=passed, total=total) }}</span></span>
+{% endmacro %}
+
+{% macro progress_bar(solved, total) %}
+<span class="hr-course__score">{{ blocks(solved, total) }}<span class="hr-num">{{ _("%(solved)s od %(total)s zadataka rešeno", solved=solved, total=total) }}</span></span>
+{% endmacro %}
+
+{# "pre 5 min", "pre 3 h", "pre 2 d" from the (unit, amount) the route's ago() gives. #}
+{% macro ago_text(parts) -%}
+{%- if parts[0] == "s" %}{{ _("pre %(n)s s", n=parts[1]) }}
+{%- elif parts[0] == "min" %}{{ _("pre %(n)s min", n=parts[1]) }}
+{%- elif parts[0] == "h" %}{{ _("pre %(n)s h", n=parts[1]) }}
+{%- else %}{{ _("pre %(n)s d", n=parts[1]) }}{% endif -%}
+{%- endmacro %}
+
+{# "pre 5 min" / "pre 2 h" / "pre 3 d" from a count of minutes, by the rule of student_courses.ago_parts. #}
+{% macro ago_minutes(minutes) -%}
+{{ ago_text(ago_parts(minutes)) }}
+{%- endmacro %}
+
+{# The same with "poslednji" in front, for "last attempt" lines on teacher pages. #}
+{% macro last_ago_minutes(minutes) -%}
+{%- set parts = ago_parts(minutes) -%}
+{%- if parts[0] == "min" %}{{ _("poslednji pre %(n)s min", n=parts[1]) }}
+{%- elif parts[0] == "h" %}{{ _("poslednji pre %(n)s h", n=parts[1]) }}
+{%- else %}{{ _("poslednji pre %(n)s d", n=parts[1]) }}{% endif -%}
+{%- endmacro %}
+
+{# The "Nastavi gde si stao" card. card: NastaviCard; show_class: name the predmet. #}
+{% macro nastavi_card(card, ago, show_class) %}
+{% set a = card.row %}
+<section class="hr-nastavi" aria-labelledby="nastavi-h">
+  <div class="hr-nastavi__main">
+    <p class="hr-nastavi__label" id="nastavi-h">{{ _("Nastavi gde si stao") }}{% if show_class %} · {{ card.class_name }}{% endif %}</p>
+    <p class="hr-nastavi__title">{{ a.title }}</p>
+    <p class="hr-nastavi__meta">
+      {% if a.latest_status in ("queued", "running") %}<span>{{ _("Provera u toku") }}</span>
+      {% elif a.latest_total %}{{ test_bar(a.latest_passed, a.latest_total) }}
+      {% elif a.draft_only %}<span>{{ _("Nacrt, nije predato") }}</span>{% endif %}
+      <span class="hr-muted">
+        {%- if a.attempts %}{{ _("%(n)s. pokušaj", n=a.attempts) }}, {{ ago_text(ago(a.latest_at)) }}{% endif %}
+        {%- if a.draft_is_newer %}{% if a.attempts %} · {% endif %}{{ _("nacrt sačuvan") }} {{ ago_text(ago(a.draft_at)) }}{% endif -%}
+      </span>
+    </p>
+  </div>
+  <a class="hr-btn hr-btn--primary" href="{{ url_for('student.view_assignment', assignment_id=a.id) }}">{{ _("Nastavi") }}<span class="hr-icon i i-chevron-right" aria-hidden="true"></span></a>
+</section>
+{% endmacro %}

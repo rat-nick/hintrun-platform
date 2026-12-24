@@ -1,0 +1,33 @@
+{#
+  FR-114. What the reference check says about the example, the first visible test, under
+  the solution of step 2: one line, also the answer of the route the page fetches after a
+  save. Context: example (ExampleLineView), example_url. The container is always drawn,
+  so the page's script has something to swap; hx- attributes only while the check runs,
+  so a finished line stops the polling by itself (D10).
+#}
+{% import "_io.html" as io %}
+<div id="primer-linija" class="hr-stack--tight" role="status"{% if example.waiting %} hx-get="{{ example_url }}" hx-trigger="every {{ poll_every }}" hx-swap="outerHTML"{% endif %}>
+  {% if example.state == "waiting" %}
+  <div class="hr-alert hr-alert--info"><span class="hr-icon i i-hourglass" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Pokreće se…") }}</p></div></div>
+  {% elif example.state == "passes" %}
+  <div class="hr-alert hr-alert--success"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Prevedeno i pokrenuto na primeru iz teksta: izlaz") }} <code>{{ example.expected }}</code>{{ _(", kao što je očekivano.") }}</p></div></div>
+  {% elif example.state == "wrong" %}
+  <div class="hr-alert hr-alert--error"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Rešenje na primeru daje drugačiji izlaz od očekivanog") }}</p></div></div>
+  <div class="hr-io-pair">
+    {{ io.io_block(_("Očekivani izlaz"), example.expected, _("Test ne očekuje nikakav izlaz.")) }}
+    {{ io.io_block(_("Izlaz rešenja"), example.output, _("Rešenje nije ništa ispisalo.")) }}
+  </div>
+  {% elif example.state == "compile" %}
+  <div class="hr-alert hr-alert--error"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Rešenje se ne prevodi") }}</p></div></div>
+  {% if example.error %}<div class="hr-io hr-io--error"><div class="hr-io__head"><span class="hr-io__label">{{ _("Izlaz greške (stderr)") }}</span></div><pre class="hr-io__body">
+{{ example.error }}</pre></div>{% endif %}
+  {% elif example.state == "crash" %}
+  <div class="hr-alert hr-alert--error"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Rešenje je puklo na primeru") }}</p></div></div>
+  {% if example.error %}<div class="hr-io hr-io--error"><div class="hr-io__head"><span class="hr-io__label">{{ _("Izlaz greške (stderr)") }}</span></div><pre class="hr-io__body">
+{{ example.error }}</pre></div>{% endif %}
+  {% elif example.state == "failed" %}
+  <div class="hr-alert hr-alert--error"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Provera nije uspela") }}</p></div></div>
+  {% elif example.state == "stopped" %}
+  <p class="hr-muted t-small">{{ _("Provera traje duže nego obično. Osvežite stranicu kasnije.") }}</p>
+  {% endif %}
+</div>

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Obaveštenje o privatnosti") }} · hintrun{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--narrow"{% endblock %}
+
+{#
+  L-2. The privacy notice of the waitlist (FR-95, ticket 110), at /privatnost, for
+  visitors and anyone else. Context from waitlist_routes.privacy_notice:
+    waitlist_open   bool: both holder values are configured; otherwise the page only
+                    says the waitlist is closed
+    holder_name, holder_email   the data holder ([waitlist] in config.toml)
+  Every sentence must stay true of the code: what the form stores (waitlist_entries),
+  that entries are never logged nor sent to the LLM, and the cookies the app sets.
+  Addressed with "Vi", like the landing page.
+#}
+
+{% block content %}
+<div class="hr-notice">
+  <div class="hr-pagehead">
+    <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{{ _("Obaveštenje o privatnosti") }}</h1></div>
+    <p class="hr-pagehead__meta">{{ _("Za prijavu na listu čekanja") }}</p>
+  </div>
+
+  {% if not waitlist_open %}
+  <div class="hr-alert hr-alert--info" role="status"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Lista čekanja trenutno nije otvorena.") }}</p><p>{{ _("Zato se preko ove stranice ne prikupljaju nikakvi podaci.") }}</p></div></div>
+  {% else %}
+  <p>{{ _("Ovo obaveštenje važi za obrazac „Lista čekanja” na početnoj stranici. Lista je namenjena zaposlenima u školama i na fakultetima, ne učenicima.") }}</p>
+
+  <section aria-labelledby="ko">
+    <h2 class="t-heading" id="ko">{{ _("Ko čuva podatke") }}</h2>
+    <p>{{ _("Podatke čuva %(name)s.", name=holder_name) }} {{ _("Za sva pitanja pišite na") }} <a href="mailto:{{ holder_email }}">{{ holder_email }}</a>.</p>
+  </section>
+
+  <section aria-labelledby="sta">
+    <h2 class="t-heading" id="sta">{{ _("Šta čuvamo") }}</h2>
+    <ul class="hr-landing__list">
+      <li>{{ _("adresu e-pošte, ime i prezime, školu ili fakultet i ulogu;") }}</li>
+      <li>{{ _("poruku, ako je napišete;") }}</li>
+      <li>{{ _("jezik stranice na kojoj ste se prijavili, da bismo Vam odgovorili na njemu;") }}</li>
+      <li>{{ _("vreme prijave i saglasnosti.") }}</li>
+    </ul>
+    <p>{{ _("Ne čuvamo IP adresu ni bilo šta drugo o Vašem uređaju.") }}</p>
+  </section>
+
+  <section aria-labelledby="zasto">
+    <h2 class="t-heading" id="zasto">{{ _("Zašto") }}</h2>
+    <p>{{ _("Samo da bismo Vam se javili u vezi sa hintrunom, na primer kad može da se koristi u Vašoj ustanovi. Osnov je Vaša saglasnost, koju dajete označavanjem polja u obrascu. Ne šaljemo bilten ni reklame.") }}</p>
+  </section>
+
+  <section aria-labelledby="kome">
+    <h2 class="t-heading" id="kome">{{ _("Ko ih vidi") }}</h2>
+    <p>{{ _("Samo administrator hintruna. Podatke ne dajemo nikome i ne šaljemo ih veštačkoj inteligenciji koja piše savete učenicima. Ne upisuju se ni u zapise sistema.") }}</p>
+  </section>
+
+  <section aria-labelledby="koliko">
+    <h2 class="t-heading" id="koliko">{{ _("Koliko dugo") }}</h2>
+    <p>{{ _("Dok hintrun ne bude ponuđen Vašoj ustanovi ili dok ne zatražite brisanje, a najduže dve godine od poslednje prijave.") }}</p>
+  </section>
+
+  <section aria-labelledby="prava">
+    <h2 class="t-heading" id="prava">{{ _("Vaša prava") }}</h2>
+    <p>{{ _("Možete da zatražite kopiju svojih podataka, ispravku ili brisanje, i da povučete saglasnost, porukom na") }} <a href="mailto:{{ holder_email }}">{{ holder_email }}</a>. {{ _("Ako ponovo pošaljete obrazac sa istom adresom, stari podaci se zamenjuju novim.") }}</p>
+    <p>{{ _("Imate i pravo da podnesete pritužbu Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti.") }}</p>
+  </section>
+
+  <section aria-labelledby="kolacici">
+    <h2 class="t-heading" id="kolacici">{{ _("Kolačići") }}</h2>
+    <p>{{ _("Stranica koristi samo kolačić sesije, koji štiti obrazac od zloupotrebe, i kolačić sa izabranim jezikom, ako ga promenite. Nema kolačića za praćenje ni analitiku.") }}</p>
+  </section>
+  {% endif %}
+
+  <div><a class="hr-btn hr-btn--secondary" href="{{ url_for('index', _anchor='lista-cekanja') }}"><span class="hr-icon i i-arrow-left" aria-hidden="true"></span>{{ _("Nazad na početnu stranicu") }}</a></div>
+</div>
+{% endblock %}

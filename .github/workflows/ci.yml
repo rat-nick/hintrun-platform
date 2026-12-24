@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        # Same major version as compose.yaml, to avoid "passes locally, fails in CI".
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: hintrun
+          POSTGRES_PASSWORD: hintrun
+          POSTGRES_DB: hintrun
+        ports:
+          - 5432:5432
+        # Makes the job wait until Postgres accepts connections.
+        options: >-
+          --health-cmd "pg_isready -U hintrun"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # The database name must end in _test; the test fixture creates it itself.
+      # The password is for a throwaway container that only lives for this job.
+      TEST_DATABASE_URL: postgresql://hintrun:hintrun@localhost:5432/hintrun_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: make check
+      # T-3: the evil suite needs the sandbox images and a Docker daemon (the runner has one).
+      # One image per language profile in config.toml, built from the repository root:
+      # each image copies src/hintrun/runner.py.
+      - run: make sandbox-image
+      - run: uv run pytest -m malicious
+      # The production files cannot be run in CI (no domain), but they can break quietly:
+      # a typo in compose.yaml, or a dependency the app image cannot install.
+      # Compose reads the whole file for every command, so both steps need the variables
+      # it marks as required. The values are dummies; nothing is started.
+      - name: Production compose file is valid
+        run: docker compose --profile prod config --quiet
+        env: &prod-compose-env
+          POSTGRES_PASSWORD: ci
+          FLASK_SECRET_KEY: ci
+          DOMAIN: example.test
+      - name: Production app image builds
+        run: docker compose --profile prod build app
+        env: *prod-compose-env

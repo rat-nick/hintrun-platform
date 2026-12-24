@@ -1,0 +1,75 @@
+[project]
+name = "hintrun"
+version = "0.1.0"
+description = "A platform for students to execute their code and get evaluations and hints"
+readme = "README.md"
+authors = [
+    { name = "Nikola Ratinac" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "flask>=3.1.3",
+    "gunicorn>=27.0.1",
+    "langgraph>=1.3.3",
+    "markdown-it-py>=4.3.0",
+    "openai>=3.49.0",
+    "psycopg[binary]>=3.3.6",
+    "pydantic>=2.13.5",
+    "pydantic-settings>=2.15.0",
+    "pygments>=2.21.0",
+    "pyyaml>=6.0.3",
+]
+
+[project.scripts]
+hintrun = "hintrun:main"
+hintrun-cli = "hintrun.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "imageio-ffmpeg>=0.8.2",
+    "mypy>=2.4.0",
+    "pillow>=13.0.0",
+    "playwright==1.48.0",
+    "pre-commit>=4.6.2",
+    "pytest>=9.1.1",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.16.10",
+    "types-pygments>=2.21.0.20261115",
+    "types-pyyaml>=6.0.12.20260906",
+]
+
+[tool.pytest.ini_options]
+# Malicious tests need Docker and the sandbox image, so they are opt-in: `pytest -m malicious`.
+# Browser tests also start the app and the worker and need Playwright's browsers: `make e2e`.
+addopts = "-m 'not malicious and not e2e'"
+markers = [
+    "malicious: testing malicious scripts",
+    "e2e: browser tests against a running app and worker (make e2e)",
+]
+
+[tool.mypy]
+strict = true
+# Example assignments are student-style programs, and their solution.py files share a name.
+exclude = ["^docs/examples/"]
+
+[tool.ruff]
+# Exported design reference (Claude Design output), not our code: kept byte-for-byte.
+extend-exclude = ["docs/design"]
+
+[tool.ruff.lint]
+# B bugbear, UP pyupgrade, I import order, TID absolute imports only, RUF ruff-specific, S bandit (this includes
+# S608, which keeps the "all SQL is parameterized" rule in CLAUDE.md a failing build).
+extend-select = ["B", "UP", "I", "RUF", "S", "TID"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert by design, use throwaway passwords as test data, and call fixed docker
+# commands to inspect the sandbox.
+"tests/**" = ["S101", "S105", "S106", "S603", "S607"]

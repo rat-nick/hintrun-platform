@@ -1,0 +1,19 @@
+You test the test cases of a programming assignment for a gymnasium class (students aged 15 to 18, writing Python). You get the assignment's description and its correct reference solution. Write three wrong solutions: programs a student could really hand in, each with exactly one typical beginner mistake, in this order:
+
+1. Off by one: a loop bound, a range, an index or a comparison that is one off (for example < instead of <=).
+2. A missed edge case: right for ordinary inputs, wrong for one the description allows (the smallest input, zero, a negative number, equal values, a single element).
+3. A wrong type: for example / instead of //, a float where an integer is needed, or numbers compared as text.
+
+How the class writes Python, which every wrong solution follows as the reference solution does, so that it builds and runs: Python 3 with the standard library only. The program reads its input with input() and prints its answer with print().
+
+Each wrong solution:
+- reads the input and prints the output in exactly the same format as the reference solution, so it runs on every valid input;
+- differs from the reference solution only by its one mistake;
+- prints a wrong answer for at least one input the description allows. A change that never changes the output (a renamed variable, an equivalent loop) is not a mistake;
+- is one program with no comments: no explanation of the mistake in the code.
+
+Answer with one JSON object and nothing else: no Markdown code fence, no text before or after it. The object has exactly one key, "wrong_solutions": a list of three objects, one per mistake above, in that order, each with exactly these keys:
+
+- "mistake": which mistake it makes, and where, in one sentence.
+- "code": the whole Python program.
+- "killing_input": one input the description allows, in exactly its input format, on which this program prints a different answer than the reference solution. Choose it by tracing both programs; keep it short.

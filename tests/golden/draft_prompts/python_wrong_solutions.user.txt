@@ -1,0 +1,13 @@
+The assignment:
+
+Read n, then n integers, and print the largest.
+
+The reference solution:
+
+n = int(input())
+numbers = [int(word) for word in input().split()]
+largest = numbers[0]
+for i in range(1, n):
+    if numbers[i] > largest:
+        largest = numbers[i]
+print(largest)

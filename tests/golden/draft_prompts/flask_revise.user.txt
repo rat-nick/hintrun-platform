@@ -1,0 +1,128 @@
+Topic: a REST API for a list of books
+
+Your previous draft:
+
+title:
+Books
+
+description_md:
+GET /books lists the books.
+
+cases_yaml:
+kind: http
+database: |
+  CREATE TABLE books (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    year INTEGER NOT NULL
+  );
+  INSERT INTO books (title, year) VALUES ('Dune', 1965);
+  INSERT INTO books (title, year) VALUES ('Emma', 1815);
+cases:
+  - name: all books
+    steps:
+      - method: GET
+        path: /books
+        expect:
+          status: 200
+          json:
+            - {id: 1, title: Dune, year: 1965}
+            - {id: 2, title: Emma, year: 1815}
+  - name: add a book
+    steps:
+      - method: POST
+        path: /books
+        json: {title: Ivanhoe, year: 1819}
+        expect:
+          status: 201
+          json: {id: 3, title: Ivanhoe, year: 1819}
+    db_check:
+      query: SELECT title, year FROM books ORDER BY id
+      rows:
+        - [Dune, 1965]
+        - [Emma, 1815]
+        - [Ivanhoe, 1819]
+  - name: no such book
+    hidden: true
+    steps:
+      - method: GET
+        path: /books/99
+        expect: {status: 200}
+  - name: a book without a title
+    hidden: true
+    steps:
+      - method: POST
+        path: /books
+        json: {title: "", year: 2000}
+        expect: {status: 200}
+    db_check:
+      query: SELECT COUNT(*) FROM books
+      rows: []
+  - name: add, then read it back
+    hidden: true
+    steps:
+      - method: POST
+        path: /books
+        json: {title: Ulysses, year: 1922}
+      - method: GET
+        path: /books/3
+        expect: {status: 200}
+
+
+reference_solution:
+import sqlite3
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+
+@app.get("/books")
+def list_books():
+    with sqlite3.connect("app.db") as db:
+        rows = db.execute("SELECT id, title, year FROM books ORDER BY id").fetchall()
+    return jsonify([{"id": row[0], "title": row[1], "year": row[2]} for row in rows])
+
+
+@app.get("/books/<int:book_id>")
+def get_book(book_id):
+    with sqlite3.connect("app.db") as db:
+        row = db.execute(
+            "SELECT id, title, year FROM books WHERE id = ?", (book_id,)
+        ).fetchone()
+    if row is None:
+        return jsonify(error="no such book"), 404
+    return jsonify(id=row[0], title=row[1], year=row[2])
+
+
+@app.post("/books")
+def add_book():
+    data = request.get_json(silent=True) or {}
+    title = data.get("title")
+    year = data.get("year")
+    if not isinstance(title, str) or title.strip() == "" or type(year) is not int:
+        return jsonify(error="title and year are required"), 400
+    with sqlite3.connect("app.db") as db:
+        cursor = db.execute(
+            "INSERT INTO books (title, year) VALUES (?, ?)", (title, year)
+        )
+    return jsonify(id=cursor.lastrowid, title=title, year=year), 201
+
+
+time_limit_ms:
+2000
+
+memory_limit_mb:
+64
+
+It was checked by running reference_solution against cases_yaml. These cases need fixing:
+
+Case 'small': an answer or the database differs from what the case expects
+Expected:
+7
+
+What the app answered:
+4
+
+
+Find out whether reference_solution or the case is wrong, fix what is wrong and keep what is right. If reference_solution is right, set that step's expect, or that db_check's rows, to what the app answered above, copied exactly: the status, and the body into `json:` when it is shown as json, or into `text:` when it is shown as text, and fix any example in description_md that shows the same request. A hidden case keeps its placeholders: they are filled from reference_solution's answers once it answers them. Answer with the whole corrected JSON object. Write the title and description_md in English.

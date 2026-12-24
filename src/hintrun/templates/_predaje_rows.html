@@ -1,0 +1,66 @@
+{% import "_staff.html" as staff_ui %}
+{% from "_course_parts.html" import ago_minutes %}
+{#
+  The rows of "Poslednje predaje", shared by the course's Predaje tab and the Kursevi
+  page (FR-106). Context: page (PredajePage, with groups), next_url (the "Prikaži
+  starije" link, used when page.next_key is set), show_course (a second line under the
+  student: the course). The caller draws the panel, the filters and the empty states.
+#}
+{% macro bar(r) -%}
+<span class="hr-predaje__score">
+  {%- if r.total <= 12 -%}
+  <span class="hr-predaje__boxes" aria-hidden="true">{% for n in range(r.total) %}<span{% if n < r.passed %} class="is-pass"{% endif %}></span>{% endfor %}</span>
+  {%- else -%}
+  <span class="hr-meter hr-meter--pass" aria-hidden="true"><span style="--v:{{ (r.passed * 100 / r.total)|round|int }}%"></span></span>
+  {%- endif -%}
+  {{ _("%(passed)s od %(total)s testova", passed=r.passed, total=r.total) }}</span>
+{%- endmacro %}
+
+{% macro result(r) -%}
+  {%- if r.status in ("queued", "running") -%}<span class="hr-tag"><span class="hr-icon i i-loader" aria-hidden="true"></span>{{ _("Provera u toku") }}</span>
+  {%- elif r.status == "failed" -%}<span class="hr-tag hr-tag--outline"><span class="hr-icon i i-triangle-alert" aria-hidden="true"></span>{{ _("Provera nije uspela") }}</span>
+  {%- elif r.error_outcome -%}{% if r.total and r.passed %}{{ bar(r) }} {% endif %}<span class="hr-predaje__plain">{{ staff_ui.outcome_tag(r.error_outcome) }}</span>
+  {%- elif r.solved -%}<span class="hr-tag hr-tag--pass hr-predaje__solved"><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("Rešeno · %(total)s od %(total)s", total=r.total) }}</span>
+  {%- elif r.total -%}{{ bar(r) }}
+  {%- else -%}<span class="hr-muted">–</span>
+  {%- endif -%}
+{%- endmacro %}
+
+<div class="hr-predaje__wrap">
+  <table class="hr-table hr-table--stack">
+    <thead>
+      <tr>
+        <th scope="col">{{ _("Vreme") }}</th>
+        <th scope="col">{{ _("Učenik") }}</th>
+        <th scope="col">{{ _("Zadatak") }}</th>
+        <th scope="col">{{ _("Rezultat") }}</th>
+        <th scope="col" class="hr-num">{{ _("Pokušaj") }}</th>
+        <th scope="col"><span class="hr-sr">{{ _("Otvori") }}</span></th>
+      </tr>
+    </thead>
+    {% for g in page.groups %}
+    <tbody>
+      <tr class="hr-predaje__day"><th scope="colgroup" colspan="6">{{ g.label }}</th></tr>
+      {% for r in g.rows %}
+      <tr>
+        <td data-label="{{ _("Vreme") }}"><span class="hr-predaje__time">{{ r.time_text }}</span>{% if r.minutes_ago is not none %}<span class="hr-table__sub">{{ ago_minutes(r.minutes_ago) }}</span>{% endif %}</td>
+        <th scope="row" data-label="{{ _("Učenik") }}">{{ r.student_name }}{% if show_course %}<span class="hr-table__sub">{{ r.course_name }}</span>{% endif %}</th>
+        <td data-label="{{ _("Zadatak") }}">{{ r.assignment_title }}</td>
+        <td data-label="{{ _("Rezultat") }}">{{ result(r) }}
+          {% if r.stuck or r.first_solved or r.asked_hint %}<span class="hr-predaje__labels">
+            {% if r.stuck %}<span class="hr-tag hr-tag--fail"><span class="hr-icon i i-triangle-alert" aria-hidden="true"></span>{{ _("Zapeo") }}</span>{% endif %}
+            {% if r.first_solved %}<span class="hr-tag hr-tag--pass"><span class="hr-icon i i-trophy" aria-hidden="true"></span>{{ _("Prvi put rešeno") }}</span>{% endif %}
+            {% if r.asked_hint %}<span class="hr-tag hr-tag--hint"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{{ _("Tražio savet") }}</span>{% endif %}
+          </span>{% endif %}</td>
+        <td data-label="{{ _("Pokušaj") }}" class="hr-num">{{ r.number }}.</td>
+        <td data-label=""><a class="hr-btn hr-btn--secondary" href="{{ url_for('teacher.view_submission', submission_id=r.id) }}">{{ _("Otvori") }}<span class="hr-sr"> {{ _("predaju: %(student)s, %(title)s", student=r.student_name, title=r.assignment_title) }}</span></a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+</div>
+<div class="hr-predaje__foot">
+  <p>{% if show_course %}{{ _("Prikazano %(shown)s od %(total)s predaja", shown=page.shown, total=page.total) }}{% else %}{{ _("Prikazano %(shown)s od %(total)s predaja u ovom kursu", shown=page.shown, total=page.total) }}{% endif %}</p>
+  {% if page.next_key %}<a class="hr-btn hr-btn--secondary" rel="next" href="{{ next_url }}">{{ _("Prikaži starije") }}</a>{% endif %}
+</div>

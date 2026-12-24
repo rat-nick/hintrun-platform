@@ -1,0 +1,72 @@
+{# One test of the result page (ticket 170): shared by _result_first.html (the first test
+   that did not pass, open, with the error message inside) and _result_tests.html (the
+   rest). Import it with context: the rows read the hint state and the limits. #}
+{% import "_limits.html" as limits %}
+{% import "_io.html" as io %}
+{% import "_web_case.html" as web_case %}
+{# Wrong output is its own family, a crash or a broken limit another, and the glyph and
+   word repeat the color's meaning. #}
+{% macro outcome_tag(outcome) -%}
+  {%- if outcome == "passed" -%}<span class="hr-tag hr-tag--pass"><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("Prošao") }}</span>
+  {%- elif outcome == "failed" -%}<span class="hr-tag hr-tag--fail"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Pao") }}</span>
+  {%- elif outcome == "error" -%}<span class="hr-tag hr-tag--halt"><span class="hr-icon i i-octagon-alert" aria-hidden="true"></span>{{ _("Greška u programu") }}</span>
+  {%- elif outcome == "tle" -%}<span class="hr-tag hr-tag--halt"><span class="hr-icon i i-hourglass" aria-hidden="true"></span>{{ _("Prekoračeno vreme") }}</span>
+  {%- elif outcome == "mle" -%}<span class="hr-tag hr-tag--halt"><span class="hr-icon i i-memory-stick" aria-hidden="true"></span>{{ _("Prekoračena memorija") }}</span>
+  {%- elif outcome == "correct_mle" -%}<span class="hr-tag hr-tag--halt"><span class="hr-icon i i-memory-stick" aria-hidden="true"></span>{{ _("Tačan ispis, prekoračena memorija") }}</span>
+  {%- elif outcome == "compile_error" -%}<span class="hr-tag hr-tag--halt"><span class="hr-icon i i-octagon-alert" aria-hidden="true"></span>{{ _("Program nije preveden") }}</span>
+  {%- else -%}<span class="hr-tag hr-tag--halt"><span class="hr-icon i i-scroll-text" aria-hidden="true"></span>{{ _("Previše ispisa") }}</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro pick(value, label) %}<button class="hr-btn hr-btn--secondary hr-btn--small hr-pick" type="submit" form="hint-form" name="{{ hint_choice_field }}" value="{{ value }}" aria-label="{{ _('Savet za ovaj test') }}: {{ label }}"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span><span class="hr-pick__long" aria-hidden="true">{{ _('Savet za ovaj test') }}</span><span class="hr-pick__short" aria-hidden="true">{{ _('Savet') }}</span></button>{% endmacro %}
+
+{# The error message of a visible case that crashed or did not build, inside the test's
+   card. The first one of the page is #greska: the editor marks the line it names. #}
+{% macro error_box(error_message) %}
+<div id="{{ error_message.anchor }}" class="hr-trace"{% if error_message.line %} data-error-line="{{ error_message.line }}"{% endif %} role="group" aria-label="{{ _('Poruka o grešci') }}">
+  <pre class="hr-trace__body">
+{{ error_message.text }}</pre>
+  {% if error_message.outcome == "compile_error" %}
+  <p class="hr-trace__foot">{{ _("Program nije preveden, pa nijedan test nije pokrenut.") }}{% if error_message.from_tool %}{% if submitted_in.build_tools %} {{ _("Ovo su ispisali %(tools)s", tools=submitted_in.build_tools) }}{% if error_message.names_a_line %}; {{ _("„red” pokazuje gde da gledaš u svom kodu") }}{% endif %}.{% elif error_message.names_a_line %} {{ _("„Red” pokazuje gde da gledaš u svom kodu.") }}{% endif %}{% endif %}</p>
+  {% elif python_errors and error_message.from_tool %}
+  <p class="hr-trace__foot">{{ _("Ovo je ispisao Python kad je tvoj program pao. Broj reda pokazuje gde da gledaš u svom kodu.") }}</p>
+  {% else %}
+  <p class="hr-trace__foot">{{ _("Ovako se tvoj program završio kad je pao na testu.") }}</p>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{# index is the test's number on the page. is_first: the card is open and the error
+   message goes inside it. #}
+{% macro case_row(c, index, is_first=false) %}
+{% set error_message = error_by_case.get(c.name) %}
+{% set can_pick = hint_state == "available" and (hint_choices or hint_choice_hidden) %}
+{% set pickable = can_pick and c.outcome != "passed" and c.name in hint_choices %}
+{% set row_head %}<span class="hr-tests__name"><span class="hr-tests__num">{{ index }}</span>{{ c.name }}</span>{{ limits.measured(c.duration_ms, c.peak_memory_kb) }}{% if c.outcome == "correct_mle" %}{{ limits.memory_used(c.peak_memory_kb, summary.memory_limit_mb) }}{% endif %}{{ outcome_tag(c.outcome) }}{% endset %}
+{% if c.detail %}
+<li class="hr-tests__row hr-tests__row--detail{% if pickable %} hr-tests__row--pick{% endif %}"><details class="hr-testcase"{% if is_first %} open{% endif %}>
+  <summary>{{ row_head }}</summary>
+  <div class="hr-testcase__body">
+    {% if c.detail.changed %}<p class="hr-muted t-small">{{ _("Ovaj test je u međuvremenu izmenjen, pa se vidi samo šta je tvoj program ispisao.") }}</p>{% endif %}
+    {% if c.detail.web %}
+    {{ web_case.web_case(c.detail.web) }}
+    {% else %}
+    <div class="hr-io-pair">
+      {% if not c.detail.changed %}
+      {{ io.io_block(_("Ulaz"), c.detail.input, _("Test nema ulaz."), copy=true) }}
+      {{ io.io_block(_("Očekivani izlaz"), c.detail.expected_output, _("Test ne očekuje nikakav izlaz.")) }}
+      {% endif %}
+      {% if c.outcome != "compile_error" %}
+      {{ io.io_block(_("Izlaz tvog programa"), c.detail.output, _("Program nije ništa ispisao.")) }}
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if error_message %}{{ error_box(error_message) }}{% endif %}
+    {% if c.detail.first_diff %}<p class="hr-muted t-small hr-testcase__diff">{% if c.detail.first_diff == 1 %}{{ _("Prvi red se razlikuje.") }}{% else %}{{ _("Red %(n)s se razlikuje.", n=c.detail.first_diff) }}{% endif %}</p>{% endif %}
+  </div>
+  {% if c.detail.output_cut %}<p class="hr-muted t-small">{{ _("Ispis tvog programa je skraćen.") }}</p>{% endif %}
+</details>{% if pickable %}{{ pick(c.name, c.name) }}{% endif %}</li>
+{% else %}
+<li class="hr-tests__row{% if pickable %} hr-tests__row--pick{% endif %}">{{ row_head }}{% if pickable %}{{ pick(c.name, c.name) }}{% endif %}</li>
+{% endif %}
+{% endmacro %}

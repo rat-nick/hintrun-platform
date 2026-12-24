@@ -1,0 +1,26 @@
+# Test cases for "Brojanje samoglasnika". Values are block strings so YAML keeps them as text.
+cases:
+  - name: kratka rečenica
+    input: |
+      Dobar dan
+    expected_output: |
+      3
+
+  - name: velika slova
+    input: |
+      ANA I IVO
+    expected_output: |
+      5
+
+  - name: bez samoglasnika
+    input: |
+      prst
+    expected_output: |
+      0
+
+  - name: duga rečenica
+    hidden: true
+    input: |
+      Programiranje je zabavno kada program radi
+    expected_output: |
+      15

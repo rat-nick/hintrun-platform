@@ -1,0 +1,509 @@
+{% extends "base.html" %}
+{% import "_staff.html" as staff_ui %}
+{% import "_io.html" as io %}
+{% import "_submit.html" as submit with context %}
+{% import "_tests_ai.html" as ai with context %}
+{% import "_checks.html" as chk with context %}
+{% import "_story_solution.html" as story with context %}
+{#
+  FR-81. The prompt for an LLM that writes the test cases. `llm` is the route's dict: the
+  prompt as drawn now (plain, with_solution) for the fold-out, and the same with tokens
+  (live_*) that static/copy.js fills from the fields as typed. Without JavaScript
+  the bar stays hidden and the fold-out is what is left.
+#}
+{% macro llm_prompt_box(llm) -%}
+<div class="hr-llm" data-llm data-live="{{ llm.live_plain }}" data-live-solution="{{ llm.live_with_solution }}" data-language="{{ llm.language }}" data-copied-text="{{ _('Kopirano') }}" data-not-copied-text="{{ _('Nije kopirano: otvorite „Upit za LLM” ispod i kopirajte ručno.') }}">
+  <div class="hr-llm__bar hr-js-only">
+    <button type="button" class="hr-btn hr-btn--secondary" data-llm-copy><span class="hr-icon i i-copy" aria-hidden="true"></span>{{ _("Kopiraj upit za LLM") }}</button>
+    <label class="hr-check"><input type="checkbox" data-llm-solution><span class="hr-check__text">{{ _("Traži i rešenje") }}</span></label>
+    <span class="hr-muted" role="status" data-llm-status></span>
+  </div>
+  <details class="hr-disclosure hr-disclosure--block">
+    <summary>{{ _("Upit za LLM") }}</summary>
+    <p class="hr-field__help">{{ _("Tekst koji nalepite u svoj LLM. Napravljen je od polja kako su poslednji put nacrtana; dugme iznad ga uzima iz polja kako su sada ukucana. Odgovor nalepite u polje za testove.") }}</p>
+    <div class="hr-stack--tight">
+      {{ io.io_block(_("Upit"), llm.plain, "", copy=true, copy_label=_("Kopiraj upit")) }}
+      {{ io.io_block(_("Upit sa zahtevom za rešenje"), llm.with_solution, "", copy=true, copy_label=_("Kopiraj upit")) }}
+    </div>
+  </details>
+</div>
+{%- endmacro %}
+
+{% block title_prefix %}{% if problems or case_problems or row_problems %}{{ _("Greška:") }} {% endif %}{% endblock %}
+{% block title %}{% if target.mode == "new" %}{{ _("Novi zadatak") }}{% else %}{{ _("Izmena zadatka") }}{% endif %} {{ _("· hintrun") }}{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--steps"{% endblock %}
+
+{#
+  T-3. Context the route must pass:
+    target         FormTarget (mode "new" | "edit", cls_id, cls_name, assignment_id,
+                   assignment_title)
+    fields         AssignmentFields (title, description, reference_solution,
+                   time_limit_ms, memory_limit_mb, reference_language), all str, as typed
+    languages      list of Language, every configured one, or [] when there is only
+                   one: then the form does not mention the solution's language (FR-54)
+    rows           list of CaseRow (name, hidden, input, expected_output); stdin only
+    kind           "stdin" (the row editor) or "http" (the SQL and YAML fields, FR-74)
+    can_switch_kind  bool: a new assignment may switch kind (the school has a web profile)
+    web            WebFields (database, cases): the two fields of a web assignment
+    web_problems   list of WebProblem (field "sql" | "cases", code, detail)
+    max_sql_chars, max_sql_chars_text  the SQL's character limit
+    tests_locked   bool: the assignment has submissions, cases are read-only (FR-5b)
+    problems       list of codes about the fields above (see field_problem below)
+    case_problems  list of codes about the cases as a whole: "no_cases", "too_many_cases"
+    row_problems   dict row index -> list of codes (see case_problem below)
+    notice         None, "added", "removed" or "loaded" (FR-80): the form was only redrawn after a button
+    yaml_paste, yaml_error  the pasted YAML kept after a refused load; None or "empty" | "web" | "invalid"
+    max_rows, max_time_ms, max_memory_mb  ints for help texts and limits
+    min_time_ms, min_memory_mb  ints, the lowest values the form accepts
+
+  How the editor works without JavaScript: "Dodaj test" and "Ukloni" submit the whole
+  form, and the route redraws it with a row more or less. Nothing is saved until
+  "Sačuvaj". Field names: case-<i>-name, case-<i>-hidden, case-<i>-input,
+  case-<i>-expected, with case_count rows. Empty rows are ignored on save.
+
+  Errors: the summary comes first and every line links to its field. A field shows only
+  its own errors. Ids: naslov, opis, ref, vreme, mem, case-<i>-name|input|expected
+  (0-based, like the field names); the fieldset of the Nth case is id="case-N"
+  (1-based, as the teacher counts) and the summary names it "Test N".
+
+  Textareas and <pre> start with a line break on purpose: HTML drops one line break
+  right after the opening tag, so without it an input that starts with an empty line would lose it.
+  Language: Serbian, Latin script (D30), teachers addressed with "Vi". The numbers in
+  case_problem mirror testcases.py.
+#}
+
+{% from "_form_problems.html" import field_problem, web_problem, web_field_of, field_of, case_problem, case_part with context %}
+
+{% macro field_error(id, text) -%}
+<p class="hr-field__error" id="{{ id }}"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Greška:") }} </span>{{ text }}</span></p>
+{%- endmacro %}
+
+{# The names of the steps, in step bar order. #}
+{% macro step_name(slug) -%}
+  {%- if slug == "tekst" -%}{{ _("Tekst") }}{%- elif slug == "resenje" -%}{{ _("Rešenje i testovi") }}{%- else -%}{{ _("Podešavanja") }}{%- endif -%}
+{%- endmacro %}
+
+{# The step bar's one-line status (FR-114). #}
+{% macro step_status(s) -%}
+  {%- if s.done and not s.current %}{{ _("Gotovo") }} · {% endif -%}
+  {%- if s.slug == "tekst" -%}{{ _("Naslov i tekst") }}
+  {%- elif s.slug == "resenje" -%}{{ language_label }} · {% if s.current and ai_tests is defined and ai_tests.mode == "generating" %}{{ _("testovi se generišu") }}{% elif s.current and ai_tests is defined and ai_tests.mode == "review" %}{{ ai_tests.proposed }} {{ sr_plural(ai_tests.proposed, "predlog čeka", "predloga čeka", "predloga čeka") }}{% elif s.tests == 0 %}{{ _("još nema testova") }}{% else %}{{ s.tests }} {{ sr_plural(s.tests, "test", "testa", "testova") }}, {{ s.visible_tests }} {{ sr_plural(s.visible_tests, "vidljiv", "vidljiva", "vidljivih") }}{% endif %}
+  {%- else -%}{{ _("Ograničenja, saveti") }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+{% set err_count = problems|length + case_problems|length + web_problems|length + (row_problems.values()|map("length")|sum) %}
+{% set has_errors = err_count > 0 %}
+{# The assignment is "new" until it has been opened once, as the boards draw it. #}
+{% set is_new = target.mode == "new" or not (target.stored.open or target.stored.has_submissions) %}
+{# The field ids that have an error, so each field can show its own state. #}
+{% set bad = namespace(ids=[]) %}
+{% for code in problems %}{% set unused = bad.ids.append(field_of(code)|trim) %}{% endfor %}
+
+<div class="hr-pagehead" style="margin-bottom: 0">
+  <nav class="hr-crumbs" aria-label="{{ _("Putanja") }}"><ol>
+    <li><a href="{{ url_for('teacher.home') }}">{{ _("Kursevi") }}</a></li>
+    <li><a href="{{ url_for('teacher.view_class', class_id=target.cls_id) }}">{{ target.cls_name }}</a></li>
+    {% if is_new %}<li><span aria-current="page">{{ _("Novi zadatak") }}</span></li>
+    {% else %}<li><a href="{{ url_for('teacher.view_assignment', assignment_id=target.assignment_id) }}">{{ target.assignment_title }}</a></li><li><span aria-current="page">{{ _("Izmena") }}</span></li>{% endif %}
+  </ol></nav>
+  <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{% if target.mode == "new" %}{{ _("Novi zadatak") }}{% elif is_new %}{{ _("Novi zadatak: %(title)s", title=target.assignment_title) }}{% else %}{{ _("Izmena: %(title)s", title=target.assignment_title) }}{% endif %}</h1>{% if autosave_url is defined %}{# FR-114: hidden until form-autosave.js has something to say; without JavaScript nothing is saved as typed. #}
+  <p class="hr-draftnote t-small" data-form-note hidden data-saved="{{ _('Sve izmene su sačuvane · pre {n} s') }}" data-saved-min="{{ _('Sve izmene su sačuvane · pre {n} min') }}" data-saving="{{ _('Čuva se…') }}" data-failed="{{ _('Nije sačuvano') }}" data-not-saved="{{ _('Nije sačuvano: {field}') }}"><span class="hr-icon hr-icon--sm i i-check" aria-hidden="true" data-form-icon></span><span data-form-text></span> <a href="#" data-form-retry hidden>{{ _("Pokušaj ponovo") }}</a></p>{% endif %}</div>
+</div>
+
+{% if tests_locked and step == "resenje" and kind == "stdin" %}
+{# AF-edit: the warning above the steps. Tests may change after submissions (FR-116); old submissions keep their results. #}
+<div class="hr-alert hr-alert--info"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{% if target.stored.open %}{{ _("Zadatak je otvoren i ima %(n)s %(word)s", n=submission_count, word=sr_plural(submission_count, "predaju", "predaje", "predaja")) }}{% else %}{{ _("Zadatak ima %(n)s %(word)s", n=submission_count, word=sr_plural(submission_count, "predaju", "predaje", "predaja")) }}{% endif %}</p><p>{{ _("Izmena testova važi za nove predaje. Stare predaje zadržavaju svoj rezultat.") }}</p></div></div>
+{% elif tests_locked and step == "resenje" %}
+{# AF-edit: the warning above the steps. Tests stay locked once students have submitted (FR-5b). #}
+<div class="hr-alert hr-alert--info"><span class="hr-icon i i-lock" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{% if target.stored.open %}{{ _("Testovi su zaključani: zadatak je otvoren i ima %(n)s %(word)s", n=submission_count, word=sr_plural(submission_count, "predaju", "predaje", "predaja")) }}{% else %}{{ _("Testovi su zaključani: zadatak ima %(n)s %(word)s", n=submission_count, word=sr_plural(submission_count, "predaju", "predaje", "predaja")) }}{% endif %}</p><p>{{ _("Svi učenici moraju biti ocenjeni istim testovima, a izmena bi promenila rezultate koje su već videli. Naslov, tekst, rešenje, ograničenja, dopunu koda i savete i dalje možete da menjate. Za drugačije testove napravite novi zadatak.") }}</p></div></div>
+{% endif %}
+
+{% set action = url_for('teacher.new_assignment', class_id=target.cls_id) if target.mode == "new" else url_for('teacher.edit_step', assignment_id=target.assignment_id, step=step) %}
+<form method="post" action="{{ action }}" enctype="multipart/form-data"{% if autosave_url is defined %} data-autosave-url="{{ autosave_url }}" data-autosave-pause="{{ autosave_pause_ms }}"{% if example_url is defined %} data-example-url="{{ example_url }}"{% endif %}{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="step" value="{{ step }}">
+  {# Enter in a text field presses the first submit button of the form. This one comes
+     first, so Enter saves instead of removing test 1. #}
+  <button type="submit" name="action" value="save" class="hr-sr" tabindex="-1" aria-hidden="true">{{ _("Sačuvaj") }}</button>
+
+  <ol class="hr-steps hr-steps--form" aria-label="{{ _("Koraci zadatka") }}">
+    {% for s in steps %}
+    <li class="hr-steps__item{% if s.done and not s.current %} hr-steps__item--done{% endif %}"{% if s.current %} aria-current="step"{% endif %}>
+      {# Without a saved assignment only the first step exists; later ones link nowhere. After
+         it, each step is a button that saves this step and goes there, so nothing typed is lost. #}
+      {% if step_urls is defined and not s.current %}<button type="submit" name="go" value="{{ s.slug }}" class="hr-steps__link">{% else %}<span class="hr-steps__link">{% endif %}
+        <span class="hr-steps__num" aria-hidden="true">{% if s.done and not s.current %}<span class="hr-icon hr-icon--sm i i-check" aria-hidden="true"></span>{% else %}{{ s.number }}{% endif %}</span>
+        <span class="hr-steps__text"><span class="hr-steps__title">{{ s.number }}. {{ step_name(s.slug) }}</span><span class="hr-steps__sub">{{ step_status(s) }}</span></span>
+      {% if step_urls is defined and not s.current %}</button>{% else %}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+
+  {% if has_errors %}
+  <div class="hr-errors" role="alert" aria-labelledby="err-t">
+    <p class="hr-errors__title" id="err-t"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Zadatak nije sačuvan: %(err_count)s %(word)s", err_count=err_count, word=sr_plural(err_count, "greška", "greške", "grešaka")) }}</p>
+    <ul>
+      {% for code in problems %}<li><a href="#{{ field_of(code) }}">{{ field_problem(code) }}</a></li>{% endfor %}
+      {% for p in web_problems %}<li><a href="#{{ web_field_of(p)|trim }}">{{ web_problem(p) }}</a></li>{% endfor %}
+      {% for code in case_problems %}<li><a href="#testovi-h">{{ case_problem(code) }}</a></li>{% endfor %}
+      {% for i, codes in row_problems|dictsort %}{% for code in codes %}
+      {% set part = case_part(code)|trim %}
+      <li><a href="#{% if part %}case-{{ i }}-{{ part }}{% else %}case-{{ i + 1 }}{% endif %}">{{ _("Test %(i)s", i=i + 1) }}{% if part == "name" %}{{ _(", naziv") }}{% elif part == "input" %}{{ _(", ulaz") }}{% elif part == "expected" %}{{ _(", očekivani izlaz") }}{% endif %}: {{ case_problem(code) }}</a></li>
+      {% endfor %}{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if notice == "added" %}
+  <div class="hr-alert hr-alert--info" role="status"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Dodat je test %(rows)s. Ništa još nije sačuvano.", rows=rows|length) }}</p></div></div>
+  {% elif notice == "loaded" %}
+  <div class="hr-alert hr-alert--info" role="status"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Učitani testovi: %(rows)s. Pregledajte ih i sačuvajte.", rows=rows|length) }}</p></div></div>
+  {% elif notice == "removed" %}
+  <div class="hr-alert hr-alert--info" role="status"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Test je uklonjen sa spiska. Ništa još nije sačuvano.") }}</p></div></div>
+  {% endif %}
+
+  {% if ai_notice is defined %}{{ ai.notice() }}{% endif %}
+
+  {% if step == "tekst" %}
+  <section class="hr-panel hr-form" aria-labelledby="osn-h">
+    <h2 id="osn-h" class="hr-panel__title">{{ _("Tekst zadatka") }}</h2>
+    <div class="hr-field{% if 'naslov' in bad.ids %} hr-field--error{% endif %}">
+      <label class="hr-field__label" for="naslov">{{ _("Naslov") }}</label>
+      {% for code in problems if field_of(code)|trim == "naslov" %}{{ field_error("naslov-err", field_problem(code)) }}{% endfor %}
+      <input class="hr-input" id="naslov" type="text" name="title" value="{{ fields.title }}" required>
+    </div>
+    <fieldset class="hr-checks" aria-labelledby="vrsta-h">
+      <legend class="hr-field__label" id="vrsta-h">{{ _("Vrsta zadatka") }}</legend>
+      <div class="hr-actions">
+        {# The kind is chosen once, when the assignment is made (FR-75), so on a saved one both are drawn locked. #}
+        <label class="hr-check"><input type="radio" name="kind" value="stdin"{% if kind == "stdin" %} checked{% endif %}{% if target.mode == "edit" %} disabled{% endif %}><span class="hr-check__text">{{ _("Ulaz i izlaz programa") }}</span></label>
+        {% if web_label %}<label class="hr-check"><input type="radio" name="kind" value="http"{% if kind == "http" %} checked{% endif %}{% if target.mode == "edit" %} disabled{% endif %}><span class="hr-check__text">{{ _("Veb aplikacija (%(web_label)s)", web_label=web_label) }}</span></label>{% endif %}
+      </div>
+      <p class="hr-field__help">{% if target.mode == "new" %}{{ _("Bira se jednom; kad učenici počnu da predaju, ne može da se promeni.") }}{% else %}{{ _("Vrsta se bira pri pravljenju zadatka i posle toga se ne menja.") }}{% endif %}</p>
+    </fieldset>
+    <div class="hr-field{% if 'opis' in bad.ids %} hr-field--error{% endif %}">
+      <label class="hr-field__label" for="opis">{{ _("Tekst koji učenici vide") }}</label>
+      {% for code in problems if field_of(code)|trim == "opis" %}{{ field_error("opis-err", field_problem(code)) }}{% endfor %}
+      <textarea class="hr-textarea" id="opis" name="description" rows="8" aria-describedby="opis-help">
+{{ fields.description }}</textarea>
+      <p class="hr-field__help" id="opis-help">{{ _("Podržan je Markdown: naslovi, liste, kod, tabele. Prelomi redova ostaju kakve ste ih napisali.") }}{% if kind == "stdin" %} {{ _("Primer ulaza i izlaza ne pišite ovde: učenici ga vide iz prvog vidljivog testa.") }}{% endif %}</p>
+    </div>
+    {# FR-117: asks whether two students could read the text two ways; nothing changes until an addition is accepted. #}
+    {% if ai_clarity is defined %}{{ chk.clarity_button() }}{% endif %}
+    {# FR-119: the AI writes a story opening; the task below it stays as written. #}
+    {% if ai_story is defined %}{{ story.story_button() }}{% endif %}
+    {# FR-103: the day the class works on it; the Napredak grid opens on today's. #}
+    <div class="hr-field{% if 'datum-casa' in bad.ids %} hr-field--error{% endif %}">
+      <label class="hr-field__label" for="datum-casa">{{ _("Datum časa") }} <span class="hr-field__optional">{{ _("(nije obavezno)") }}</span></label>
+      {% for code in problems if field_of(code)|trim == "datum-casa" %}{{ field_error("datum-casa-err", field_problem(code)) }}{% endfor %}
+      <input class="hr-input hr-input--short" id="datum-casa" type="date" name="lesson_date" value="{{ fields.lesson_date }}" aria-describedby="datum-casa-help">
+      <p class="hr-field__help" id="datum-casa-help">{{ _("Dan kada se zadatak radi na času. Ako je prazno, upisuje se dan kada zadatak otvorite za učenike.") }}</p>
+    </div>
+  </section>
+  {% if ai_clarity is defined %}{{ chk.clarity_result() }}{% endif %}
+  {% if ai_story is defined %}{{ story.story_result() }}{% endif %}
+  {% elif step == "resenje" %}
+  {# The text is written on step 1; the prompt for an LLM (copy.js) reads it from here. Not posted. #}
+  <input type="hidden" id="opis" value="{{ fields.description }}">
+  {# While proposals are made or reviewed, and for an assignment with submissions, the solution is one line (AF-generating). #}
+  {% set proposing = ai_tests is defined and ai_tests.mode in ("generating", "review") %}
+  {% set collapsed = proposing or (ai_tests is defined and tests_locked) %}
+  {% if collapsed %}
+  <details class="hr-aisum"{% if 'ref' in bad.ids %} open{% endif %}>
+    <summary><span class="hr-aisum__what"><strong>{{ _("Vaše rešenje") }}</strong><span>{{ language_label }} · {{ solution_lines }} {{ sr_plural(solution_lines, "red", "reda", "redova") }}</span>{% if example is defined and example.state == "passes" %}<span class="hr-aisum__ok"><span class="hr-icon hr-icon--sm i i-check" aria-hidden="true"></span>{{ _("prolazi primer iz teksta") }}</span>{% endif %}</span><span class="hr-btn hr-btn--secondary">{{ _("Prikaži i izmeni") }}</span></summary>
+  {% endif %}
+  <section class="hr-panel hr-form{% if 'ref' in bad.ids %} hr-field--error{% endif %}" aria-labelledby="ref-h">
+    <div class="hr-stack--tight">
+      <h2 id="ref-h" class="hr-panel__title"><label for="ref">{{ _("Vaše rešenje") }}</label></h2>
+      <p class="hr-field__help" id="ref-help">{{ _("Učenici ga nikad ne vide. Iz njega se računaju očekivani izlazi generisanih testova, a provera saveta odbija savet koji previše liči na njega.") }}</p>
+    </div>
+    {# FR-120: one solution from the text alone; nothing changes until it is accepted. #}
+    {% if ai_solve is defined and not collapsed %}{{ story.solve_button() }}{{ story.solve_result() }}{% endif %}
+    {% for code in problems if field_of(code)|trim == "ref" %}{{ field_error("ref-err", field_problem(code)) }}{% endfor %}
+    {% set ref_language = languages|selectattr("name", "equalto", fields.reference_language)|first %}
+    {% if languages %}
+    <div class="hr-field{% if 'ref-jezik' in bad.ids %} hr-field--error{% endif %}">
+      <label class="hr-field__label" for="ref-jezik">{{ _("Jezik") }}</label>
+      {% for code in problems if field_of(code)|trim == "ref-jezik" %}{{ field_error("ref-jezik-err", field_problem(code)) }}{% endfor %}
+      <select class="hr-select" id="ref-jezik" name="reference_language" data-editor-for="ref">
+        {% for lang in languages %}
+        <option value="{{ lang.name }}" data-highlight="{{ lang.highlight }}"{% if lang.name == fields.reference_language %} selected{% endif %}>{{ lang.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="hr-editor" data-teacher-editor data-label="{{ _('Vaše rešenje') }}" data-phrases='{{ submit.editor_phrases() }}' data-exit-text="{{ _('Pritisnite Tab da izađete iz editora.') }}" data-lang="{{ ref_language.highlight if ref_language else 'python' }}">
+      <div class="hr-editor__frame">
+        <textarea class="hr-editor__input" id="ref" name="reference_solution" rows="{{ [fields.reference_solution.count('\n') + 2, 5]|max }}" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" data-max="{{ max_code_chars }}" aria-describedby="ref-help ref-keys">
+{{ fields.reference_solution }}</textarea>
+      </div>
+      <p class="hr-editor__bar"><span class="hr-editor__keys" id="ref-keys">{{ _("<kbd>Tab</kbd> uvlači red · <kbd>Esc</kbd> pa <kbd>Tab</kbd> izlazi iz editora") }}</span><span class="hr-editor__count" data-count>{{ _("Najviše %(max_code_chars_text)s znakova", max_code_chars_text=max_code_chars_text) }}</span></p>
+    </div>
+    <script src="{{ url_for('static', filename='vendor/student-editor.min.js') }}" defer></script>
+    {% if example is defined %}
+    {# FR-114: the line the reference check writes about the example, the first visible test. #}
+    {% include "_reference_example.html" %}
+    {% endif %}
+    {# FR-117: a second solution from the text alone, compared with the teacher's. #}
+    {% if ai_own_check is defined and not collapsed %}{{ chk.own_check_button() }}{{ chk.own_check_result() }}{% endif %}
+  </section>
+  {% if collapsed %}</details>{% endif %}
+  {% if kind == "stdin" and not tests_locked and stored_tests == 0 and not proposing %}
+  {# FR-114: the first test is written beside the solution: an input and what the program prints. #}
+  <section class="hr-panel hr-form" aria-labelledby="primer-h">
+    <div class="hr-stack--tight">
+      <h2 id="primer-h" class="hr-panel__title">{{ _("Primer iz teksta") }}</h2>
+      <p class="hr-field__help">{{ _("Prvi test: primer koji učenici vide. Rešenje se odmah pokreće na njemu. Ostale testove dodajte ispod.") }}</p>
+    </div>
+    <div class="hr-io-pair">
+      <div class="hr-field">
+        <label class="hr-field__label" for="primer-ulaz">{{ _("Primer ulaza") }}</label>
+        <textarea class="hr-textarea hr-textarea--io" id="primer-ulaz" name="example_input" rows="4" spellcheck="false" autocomplete="off">
+{{ request.form.get("example_input", "") }}</textarea>
+      </div>
+      <div class="hr-field">
+        <label class="hr-field__label" for="primer-izlaz">{{ _("Očekivani izlaz") }}</label>
+        <textarea class="hr-textarea hr-textarea--io" id="primer-izlaz" name="example_output" rows="4" spellcheck="false" autocomplete="off">
+{{ request.form.get("example_output", "") }}</textarea>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+  {% if check and not proposing and check.problems %}
+  {# FR-82: the board has no panel here; the example line says how the example went, and this line only when other tests fail. #}
+  <div class="hr-alert hr-alert--info" role="status"><span class="hr-icon i i-triangle-alert" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Vaše rešenje ne prolazi %(bad)s od %(n)s testova.", bad=check.problems|length, n=check.total) }} <a href="{{ url_for('teacher.view_assignment', assignment_id=target.assignment_id) }}">{{ _("Pojedinosti su na stranici zadatka.") }}</a></p></div></div>
+  {% endif %}
+  {% if kind == "http" %}
+  <section aria-labelledby="testovi-h" class="hr-stack">
+    <div class="hr-sectionhead"><h2 id="testovi-h" class="t-heading">{{ _("Testovi") }}</h2></div>
+    {% if tests_locked %}
+    <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">{{ _("SQL baze") }}</span></div><pre class="hr-io__body">
+{{ web.database }}</pre></div>
+    <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">{{ _("Testovi (YAML)") }}</span></div><pre class="hr-io__body">
+{{ web.cases }}</pre></div>
+    {% else %}
+    {{ llm_prompt_box(llm) }}
+    <section class="hr-panel hr-form" aria-labelledby="sql-h">
+      <h3 id="sql-h" class="hr-panel__title"><label for="sql">{{ _("SQL baze") }}</label></h3>
+      <p class="hr-field__help" id="sql-help">{{ _("Šema i početni podaci, SQLite. Pre svakog testa se pravi nova baza <code>app.db</code> iz ovog SQL-a. Učenici ga vide i mogu da ga preuzmu kao <code>schema.sql</code>. Najviše %(max_sql_chars_text)s znakova. SQL se proverava pri čuvanju.", max_sql_chars_text=max_sql_chars_text) }}</p>
+      {% for p in web_problems if web_field_of(p)|trim == "sql" %}{{ field_error("sql-err", web_problem(p)) }}{% endfor %}
+      <div class="hr-editor" data-teacher-editor data-label="{{ _('SQL baze') }}" data-phrases='{{ submit.editor_phrases() }}' data-lang="sql" data-exit-text="{{ _('Pritisnite Tab da izađete iz editora.') }}">
+        <div class="hr-editor__frame">
+          <textarea class="hr-editor__input" id="sql" name="database_sql" rows="12" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" data-max="{{ max_sql_chars }}" aria-describedby="sql-help sql-keys">
+{{ web.database }}</textarea>
+        </div>
+        <p class="hr-editor__bar"><span class="hr-editor__keys" id="sql-keys">{{ _("<kbd>Tab</kbd> uvlači red · <kbd>Esc</kbd> pa <kbd>Tab</kbd> izlazi iz editora") }}</span><span class="hr-editor__count" data-count>{{ _("Najviše %(max_sql_chars_text)s znakova", max_sql_chars_text=max_sql_chars_text) }}</span></p>
+      </div>
+      <div class="hr-field">
+        <label class="hr-field__label" for="sql-fajl">{{ _("Ili izaberite .sql fajl") }} <span class="hr-field__optional">{{ _("(zamenjuje tekst iznad)") }}</span></label>
+        <p class="hr-field__help" id="sql-fajl-help">{{ _("UTF-8 tekst, najviše %(max_sql_chars_text)s znakova.", max_sql_chars_text=max_sql_chars_text) }}</p>
+        {% for p in web_problems if web_field_of(p)|trim == "sql-fajl" %}{{ field_error("sql-fajl-err", web_problem(p)) }}{% endfor %}
+        <input class="hr-file" type="file" id="sql-fajl" name="database_file" accept=".sql" aria-describedby="sql-fajl-help">
+      </div>
+    </section>
+    <section class="hr-panel hr-form" aria-labelledby="yaml-h">
+      <h3 id="yaml-h" class="hr-panel__title"><label for="testovi-yaml">{{ _("Testovi (YAML)") }}</label></h3>
+      <p class="hr-field__help" id="yaml-help">{{ _("Spisak <code>cases</code>, bez ključa <code>database</code> (SQL je u polju iznad). Test ima <code>name</code> i <code>steps</code>: zahteve (<code>method</code>, <code>path</code>, <code>query</code>, <code>headers</code>, <code>form</code> ili <code>json</code>) sa <code>expect</code> (<code>status</code>, <code>json</code>, <code>text</code>, <code>headers</code>). Kolačići se pamte unutar testa. Test može da završi sa <code>db_check</code>: <code>query</code> i <code>rows</code> koje mora da vrati. Učenici vide sve testove, pa skrivene ne pravite. U polju je primer koji treba zameniti svojim testovima.") }}</p>
+      {% for p in web_problems if web_field_of(p)|trim == "testovi-yaml" %}{{ field_error("testovi-yaml-err", web_problem(p)) }}{% endfor %}
+      <div class="hr-editor" data-teacher-editor data-label="{{ _('Testovi (YAML)') }}" data-phrases='{{ submit.editor_phrases() }}' data-lang="yaml" data-exit-text="{{ _('Pritisnite Tab da izađete iz editora.') }}">
+        <div class="hr-editor__frame">
+          <textarea class="hr-editor__input" id="testovi-yaml" name="cases_yaml" rows="16" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" data-max="{{ max_test_file_bytes }}" aria-describedby="yaml-help yaml-keys">
+{{ web.cases }}</textarea>
+        </div>
+        <p class="hr-editor__bar"><span class="hr-editor__keys" id="yaml-keys">{{ _("<kbd>Tab</kbd> uvlači red · <kbd>Esc</kbd> pa <kbd>Tab</kbd> izlazi iz editora") }}</span><span class="hr-editor__count" data-count>{{ _("Najviše %(max_test_file_bytes_text)s znakova", max_test_file_bytes_text=max_test_file_bytes_text) }}</span></p>
+      </div>
+    </section>
+    {% endif %}
+  </section>
+  {% elif proposing %}
+  {% if ai_tests.mode == "generating" %}
+  <section class="hr-panel hr-form" aria-labelledby="testovi-h" data-no-autosave>
+    <h2 id="testovi-h" class="hr-panel__title">{{ _("Testovi") }}</h2>
+    {% include "_tests_generating.html" %}
+  </section>
+  {% else %}{{ ai.review() }}{% endif %}
+  {% elif tests_locked and ai_tests is defined %}
+  {{ ai.edit(rows) }}
+  {% else %}
+  {% if ai_tests is defined %}
+  <section class="hr-panel hr-form" aria-labelledby="ai-h">
+    <div class="hr-stack--tight">
+      <h2 id="ai-h" class="hr-panel__title">{{ _("Testovi") }}</h2>
+      <p class="hr-field__help">{% if stored_tests <= 1 %}{{ _("Još nema testova. Najbrže je da ih predloži AI iz teksta zadatka; očekivane izlaze zatim izračuna Vaše rešenje, pa se slažu sa njim.") }}{% else %}{{ _("Predloženi testovi se dodaju onima koje već imate.") }}{% endif %}</p>
+    </div>
+    {{ ai.card(stored_tests > 1) }}
+  </section>
+  {% endif %}
+  <section aria-labelledby="testovi-h">
+    <div class="hr-sectionhead"><h2 id="testovi-h" class="t-heading">{{ _("Testovi") }}</h2><p class="hr-muted">{{ _("%(rows)s od najviše %(max_rows)s", rows=rows|length, max_rows=max_rows) }}</p></div>
+    {% for code in problems if field_of(code)|trim == "testovi-h" %}<div style="margin-bottom: 16px">{{ field_error("testovi-err", field_problem(code)) }}</div>{% endfor %}
+    {% for code in case_problems %}<div style="margin-bottom: 16px">{{ field_error("testovi-err", case_problem(code)) }}</div>{% endfor %}
+
+    {% if not tests_locked %}
+    {{ llm_prompt_box(llm) }}
+    <details class="hr-disclosure hr-disclosure--block"{% if yaml_error %} open{% endif %}>
+      <summary>{{ _("Testovi iz YAML-a") }}</summary>
+      <div class="hr-field">
+        <label class="hr-field__label" for="yaml-paste">{{ _("Nalepite testove u YAML formatu") }}</label>
+        <p class="hr-field__help" id="yaml-paste-help">{{ _("Spisak <code>cases</code> sa <code>name</code>, <code>hidden</code>, <code>input</code> i <code>expected_output</code>. Učitavanje zamenjuje sve testove ispod i ništa ne čuva. Možete nalepiti i blok sa ```.") }}</p>
+        {% if yaml_error == "empty" %}{{ field_error("yaml-paste-err", _("Nalepite YAML pre učitavanja.")) }}
+        {% elif yaml_error == "web" %}{{ field_error("yaml-paste-err", _("Ovo su testovi za web aplikaciju (kind: http). Ovde se učitavaju samo testovi sa ulazom i izlazom.")) }}
+        {% elif yaml_error %}{{ field_error("yaml-paste-err", _("YAML nije ispravan: očekuje se spisak cases u kome svaki test ima name, input i expected_output. Najviše %(max_cases)s testova, nazivi jedinstveni i do %(name_max)s znakova, ulaz i izlaz do %(io_max)s znakova. Testovi ispod nisu promenjeni.", max_cases=max_cases, name_max=name_max, io_max=io_max)) }}{% endif %}
+        <textarea class="hr-textarea hr-textarea--io" id="yaml-paste" name="yaml_paste" rows="8" spellcheck="false" autocomplete="off" aria-describedby="yaml-paste-help{% if yaml_error %} yaml-paste-err{% endif %}">
+{{ yaml_paste }}</textarea>
+      </div>
+      <div class="hr-actions">
+        <button class="hr-btn hr-btn--secondary" type="submit" name="action" value="load_yaml" formnovalidate>{{ _("Učitaj u testove") }}</button>
+      </div>
+    </details>
+    {% endif %}
+
+    {# FR-31: students see the first visible case as the example. Blank rows are
+       ignored on save, so they do not count. Without JavaScript this follows the
+       form as last drawn: it moves after "Sačuvaj" or "Dodaj test". #}
+    {% set ex = namespace(index=-1) %}
+    {% for row in rows %}
+      {% if ex.index < 0 and not row.hidden and not row.is_blank() %}{% set ex.index = loop.index0 %}{% endif %}
+    {% endfor %}
+    <div class="hr-alert hr-alert--info" id="example-note" style="margin-bottom: 16px"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p>
+      {% if ex.index >= 0 %}{{ _("Učenici pre predaje vide sve testove koji nisu skriveni (naziv, ulaz i očekivani izlaz). Primer u tekstu zadatka je") }} <strong>{{ _("test %(index)s", index=ex.index + 1) }}</strong>{% if rows[ex.index].name %} („{{ rows[ex.index].name }}”){% endif %}{{ _(". Zato u vidljivim testovima ne držite slučaj koji otkriva rešenje; skrivene testove učenik ne vidi.") }}
+      {% else %}{{ _("Nijedan test nije vidljiv, pa učenici neće videti primer.") }}{% endif %}
+    </p></div></div>
+
+    <p class="hr-muted" style="margin-bottom: 16px; max-width: 72ch">{{ _("Za svaki test: šta program dobija na ulazu (kao da učenik kuca, red po red) i šta treba da ispiše. Razmaci i prazni redovi su bitni, i na početku ulaza; razmaci na kraju reda i prazni redovi na kraju se ne gledaju. Prazni testovi se pri čuvanju preskaču. Skriven test učenik vidi samo kao broj prošlih, bez naziva i ulaza, pa ne može da „namesti” rešenje prema testovima.") }}</p>
+    <input type="hidden" name="case_count" value="{{ rows|length }}">
+    {% for row in rows %}
+    {% set i = loop.index0 %}
+    {% set errors = row_problems.get(i, []) %}
+    {# Which inputs of this case have an error. #}
+    {% set parts = namespace(l=[]) %}
+    {% for code in errors %}{% set unused = parts.l.append(case_part(code)|trim) %}{% endfor %}
+    <fieldset class="hr-case{% if i == ex.index %} hr-case--example{% endif %}{% if errors %} hr-case--error{% endif %}" id="case-{{ loop.index }}">
+      <legend class="hr-case__legend">
+        <span class="hr-case__title">{{ _("Test %(index)s", index=loop.index) }}</span>
+        {% if i == ex.index %}<span class="hr-tag hr-tag--info"><span class="hr-icon i i-eye" aria-hidden="true"></span>{{ _("Primer za učenike") }}</span>{% endif %}
+        {% if errors %}<span class="hr-tag hr-tag--fail"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ errors|length }} {{ sr_plural(errors|length, "greška", "greške", "grešaka") }}</span>{% endif %}
+        <button class="hr-btn hr-btn--quiet hr-btn--small hr-case__remove" type="submit" name="remove_case" value="{{ i }}" formnovalidate><span class="hr-icon hr-icon--sm i i-trash" aria-hidden="true"></span>{{ _("Ukloni test") }}<span class="hr-sr"> {{ loop.index }}</span></button>
+      </legend>
+      {% if i == ex.index %}<p class="hr-case__example"><span class="hr-icon i i-info" aria-hidden="true"></span><span>{{ _("Učenici ovaj test vide i kao primer u tekstu zadatka. Ne stavljajte ovde slučaj koji otkriva rešenje.") }}</span></p>{% endif %}
+      <div class="hr-case__grid">
+        <div class="hr-case__io">
+          <div class="hr-field{% if 'name' in parts.l %} hr-field--error{% endif %}">
+            <label class="hr-field__label" for="case-{{ i }}-name">{{ _("Naziv") }}</label>
+            {% for code in errors if case_part(code)|trim == "name" %}{{ field_error("case-" ~ i ~ "-name-err", case_problem(code)) }}{% endfor %}
+            <input class="hr-input" id="case-{{ i }}-name" type="text" name="case-{{ i }}-name" value="{{ row.name }}">
+          </div>
+          <label class="hr-check" style="align-self: end">
+            <input type="checkbox" name="case-{{ i }}-hidden" {% if row.hidden %}checked{% endif %}>
+            <span class="hr-check__text">{{ _("Skriven test") }}<span class="hr-check__meta">{{ _("Učenik vidi samo da je pao, ne i ulaz.") }}</span></span>
+          </label>
+        </div>
+        <div class="hr-case__io">
+          <div class="hr-field{% if 'input' in parts.l %} hr-field--error{% endif %}">
+            <label class="hr-field__label" for="case-{{ i }}-input">{{ _("Ulaz") }} <span class="hr-field__optional">{{ _("(šta program čita)") }}</span></label>
+            {% for code in errors if case_part(code)|trim == "input" %}{{ field_error("case-" ~ i ~ "-input-err", case_problem(code)) }}{% endfor %}
+            <textarea class="hr-textarea hr-textarea--io" id="case-{{ i }}-input" name="case-{{ i }}-input" rows="4" spellcheck="false" autocomplete="off">
+{{ row.input }}</textarea>
+          </div>
+          <div class="hr-field{% if 'expected' in parts.l %} hr-field--error{% endif %}">
+            <label class="hr-field__label" for="case-{{ i }}-expected">{{ _("Očekivani izlaz") }} <span class="hr-field__optional">{{ _("(šta mora da ispiše)") }}</span></label>
+            {% for code in errors if case_part(code)|trim == "expected" %}{{ field_error("case-" ~ i ~ "-expected-err", case_problem(code)) }}{% endfor %}
+            <textarea class="hr-textarea hr-textarea--io" id="case-{{ i }}-expected" name="case-{{ i }}-expected" rows="4" spellcheck="false" autocomplete="off">
+{{ row.expected_output }}</textarea>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+    {% endfor %}
+    <div class="hr-actions" style="margin-top: 16px">
+      {% if rows|length < max_rows %}
+      <button class="hr-btn hr-btn--secondary" type="submit" name="action" value="add_case" formnovalidate><span class="hr-icon i i-plus" aria-hidden="true"></span>{{ _("Dodaj test") }}</button>
+      <span class="hr-muted t-small">{{ _("Stranica se ponovo učita sa još jednim praznim testom. Ništa se ne čuva.") }}</span>
+      {% else %}<span class="hr-muted t-small">{{ _("Najviše %(max_rows)s testova.", max_rows=max_rows) }}</span>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+  {% else %}
+  <section class="hr-panel hr-form" aria-labelledby="ogr-h">
+    <h2 id="ogr-h" class="hr-panel__title">{{ _("Ograničenja i pomoć učeniku") }}</h2>
+    <div class="hr-row" style="gap: 24px; align-items: flex-start">
+      <div class="hr-field{% if 'vreme' in bad.ids %} hr-field--error{% endif %}">
+        <label class="hr-field__label" for="vreme">{{ _("Vreme po testu") }}</label>
+        {% for code in problems if field_of(code)|trim == "vreme" %}{{ field_error("vreme-err", field_problem(code)) }}{% endfor %}
+        <div class="hr-unit"><input class="hr-input" id="vreme" type="text" name="time_limit_ms" value="{{ fields.time_limit_ms }}" inputmode="numeric" pattern="[0-9]+" required aria-describedby="vreme-help"><span class="hr-unit__label">{{ _("ms") }}</span></div>
+        <p class="hr-field__help" id="vreme-help">{{ _("%(min)s do %(max)s", min=min_time_text, max=max_time_text) }}{% if kind == "http" %} {{ _("Učitavanje aplikacije i pravljenje baze računaju se u to vreme.") }}{% endif %}</p>
+      </div>
+      <div class="hr-field{% if 'mem' in bad.ids %} hr-field--error{% endif %}">
+        <label class="hr-field__label" for="mem">{{ _("Memorija") }}</label>
+        {% for code in problems if field_of(code)|trim == "mem" %}{{ field_error("mem-err", field_problem(code)) }}{% endfor %}
+        <div class="hr-unit"><input class="hr-input" id="mem" type="text" name="memory_limit_mb" value="{{ fields.memory_limit_mb }}" inputmode="numeric" pattern="[0-9]+" required aria-describedby="mem-help"><span class="hr-unit__label">{{ _("MB") }}</span></div>
+        <p class="hr-field__help" id="mem-help">{{ _("%(min)s do %(max)s", min=min_memory_mb, max=max_memory_mb) }}{% if kind == "http" %} {{ _("Jedno heširanje lozinke troši oko 32 MB, pa ispod %(web_default_memory_mb)s MB padaju i tačne aplikacije koje registruju korisnike.", web_default_memory_mb=web_default_memory_mb) }}{% endif %}</p>
+      </div>
+    </div>
+    {# FR-93, FR-96: not part of the tests, so they stay editable after submissions (FR-5b). #}
+    <label class="hr-check"><input type="checkbox" name="hints_enabled" value="1"{% if fields.hints_enabled %} checked{% endif %}><span><span class="hr-check__text">{{ _("Saveti kad test ne prođe") }}</span><span class="hr-check__meta">{{ _("Učenik može da zatraži savet koji ne otkriva rešenje. Isključite ih, na primer, za proveru znanja.") }}</span></span></label>
+    <label class="hr-check"><input type="checkbox" name="editor_completion" value="1"{% if fields.editor_completion %} checked{% endif %}><span><span class="hr-check__text">{{ _("Dopuna koda u editoru") }}</span><span class="hr-check__meta">{{ _("Dok kuca, učenik vidi predloge: ključne reči jezika i imena iz svog koda.") }}</span></span></label>
+  </section>
+
+  {% if readiness %}
+  <section class="hr-panel hr-form" aria-labelledby="spremno-h">
+    <h2 id="spremno-h" class="hr-panel__title">{{ _("Spremno za učenike?") }}</h2>
+    {% set r = readiness %}
+    <ul class="hr-ready">
+      <li class="{{ 'is-ok' if r.text else 'is-open' }}"><span class="hr-icon i {{ 'i-check' if r.text else 'i-circle-x' }}" aria-hidden="true"></span>{% if r.text %}{{ _("Tekst zadatka je napisan") }}{% else %}{{ _("Tekst zadatka nije napisan") }}{% endif %}</li>
+      {% if r.solution == "passes" %}<li class="is-ok"><span class="hr-icon i i-check" aria-hidden="true"></span>{% if r.solution_total == 1 %}{{ _("Vaše rešenje prolazi jedini test") }}{% else %}{{ _("Vaše rešenje prolazi svih %(n)s %(word)s", n=r.solution_total, word=sr_plural(r.solution_total, "testa", "testa", "testova")) }}{% endif %}</li>
+      {% elif r.solution == "fails" %}<li class="is-warn"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Vaše rešenje ne prolazi %(bad)s od %(n)s %(word)s", bad=r.solution_failing, n=r.solution_total, word=sr_plural(r.solution_total, "testa", "testa", "testova")) }}</li>
+      {% elif r.solution == "waiting" %}<li class="is-warn"><span class="hr-icon i i-hourglass" aria-hidden="true"></span>{{ _("Vaše rešenje se još proverava na testovima") }}</li>
+      {% elif r.solution == "failed" %}<li class="is-warn"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Provera rešenja nije uspela") }}</li>
+      {% else %}<li class="is-warn"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Rešenje nije proveravano na testovima") }}</li>{% endif %}
+      {% if r.tests == 0 %}<li class="is-open"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Zadatak još nema testova") }}</li>
+      {% elif r.visible_tests == 0 %}<li class="is-warn"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("%(n)s %(word)s, nijedan nije vidljiv, pa učenici neće videti primer", n=r.tests, word=sr_plural(r.tests, "test", "testa", "testova")) }}</li>
+      {% else %}<li class="is-ok"><span class="hr-icon i i-check" aria-hidden="true"></span>{{ _("%(n)s %(word)s, od toga %(visible)s %(vword)s (prvi je primer koji učenici vide)", n=r.tests, word=sr_plural(r.tests, "test", "testa", "testova"), visible=r.visible_tests, vword=sr_plural(r.visible_tests, "vidljiv", "vidljiva", "vidljivih")) }}</li>{% endif %}
+      <li class="is-ok"><span class="hr-icon i i-check" aria-hidden="true"></span>{% if r.lesson_date %}{{ _("Datum časa: %(date)s", date=r.lesson_date) }}{% else %}{{ _("Datum časa: dan kada zadatak otvorite") }}{% endif %}</li>
+    </ul>
+    <div class="hr-actions">
+      {% if target.stored.open %}
+      <button type="submit" name="go" value="done" class="hr-btn hr-btn--primary">{{ _("Sačuvaj") }}</button>
+      <span class="hr-muted t-small">{{ _("Zadatak je otvoren za učenike.") }}</span>
+      {% else %}
+      <button type="submit" name="go" value="open" class="hr-btn hr-btn--primary"{% if not r.can_open %} disabled{% endif %}><span class="hr-icon i i-lock-open" aria-hidden="true"></span>{{ _("Otvori za učenike") }}</button>
+      <button type="submit" name="go" value="done" class="hr-btn hr-btn--secondary">{{ _("Ostavi zatvoren") }}</button>
+      {% if target.stored and target.stored.first_opened_at %}
+      <span class="hr-muted t-small">{{ _("Zadatak je već bio otvoren, pa ga učenici vide i zatvorenog, ali ne mogu da predaju. Otvarate ga i kasnije, sa stranice zadatka.") }}</span>
+      {% else %}
+      <span class="hr-muted t-small">{{ _("Učenici ne vide zadatak dok ga prvi put ne otvorite; posle toga ga vide i kad je zatvoren, ali tada ne mogu da predaju. Otvarate ga i kasnije, sa stranice zadatka.") }}</span>
+      {% endif %}
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+  {% endif %}
+
+  {{ ai.changes() }}
+
+  <div class="hr-savebar">
+    <p class="hr-savebar__note"><span class="hr-icon i i-info" aria-hidden="true"></span>{% if has_errors %}{{ _("Korak nije sačuvan. Ispravite greške označene iznad.") }}{% elif notice %}{{ _("Nesačuvane izmene. Ništa nije sačuvano dok ne kliknete „Dalje” ili „Nazad”.") }}{% elif next_step %}<span data-savebar-text data-autosave-text="{{ _('Čuva se samo, dok kucate') }}">{{ _("„Dalje” i „Nazad” čuvaju ovaj korak.") }}</span>{% else %}<span data-savebar-text data-autosave-text="{{ _('Čuva se samo, dok kucate') }}">{{ _("„Nazad” i dugmad iznad čuvaju ovaj korak.") }}</span>{% endif %}</p>
+    <div class="hr-actions">
+      {% if back_step and step_urls is defined %}<button type="submit" name="go" value="{{ back_step }}" class="hr-btn hr-btn--secondary">{{ _("Nazad:") }} {{ step_name(back_step) }}</button>{% endif %}
+      {% if next_step %}<button type="submit" name="go" value="{{ next_step }}" class="hr-btn {% if step == 'resenje' and not has_tests %}hr-btn--secondary{% else %}hr-btn--primary{% endif %}">{{ _("Dalje:") }} {{ step_name(next_step) }}</button>{% endif %}
+    </div>
+  </div>
+</form>
+{% if autosave_url is defined %}
+<script src="{{ url_for('static', filename='form-autosave.js') }}" defer></script>
+{% endif %}
+{% if (ai_notice or "").startswith("added-") %}
+<script src="{{ url_for('static', filename='assignment-head.js') }}" defer></script>
+{% endif %}
+{% if ai_tests is defined and ai_tests.mode == "review" %}
+<script src="{{ url_for('static', filename='tests-review.js') }}" defer></script>
+{% endif %}
+{% if ai_own_check is defined and ai_own_check.mode == "differs" %}
+<script src="{{ url_for('static', filename='check-fix-line.js') }}" defer></script>
+{% endif %}
+{% if ai_story is defined %}
+<script src="{{ url_for('static', filename='theme-ideas.js') }}" defer></script>
+{% endif %}
+{% endblock %}

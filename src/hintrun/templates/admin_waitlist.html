@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Lista čekanja · Administracija · hintrun{% endblock %}
+{% block main_attrs %} class="hr-main hr-stack"{% endblock %}
+
+{#
+  A-4. The waitlist from the landing page (FR-95, ticket 110). Context (admin only):
+    entries   list of waitlist.WaitlistEntry, newest signup first
+    deleted   bool: back from deleting an entry
+  Adults' contact data, shown only here and in the CSV; never logged.
+  Language: Serbian, Latin script (D30), admins addressed with "Vi".
+#}
+
+{% macro role_text(code) -%}
+  {%- if code == "teacher" -%}Nastavnik
+  {%- elif code == "school_leadership" -%}Rukovodstvo škole
+  {%- elif code == "university" -%}Univerzitet
+  {%- else -%}Drugo
+  {%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+{% set tab = "cekanje" %}
+{% include "_admin_head.html" %}
+<div class="hr-pagehead">
+  <div class="hr-pagehead__row">
+    <h2 class="hr-pagehead__title">Lista čekanja</h2>
+    {% if entries %}<div class="hr-pagehead__actions"><a class="hr-btn hr-btn--secondary" hx-boost="false" href="{{ url_for('admin.waitlist_csv') }}" download>Preuzmi CSV</a></div>{% endif %}
+  </div>
+  <p class="hr-pagehead__meta"><strong>{{ entries|length }} {{ sr_plural(entries|length, "prijava", "prijave", "prijava") }}</strong><span>Prijave sa početne stranice, najnovije prve. Brišite prijavu kad osoba to zatraži.</span></p>
+</div>
+
+{% if deleted %}
+<div class="hr-alert hr-alert--success" role="status"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">Prijava je obrisana</p></div></div>
+{% endif %}
+
+{% if entries %}
+<div class="hr-table-wrap">
+  <table class="hr-table hr-table--stack">
+    <caption class="hr-sr">Prijave na listu čekanja</caption>
+    <thead><tr><th scope="col">Prijavljeno</th><th scope="col">Poslednja prijava</th><th scope="col">Ime</th><th scope="col">E-pošta</th><th scope="col">Ustanova</th><th scope="col">Uloga</th><th scope="col">Jezik</th><th scope="col">Poruka</th><th scope="col"><span class="hr-sr">Brisanje</span></th></tr></thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td data-label="Prijavljeno" class="hr-num">{{ e.created_at|when_text }}</td>
+        {# With the year: the notice keeps an entry at most two years after this date. #}
+        <td data-label="Poslednja prijava" class="hr-num">{{ e.updated_at.astimezone(zone).strftime("%d. %m. %Y.") }}</td>
+        <th scope="row" data-label="Ime">{{ e.name }}</th>
+        <td data-label="E-pošta" class="hr-waitlist__email">{{ e.email }}</td>
+        <td data-label="Ustanova">{{ e.institution }}</td>
+        <td data-label="Uloga">{{ role_text(e.role) }}</td>
+        <td data-label="Jezik">{{ "engleski" if e.language == "en" else "srpski" }}</td>
+        <td data-label="Poruka" class="hr-waitlist__message">{{ e.message or "–" }}</td>
+        <td data-label="">
+          <form method="post" action="{{ url_for('admin.delete_waitlist_entry', entry_id=e.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="hr-btn hr-btn--danger hr-btn--small" type="submit"><span class="hr-icon hr-icon--sm i i-trash" aria-hidden="true"></span>Obriši<span class="hr-sr"> prijavu: {{ e.email }}</span></button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="hr-empty"><span class="hr-icon i i-users" aria-hidden="true"></span><p class="hr-empty__title">Još nema prijava</p><p class="hr-empty__text">Prijave stižu preko obrasca na početnoj stranici, kad su podešeni ime i adresa rukovaoca podacima.</p></div>
+{% endif %}
+{% endblock %}

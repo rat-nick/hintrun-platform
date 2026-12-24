@@ -1,0 +1,54 @@
+The assignment:
+
+GET /books lists the books.
+
+The database SQL:
+
+CREATE TABLE books (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  year INTEGER NOT NULL
+);
+INSERT INTO books (title, year) VALUES ('Dune', 1965);
+INSERT INTO books (title, year) VALUES ('Emma', 1815);
+
+
+The reference app:
+
+import sqlite3
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+
+@app.get("/books")
+def list_books():
+    with sqlite3.connect("app.db") as db:
+        rows = db.execute("SELECT id, title, year FROM books ORDER BY id").fetchall()
+    return jsonify([{"id": row[0], "title": row[1], "year": row[2]} for row in rows])
+
+
+@app.get("/books/<int:book_id>")
+def get_book(book_id):
+    with sqlite3.connect("app.db") as db:
+        row = db.execute(
+            "SELECT id, title, year FROM books WHERE id = ?", (book_id,)
+        ).fetchone()
+    if row is None:
+        return jsonify(error="no such book"), 404
+    return jsonify(id=row[0], title=row[1], year=row[2])
+
+
+@app.post("/books")
+def add_book():
+    data = request.get_json(silent=True) or {}
+    title = data.get("title")
+    year = data.get("year")
+    if not isinstance(title, str) or title.strip() == "" or type(year) is not int:
+        return jsonify(error="title and year are required"), 400
+    with sqlite3.connect("app.db") as db:
+        cursor = db.execute(
+            "INSERT INTO books (title, year) VALUES (?, ?)", (title, year)
+        )
+    return jsonify(id=cursor.lastrowid, title=title, year=year), 201

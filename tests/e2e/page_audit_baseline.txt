@@ -1,0 +1,3 @@
+# Audit findings not fixed yet (tests/e2e/test_page_audit.py). The list only shrinks.
+# One finding per line, as the failure message prints it, with ids in paths written as N.
+# Empty on 2026-11-26: the first audit found one problem and it was fixed.

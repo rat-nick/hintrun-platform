@@ -1,0 +1,30 @@
+<assignment>
+{assignment}
+</assignment>
+
+<code>
+{code}
+</code>
+
+<limits>
+Time limit per test: {time_limit_ms} ms
+Memory limit: {memory_limit_mb} MB
+</limits>
+
+<output>
+Failing test names:
+{failing_test_names}
+
+Outcome of each failing test:
+{failing_test_outcomes}
+
+Details:
+
+{failing_test_details_with_io}
+</output>
+
+<stderr>
+{stderr}
+</stderr>
+{reference_block}
+Write the hint in English.

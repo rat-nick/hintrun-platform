@@ -1,0 +1,7 @@
+# Sandbox spike: findings
+
+1. **Docker flags alone contained 7 of 8 evil cases.** `--network none`, `--read-only` with a small tmpfs, `--cap-drop ALL`, `no-new-privileges`, a non-root user and no host env passed in blocked network, writes outside `/tmp`, secret reads and privilege use. The memory bomb dies with exit 137 (`--memory` equal to `--memory-swap`, so no swap escape), and the fork bomb fails with "Resource temporarily unavailable" (`--pids-limit`).
+2. **There is no wall-clock timeout in `run.sh`.** The infinite loop is stopped by the test's own timeout plus `docker rm -f`, not by the sandbox. The worker must enforce the deadline itself (`sandbox.timeout_s`) and kill the container by name.
+3. **Docker has no output cap.** A script printing forever fills the pipe and the logs, so the reader must be bounded (`sandbox.output_limit_kb`): read limit + 1 bytes, treat that as `ole`, kill the run. Never use `capture_output` on student code. The in-container runner needs its own per-case cap (D23); this spike only covers the host side.
+4. **Cleanup order matters.** `docker rm -f` hangs while the `docker run` client is blocked writing into a pipe nobody reads, and killing the `run.sh` wrapper does not kill that client. Close the pipe first, then remove the container, with a timeout on the removal.
+5. **Known limits:** plain Docker shares the host kernel, and the worker's Docker access is root-equivalent (requirements 5.1). The CPU limit (`--cpus 1`) has no test, because "uses one core" is not a failure the suite can assert on.

@@ -1,0 +1,27 @@
+{# The Tema control of the header (FR-99, FR-100). Included by base.html's header. #}
+{# Without JavaScript only the link shows (logged in: Moj nalog, where the theme can be set; a visitor: the login page); theme-menu.js swaps it for the button and the menu. #}
+{% set pref = chosen_theme or "system" %}
+{% set prefs = [
+  ("system", _("Kao na uređaju"), _("Prati podešavanje računara")),
+  ("light", _("Svetla"), _("Za dan i projektor")),
+  ("dark", _("Tamna"), _("Za mrak i veče")),
+] %}
+{% set current_label = prefs | selectattr(0, "equalto", pref) | map(attribute=1) | first %}
+<div class="hr-thememenu" data-theme-menu data-pref="{{ pref }}" data-csrf="{{ csrf_token() }}" data-save-url="{{ url_for('set_theme') }}" data-tip-prefix="{{ _('Tema') }}">
+  <a class="hr-iconbtn hr-tip" data-theme-fallback href="{{ url_for('account') if role else url_for('auth.login') }}" data-tip="{{ _('Tema') }}" aria-label="{{ _('Tema') }}">
+    <span class="hr-icon i i-monitor" aria-hidden="true"></span>
+  </a>
+  <button class="hr-iconbtn hr-tip" type="button" hidden aria-haspopup="menu" aria-expanded="false" data-tip="{{ _('Tema') }}: {{ current_label }}" aria-label="{{ _('Tema') }}: {{ current_label }}">
+    <span class="hr-icon i i-monitor hr-thememenu__icon hr-thememenu__icon--system" aria-hidden="true"></span>
+    <span class="hr-icon i i-sun hr-thememenu__icon hr-thememenu__icon--light" aria-hidden="true"></span>
+    <span class="hr-icon i i-moon hr-thememenu__icon hr-thememenu__icon--dark" aria-hidden="true"></span>
+  </button>
+  <div class="hr-menu" role="menu" aria-label="{{ _('Tema') }}" hidden>
+    {% for value, label, hint in prefs %}
+    <button class="hr-menu__item" type="button" role="menuitemradio" aria-checked="{{ 'true' if value == pref else 'false' }}" data-theme-value="{{ value }}" data-label="{{ label }}" tabindex="-1">
+      <span class="hr-menu__text"><span class="hr-menu__label">{{ label }}</span><span class="hr-menu__hint">{{ hint }}</span></span>
+      <span class="hr-icon i i-check hr-menu__check" aria-hidden="true"></span>
+    </button>
+    {% endfor %}
+  </div>
+</div>

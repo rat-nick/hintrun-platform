@@ -1,0 +1,117 @@
+{% extends "workspace.html" %}
+{% import "_limits.html" as limits %}
+{% import "_io.html" as io %}
+{% import "_web_case.html" as web_case %}
+{% import "_task.html" as task_view with context %}
+{% block title %}{{ _("Rezultat provere") }} · hintrun{% endblock %}
+
+{% block head %}
+{# Polling and rating need JavaScript; without it the old meta refresh and the posted
+   rating form still work.
+   htmx 2.0.4, vendored (unpkg.com/htmx.org@2.0.4/dist/htmx.min.js), licence beside it. #}
+{% if refresh_seconds %}<noscript><meta http-equiv="refresh" content="{{ poll_refresh_s }}"></noscript>{% endif %}
+{% endblock %}
+{% block scripts %}{% if refresh_seconds %}<script src="{{ url_for('static', filename='result-live.js') }}" defer></script>{% endif %}
+{% endblock %}
+
+{#
+  Context the route must pass:
+    summary          SubmissionSummary (assignment_id, assignment_title, code, ...)
+    assignment       AssignmentPage, for the breadcrumb (class_id, class_name)
+    attempt          int, this submission's attempt number
+    submitted_when   str, like "danas u 10:42"
+    code_markup      Markup, the highlighted <code> block of the submitted code (FR-35)
+    lines_text       str, like "5 redova"
+    status           "queued" | "running" | "done" | "failed"
+    open_case        int or None: index in cases of the one test that starts open
+    cases            list of CaseRow for cases that are not hidden in the stored result.
+                     Each has name, outcome, duration_ms, peak_memory_kb and detail.
+                     detail (input, expected_output, output, output_cut, changed) is None unless the
+                     case is visible now as well (FR-57); the route decides that once,
+                     the template never does. Nothing else about a case may be passed.
+    total            int, all cases, hidden included
+    passed           int, how many of all cases passed
+    hidden_max_ms,   int or None: the largest time and memory over hidden cases (FR-42), None
+    hidden_max_kb    when none was measured. Never per case (D39).
+    hidden_total     int, how many cases are hidden. Hidden cases appear only as these
+    hidden_passed    two counts, never by name (D39).
+    error_by_case    dict case name -> ErrorMessage (text, outcome, anchor): the cleaned
+                     error of each visible case that crashed ("error"), or the build
+                     error ("compile_error", FR-55) under the open test. Never from a
+                     hidden case (D38).
+    loose_errors     list of ErrorMessage that have no test card to sit in.
+    python_errors    bool: the submission's language has Python print its crash
+                     messages (profile error_style)
+    submitted_in     Language of the submission: its min_memory_limit_mb (D49) and
+                     who prints its build errors (build_tools)
+    submission_id    int, for the rating form
+    all_passed       bool, done and every test passed
+    editable         bool: the code is an editor (FR-72): the check is done and not
+                     everything passed, or it failed, and the assignment is open
+    code             str, the code to show: the attempt's, or after a refused submit
+                     the code just sent
+    error            None, or the stable code of a refused submit from this page, one of
+                     those assignment.html lists (the words are in _submit.html)
+    wait_s, sent_length, languages, chosen_language, max_code_chars,
+    max_code_chars_text   as on assignment.html (picker only with two or more languages)
+    hint             ShownHint (id, text, target_test, rating) or None. Only a hint
+                     that passed the leak check is ever passed; the query enforces it.
+                     target_test is None when the hint is about a hidden case (D39).
+                     rating is the student's own, None until they rate (FR-23).
+    hint_state       what to offer when no hint is shown (D47): "none", "available"
+                     (the button), "daily_limit", "pending" (asked, may still come) or
+                     "unavailable" (asked, will not come; the reason is never shown) or
+                     "already_solved" (FR-37: some attempt passed everything) or
+                     "hints_off" (FR-96: the teacher turned hints off for the assignment)
+    solved_attempt   int or None, the number of the first solving attempt
+    hints_left       int, hints the student may still ask for today
+    hints_daily_limit int, the daily limit, for the sentence under the button
+    refresh_seconds  int while the result is not final, else None. The page reloads
+                     itself: htmx polls poll_url, a meta refresh in noscript is the fallback.
+    wait_slow        bool, the check has taken over 30 s
+    wait_stopped     bool, over 2 minutes: the page no longer reloads itself
+    poll_url         str while waiting, else None. The waiting box is also drawn after
+                     the 2-minute stop, so every hx- attribute is behind this.
+    wait_phase_ms    int, keeps the waiting dots on the same beat after a reload
+  Failed submissions show no reason: the reason is for the teacher and the logs.
+  Language: Serbian, Latin script (D30), students addressed with "ti", no gendered
+  verb forms.
+#}
+
+
+{% set waiting = status in ["queued", "running"] %}
+{% set fix_url = url_for('student.view_assignment', assignment_id=summary.assignment_id, **{'from': submission_id}) %}
+{% set history_url = url_for('student.view_attempts', assignment_id=summary.assignment_id) %}
+{% set back_url =url_for('student.view_assignment', assignment_id=summary.assignment_id) %}
+
+{% block work_class %}hr-work--result{% if not waiting %} hr-work--done{% endif %}{% endblock %}
+{% block work_attrs %} data-result-key="submission-{{ submission_id }}"{% endblock %}
+
+{% block work_head %}
+    <nav class="hr-crumbs" aria-label="{{ _('Putanja') }}"><ol><li><a href="{{ url_for('student.dashboard') }}">{{ _("Moji predmeti") }}</a></li><li><a href="{{ url_for('student.view_class', class_id=assignment.class_id) }}">{{ assignment.class_name }}</a></li><li><span aria-current="page">{{ _("Pokušaj %(n)s", n=attempt) }}</span></li></ol></nav>
+    <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{{ summary.assignment_title }}</h1></div>
+    <div class="hr-pagehead__meta">
+      {% if assignment.open %}<span class="hr-tag hr-tag--info"><span class="hr-icon i i-lock-open" aria-hidden="true"></span>{{ _("Otvoren") }}</span>
+      {% else %}<span class="hr-tag"><span class="hr-icon i i-lock" aria-hidden="true"></span>{{ _("Zatvoren") }}</span>{% endif %}
+      <span class="hr-stacked-only">{{ _("pokušaj %(n)s · predato %(when)s", n=attempt, when=submitted_when) }}</span>
+    </div>
+    {# Exists before the result arrives, so a screen reader announces what is put into it (ticket 122). #}
+    <div id="result-announce" class="hr-sr" role="status" aria-live="polite"></div>
+    <div class="hr-work__links"><a class="hr-stacked-only" href="{{ back_url }}">{{ _("Nazad na zadatak") }}</a><a href="{{ history_url }}">{{ _("Svi pokušaji") }} ({{ attempts_total }})</a></div>
+{% endblock %}
+
+{% block tab_side %}{{ _("Rezultat · pokušaj %(n)s", n=attempt) }}{% endblock %}
+
+{# The task twice: the region of the wide layout, and the folded copy of the narrow one (CSS shows one of them; FR-91). #}
+{% block work_task_region %}
+<div class="hr-split__task">{{ task_view.task(with_limits=false) }}</div>
+<details class="hr-disclosure hr-work__fold"><summary>{{ _("Zadatak") }}</summary>{{ task_view.task("-f", with_limits=false) }}</details>
+{% endblock %}
+
+{% block work_editor %}
+  {% include "_result_code.html" %}
+{% endblock %}
+
+{% block work_results %}
+  {% include "_result_side.html" %}
+{% endblock %}

@@ -1,0 +1,41 @@
+Topic: loops: count the even numbers among n numbers
+
+Your previous draft:
+
+title:
+Largest
+
+description_md:
+Read n, then n integers, and print the largest.
+
+cases_yaml:
+cases: []
+
+
+reference_solution:
+n = int(input())
+numbers = [int(word) for word in input().split()]
+largest = numbers[0]
+for i in range(1, n):
+    if numbers[i] > largest:
+        largest = numbers[i]
+print(largest)
+
+
+time_limit_ms:
+1000
+
+memory_limit_mb:
+64
+
+It was checked by running reference_solution against cases_yaml. These cases failed:
+
+Case 'small': wrong output
+Expected output:
+7
+
+Actual output:
+4
+
+
+Find out whether reference_solution or the case is wrong, fix what is wrong and keep what is right. If reference_solution is right, set that case's expected_output to the actual output shown above, copied character for character, and fix any example in description_md that shows the same input. Answer with the whole corrected JSON object. Write the title and description_md in English.

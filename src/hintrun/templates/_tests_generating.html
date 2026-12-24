@@ -1,0 +1,22 @@
+{#
+  FR-116. The waiting box of step 2 while the tests action runs, also the answer of the
+  route that polls it. Context: ai_tests (TestsPanel in mode "generating"), ai_poll_url.
+  The hx- attributes are there only while the run is queued or running; when it ends the
+  route answers HX-Refresh, and the page then shows the proposals or the failure (D10).
+#}
+{% set t = ai_tests %}
+<div id="tests-ai" class="hr-aigen" role="status"{% if t.waiting %} hx-get="{{ ai_poll_url }}" hx-trigger="every {{ poll_every }}" hx-swap="outerHTML"{% endif %}>
+  <p class="hr-aigen__title"><span class="hr-icon i i-loader" aria-hidden="true"></span>{{ _("Pravim predloge testova") }}</p>
+  <ul class="hr-aigen__stages">
+    {% if t.stage == "inputs" %}
+    <li class="is-now"><span class="hr-icon i i-circle-dot" aria-hidden="true"></span>{{ _("AI piše predloge ulaza") }}</li>
+    <li class="is-later"><span class="hr-icon i i-circle-dashed" aria-hidden="true"></span>{{ _("Pokrećem Vaše rešenje na ulazima") }}</li>
+    {% else %}
+    <li class="is-done"><span class="hr-icon i i-check" aria-hidden="true"></span>{{ _("AI je predložio") }} {{ t.total }} {{ sr_plural(t.total, "ulaz", "ulaza", "ulaza") }}</li>
+    <li class="is-now"><span class="hr-icon i i-circle-dot" aria-hidden="true"></span>{{ _("Pokrećem Vaše rešenje na ulazima: %(k)s od %(n)s", k=t.current, n=t.total) }}</li>
+    {% endif %}
+    <li class="is-later"><span class="hr-icon i i-circle-dashed" aria-hidden="true"></span>{{ _("Pregled") }}</li>
+  </ul>
+  <span class="hr-meter" aria-hidden="true" style="--v: {{ t.percent }}%"><span></span></span>
+  <p class="hr-muted t-small">{{ _("Obično traje do pola minuta. Možete da se vratite na druge korake; predlozi će čekati ovde.") }}</p>
+</div>

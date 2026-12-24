@@ -1,0 +1,9 @@
+{#
+  FR-86: a show/hide button beside a password input. Wrap every type="password" input:
+    {% call peek.field() %}<input type="password" ...>{% endcall %}
+  The button is hidden by CSS until password.js marks the page, so without JavaScript
+  the field is as before. tests/test_password_peek.py fails for an unwrapped input.
+#}
+{% macro field() -%}
+<div class="hr-peek">{{ caller() }}<button type="button" class="hr-btn hr-peek__btn" aria-label="{{ _('Prikaži lozinku') }}" aria-pressed="false" data-peek><span class="hr-icon i i-eye" aria-hidden="true"></span></button></div>
+{%- endmacro %}

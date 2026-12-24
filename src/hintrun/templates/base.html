@@ -1,0 +1,101 @@
+<!doctype html>
+{# FR-99: a chosen theme is data-theme on <html>; "Kao na uređaju" renders none. #}
+{% set chosen_theme = html_theme() %}
+<html lang="{{ html_lang() }}"{% if chosen_theme %} data-theme="{{ chosen_theme }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="{{ chosen_theme or 'light dark' }}">
+  {# A refused form puts "Greška: " in front of the title (title_prefix): without
+     JavaScript, focus cannot move to the error summary, and screen readers announce
+     the title on every page load. #}
+  <title>{% block title_prefix %}{% endblock %}{% block title %}hintrun{% endblock %}</title>
+  {# Preload so the fonts are ready at first paint and font-display: optional never swaps.
+     v=None: the @font-face rules use the unversioned URL, and a preload with another URL
+     would download the file twice and warn "preloaded but not used". #}
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/AtkinsonHyperlegibleNext-Variable.woff2', v=None) }}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/AtkinsonHyperlegibleMono-Variable.woff2', v=None) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {# NFR-20: htmx boosts every link and form of the body (see boost.js); loaded on every page. #}
+  <script src="{{ url_for('static', filename='vendor/htmx.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='boost.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='copy.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='password.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='theme-menu.js') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+{#
+  Role marker: every logged-in page shows which role the user is in (the account link's
+  label and tooltip name it; an admin also gets the filled "Admin" badge). The role
+  follows the account: an admin is "Administrator" on every page, including teacher
+  pages, because they see every class there. current_staff() is set on teacher, roster
+  and admin pages; a teacher page without it would show "Nastavnik", which is right for
+  everyone but the admin.
+  The header shows the person's own name and initials (header.py), students too: it is
+  their own screen, and at a shared PC nobody should submit on a classmate's session.
+#}
+{% set user = current_user() %}
+{% set staff = current_staff() %}
+{% if user is none %}{% set role = none %}
+{% elif user.role == "student" %}{% set role = "student" %}
+{% elif staff and staff.is_admin %}{% set role = "admin" %}
+{% else %}{% set role = "teacher" %}{% endif %}
+{% set endpoint = request.endpoint or "" %}
+{# The current nav item follows the section (blueprint), so sub-pages and POST results keep it. #}
+{% set section = endpoint.split(".")[0] %}
+<body hx-boost="true" class="{% if role %}role-{{ role }}{% endif %}{% block body_class %}{% endblock %}">
+  {% block header %}
+  {# Drawn for visitors too: Tema, the language switch (FR-85) and Prijava live here. #}
+  <header class="hr-header"><div class="hr-header__inner">
+    <a class="hr-header__brand" href="{{ url_for('index') }}" aria-label="{{ _('hintrun, početna') }}"><span>hintrun</span></a>
+    {% if role %}
+    <nav class="hr-header__nav" aria-label="{{ _('Glavni meni') }}">
+      {% if role == "student" %}
+      {# During a forced password change (D46) every student page leads back to /password, so a link would look broken. #}
+      {% if not session.get("must_change_password") %}<a href="{{ url_for('student.dashboard') }}"{% if section == "student" and endpoint != "student.change_password" %} aria-current="page"{% endif %}>{{ _("Moji predmeti") }}</a>{% endif %}
+      {% else %}
+      <a href="{{ url_for('teacher.home') }}"{% if section == "teacher" %} aria-current="page"{% endif %}>{{ _("Kursevi") }}</a>
+      <a href="{{ url_for('roster.show_import_form') }}"{% if section == "roster" %} aria-current="page"{% endif %}>{{ _("Uvoz učenika") }}</a>
+      {% if role == "admin" %}<a href="{{ url_for('admin.dashboard') }}"{% if section == "admin" %} aria-current="page"{% endif %}>{{ _("Administracija") }}</a>{% endif %}
+      {% endif %}
+    </nav>
+    {% endif %}
+    <div class="hr-header__who">
+      {% if role %}
+      {% set role_label = _("Učenik") if role == "student" else (_("Nastavnik") if role == "teacher" else _("Administrator")) %}
+      {% set person_name, person_initials = header_person() %}
+      <a class="hr-header__account hr-tip" href="{{ url_for('account') }}" data-tip="{{ _('Moj nalog') }} · {{ role_label }}" aria-label="{{ _('Moj nalog: %(name)s, %(role)s', name=person_name, role=role_label) }}"{% if section == "account" %} aria-current="page"{% endif %}>
+        <span class="hr-avatar" aria-hidden="true">{{ person_initials }}</span>
+        <span class="hr-header__name">{{ person_name }}</span>
+      </a>
+      {% if role == "admin" %}<span class="hr-role hr-role--admin">Admin</span>{% endif %}
+      {% endif %}
+      {# A link that sets a cookie and returns here: works without JavaScript. The label names the other language in that language. #}
+      {# A page drawn as the answer to a POST has no GET address to come back to: those go home. #}
+      {# Tema first, then the language, as on the boards. #}
+      {% include "_theme_menu.html" %}
+      {% if shows_language_switch() %}
+      {% set back = request.full_path.rstrip('?') if request.method == "GET" else "/" %}
+      {% if page_language() == "en" %}<a class="hr-iconbtn hr-iconbtn--text hr-tip" href="{{ url_for('set_language', code='sr', next=back) }}" lang="sr-Latn" hreflang="sr-Latn" data-tip="Srpski" aria-label="Srpski">SR</a>
+      {% else %}<a class="hr-iconbtn hr-iconbtn--text hr-tip" href="{{ url_for('set_language', code='en', next=back) }}" lang="en" hreflang="en" data-tip="English" aria-label="English">EN</a>{% endif %}
+      {% endif %}
+      {% if role %}
+      {# POST with a token: a plain link would let any page log the user out (CSRF). #}
+      <form method="post" action="{{ url_for('auth.logout') }}" hx-boost="false">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="hr-iconbtn hr-tip" type="submit" data-tip="{{ _('Odjavi se') }}" aria-label="{{ _('Odjavi se') }}"><span class="hr-icon i i-log-out" aria-hidden="true"></span></button>
+      </form>
+      {% elif endpoint != "auth.login" %}
+      <a class="hr-header__login" href="{{ url_for('auth.login') }}">{{ _("Prijava") }}</a>
+      {% endif %}
+    </div>
+  </div></header>
+  {% endblock %}
+  {# Pages not yet ported leave main_attrs empty and keep the legacy layout. #}
+  <main{% block main_attrs %}{% endblock %}>
+    {% block content %}{% endblock %}
+  </main>
+  {# Page scripts live in the body, not in <head>: a boosted visit runs the scripts of the new body only. #}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

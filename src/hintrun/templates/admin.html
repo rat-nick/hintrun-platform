@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+{% import "_staff.html" as staff_ui %}
+{% import "_peek.html" as peek %}
+{% block title_prefix %}{% if teacher_problem or student_problem %}Greška: {% endif %}{% endblock %}
+{% block title %}Administracija · hintrun{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--admin"{% endblock %}
+
+{#
+  A-1. Context the route must pass (admin only, D40):
+    spent, cap, currency       Decimal, Decimal, str: LLM spend this month vs the cap
+    hints_enabled              bool: a provider is set and the cap is above 0
+    model                      str
+    prompt_versions            str: each language's hint prompt version, one line
+    daily                      list of DailyActivity (day, students, submissions,
+                               wait_p95_s or None, failed, hints, cost): every day of
+                               the last history_days with a submission or a hint,
+                               newest first (FR-68)
+    max_daily_cost             Decimal, for the cost bars
+    recent                     RecentActivity: students and classes with submissions in
+                               7 and 30 days, never_logged_in of enrolled_in_active
+    recent_days                int: the short window of recent (history_days is the long)
+    language_rows              list of LanguageRow (label, outcomes, compile_error_pct,
+                               timeout_pct, memory_pct; None = nothing checked), 30
+                               days; empty with one language
+    unusual_days               set of dates: days far above the usual (see admin_routes)
+    history_days               int
+    outcomes                   list of HintOutcomeRow (kind, reason, count, avg_latency_ms,
+                               avg_input_tokens, avg_output_tokens, cost), this month
+    queue                      QueueHealth
+    totals                     AllTimeTotals: real use since the start, FR-67 (counts of
+                               what happened, shares rounded down, None where there is
+                               nothing to measure)
+    language_counts            list of (label, submissions); empty with one language
+    ratings                    RatingCounts: ratings of this month's hints, and
+                               shown_hints / rated_hints for the share rated
+    service                    HintService (unanswered_today, unanswered_7d,
+                               wait_median_s, wait_p95_s; None where nothing to
+                               measure), FR-66
+    teachers                   list of TeacherAccount; me = the admin's own id
+    contributions              list of TeacherContribution (id, name, total, recent,
+                               for_not_helpful): better hints per teacher, FR-65
+    contribution_days          int
+    done                       None | "teacher_created" | "student_password"
+    teacher_problem, teacher_email, teacher_name     the create-teacher form after an error
+    student_problem, student_username                the reset form after an error
+                               (only "unknown_student": the password is typed on the
+                               next page, A-3, which is the confirmation, FR-40)
+  No student names or usernames on this page: it is about running the system. The one
+  exception is the username the admin typed into the student form, kept after an error.
+  Language: Serbian, Latin script (D30), admins addressed with "Vi".
+#}
+
+{% macro money(value) -%}{{ "%.4f"|format(value) }}{%- endmacro %}
+
+{% macro seconds(value) -%}
+  {%- if value is none -%}–
+  {%- elif value < 60 -%}{{ "%.1f"|format(value) }} s
+  {%- else -%}{{ (value / 60)|round(1) }} min
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro teacher_problem_text(code) -%}
+  {%- if code == "email_missing" -%}Unesite email.
+  {%- elif code == "email_invalid" -%}Email nije ispravan (mora imati @ i bez razmaka).
+  {%- elif code == "email_too_long" -%}Email je predugačak.
+  {%- elif code == "email_taken" -%}Nastavnik sa tim emailom već postoji.
+  {%- elif code == "name_missing" -%}Unesite ime.
+  {%- elif code == "name_too_long" -%}Ime je predugačko.
+  {%- else -%}{{ staff_ui.password_problem(code) }}
+  {%- endif -%}
+{%- endmacro %}
+
+{# Which field of the create-teacher form a problem code belongs to. #}
+{% macro teacher_field(code) -%}
+  {%- if code.startswith("email") -%}nn-mail
+  {%- elif code.startswith("name") -%}nn-ime
+  {%- elif code == "password_mismatch" -%}nn-loz2
+  {%- else -%}nn-loz
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro stuck_metric(queue) %}
+<div class="hr-metric{% if queue.stuck %} hr-metric--alarm{% endif %}"><dt>{% if queue.stuck %}<span class="hr-icon hr-icon--sm i i-siren" aria-hidden="true"></span>{% endif %}Zaglavljeno</dt><dd class="hr-metric__value">{{ queue.stuck }}</dd>{% if queue.stuck %}<dd class="hr-metric__note">Proverite radni proces.</dd>{% endif %}</div>
+{% endmacro %}
+
+{% block content %}
+{% if tab == "statistika" %}
+{% set total_hints = outcomes|sum(attribute="count") %}
+{% set shown = outcomes|selectattr("kind", "equalto", "shown")|sum(attribute="count") %}
+{% set used_pct = ((spent * 100 / cap)|round|int) if cap > 0 else 0 %}
+{% endif %}
+{% set teacher_field_id = teacher_field(teacher_problem) if teacher_problem else "" %}
+
+{% include "_admin_head.html" %}
+
+{% if tab == "pregled" %}
+{# FR-111: refreshed by htmx every `refresh` s while the tab is visible; without
+   JavaScript this is the whole page, as of the moment it was built. #}
+{% include "_admin_pregled.html" %}
+{% endif %}
+
+{% if tab == "statistika" %}
+{% if queue.stuck %}
+<div class="hr-alert hr-alert--error hr-alert--strong" role="alert"><span class="hr-icon i i-siren" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">Red za proveru je zaglavljen</p><p>{{ queue.stuck }} {{ sr_plural(queue.stuck, "predaja", "predaje", "predaja") }} {{ sr_plural(queue.stuck, "se proverava", "se proveravaju", "se proverava") }} duže nego što je dozvoljeno. Radni proces (worker) verovatno ne radi. Proverite da li radi i pokrenite ga ponovo; predaje će se same proveriti.</p></div></div>
+{% elif queue.oldest_queued_s is not none and queue.oldest_queued_s > 60 %}
+<div class="hr-alert" role="alert"><span class="hr-icon i i-clock" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">Predaje čekaju</p><p>Najstarija predaja čeka {{ seconds(queue.oldest_queued_s) }}. Proverite da li radni proces (worker) radi.</p></div></div>
+{% endif %}
+{% if not hints_enabled %}
+<div class="hr-alert hr-alert--info"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p>Saveti su isključeni (nema dobavljača ili je mesečni limit 0). Učenici dobijaju samo rezultate testova.</p></div></div>
+{% elif spent >= cap %}
+<div class="hr-alert" role="alert"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">Mesečni limit je dostignut</p><p>Saveti su isključeni do 1. u mesecu; testovi rade normalno.</p></div></div>
+{% endif %}
+
+<section aria-labelledby="red-h">
+  <h2 id="red-h" class="t-heading" style="margin-bottom: var(--space-3)">Red za proveru</h2>
+  <dl class="hr-metrics">
+    {% if queue.stuck %}{{ stuck_metric(queue) }}{% endif %}
+    <div class="hr-metric"><dt>Čeka</dt><dd class="hr-metric__value">{{ queue.queued }}</dd>{% if queue.oldest_queued_s is not none %}<dd class="hr-metric__note">najstarija čeka {{ seconds(queue.oldest_queued_s) }}</dd>{% endif %}</div>
+    <div class="hr-metric"><dt>Proverava se</dt><dd class="hr-metric__value">{{ queue.running }}</dd></div>
+    {% if not queue.stuck %}{{ stuck_metric(queue) }}{% endif %}
+    <div class="hr-metric"><dt>Neuspelo (7 dana)</dt><dd class="hr-metric__value">{{ queue.failed_7d }}</dd></div>
+    <div class="hr-metric"><dt>Predaja (24 h)</dt><dd class="hr-metric__value">{{ queue.submissions_24h }}</dd></div>
+    <div class="hr-metric"><dt>Prosečno čekanje</dt><dd class="hr-metric__value">{{ seconds(queue.avg_wait_s_24h) }}</dd><dd class="hr-metric__note">poslednjih 24 h, najduže {{ seconds(queue.max_wait_s_24h) }}</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="ai-h">
+  <h2 id="ai-h" class="t-heading" style="margin-bottom: var(--space-3)">AI saveti ovog meseca</h2>
+  <dl class="hr-metrics">
+    <div class="hr-metric"><dt>Potrošeno od mesečnog limita</dt><dd class="hr-metric__value">{{ money(spent) }} <small>od {{ money(cap) }} {{ currency }}</small></dd><dd><span class="hr-meter{% if used_pct >= 90 %} hr-meter--fail{% endif %}" role="img" aria-label="Potrošeno {{ used_pct }}% limita" style="--v: {{ [used_pct, 100]|min }}%"><span></span></span></dd><dd class="hr-metric__note">{{ used_pct }}%</dd></div>
+    <div class="hr-metric"><dt>Saveti</dt><dd class="hr-metric__value" style="font-size: 24px; line-height: 36px">{% if hints_enabled and spent < cap %}Uključeni{% else %}Isključeni{% endif %}</dd></div>
+    <div class="hr-metric"><dt>Model i verzija upita</dt><dd style="font-weight: 600"><code class="hr-mono">{{ model }}</code></dd><dd class="hr-metric__note">upit {{ prompt_versions }}</dd></div>
+    <div class="hr-metric"><dt>Saveta</dt><dd class="hr-metric__value">{{ total_hints }}</dd></div>
+    <div class="hr-metric"><dt>Prikazano učenicima</dt><dd class="hr-metric__value">{{ shown }}</dd>{% if total_hints %}<dd class="hr-metric__note">{{ (shown * 100 / total_hints)|round|int }}%</dd>{% endif %}</div>
+    <div class="hr-metric"><dt>Ocene saveta</dt><dd style="display: flex; gap: var(--space-4); flex-wrap: wrap; font-weight: 600"><span><span class="hr-icon i i-thumbs-up" aria-hidden="true"></span> {{ ratings.helpful }} pomoglo</span><span><span class="hr-icon i i-thumbs-down" aria-hidden="true"></span> {{ ratings.not_helpful }} nije</span></dd><dd class="hr-metric__note">{% if ratings.shown_hints %}ocenjeno {{ (ratings.rated_hints * 100 / ratings.shown_hints)|round|int }}% prikazanih saveta{% else %}nema prikazanih saveta{% endif %}</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="usl-h">
+  <h2 id="usl-h" class="t-heading" style="margin-bottom: var(--space-3)">Zahtevi za savet</h2>
+  <dl class="hr-metrics">
+    <div class="hr-metric{% if service.unanswered_today %} hr-metric--alarm{% endif %}" id="bez-odgovora-danas"><dt>{% if service.unanswered_today %}<span class="hr-icon hr-icon--sm i i-triangle-alert" aria-hidden="true"></span>{% endif %}Bez odgovora danas</dt><dd class="hr-metric__value">{{ service.unanswered_today }}</dd>{% if service.unanswered_today %}<dd class="hr-metric__note">Učenici su tražili savet, a nisu ga dobili (mogući razlozi: limit potrošnje, previše zahteva odjednom, greška radnog procesa).</dd>{% endif %}</div>
+    <div class="hr-metric"><dt>Bez odgovora (7 dana)</dt><dd class="hr-metric__value">{{ service.unanswered_7d }}</dd></div>
+    <div class="hr-metric"><dt>Čekanje na savet, medijana</dt><dd class="hr-metric__value">{{ seconds(service.wait_median_s) }}</dd><dd class="hr-metric__note">poslednjih 7 dana</dd></div>
+    <div class="hr-metric"><dt>Čekanje na savet, 95. percentil</dt><dd class="hr-metric__value">{{ seconds(service.wait_p95_s) }}</dd><dd class="hr-metric__note">poslednjih 7 dana</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="akt-h" id="aktivnost">
+  <h2 id="akt-h" class="t-heading" style="margin-bottom: var(--space-1)">Ko koristi sistem</h2>
+  <p class="hr-muted t-small" style="margin-bottom: var(--space-3)">Dani po vremenu škole, današnji dan se računa.</p>
+  <dl class="hr-metrics">
+    <div class="hr-metric"><dt>Učenika koji su predali ({{ recent_days }} dana)</dt><dd class="hr-metric__value">{{ recent.students_7d }}</dd><dd class="hr-metric__note">u {{ history_days }} dana: {{ recent.students_30d }}</dd></div>
+    <div class="hr-metric"><dt>Kurseva sa predajama ({{ recent_days }} dana)</dt><dd class="hr-metric__value">{{ recent.classes_7d }}</dd><dd class="hr-metric__note">u {{ history_days }} dana: {{ recent.classes_30d }}</dd></div>
+    <div class="hr-metric"><dt>Učenika koji se nikad nisu prijavili</dt><dd class="hr-metric__value">{{ recent.never_logged_in }}</dd><dd class="hr-metric__note">od {{ recent.enrolled_in_active }} učenika u aktivnim kursevima</dd></div>
+  </dl>
+</section>
+
+<section class="hr-panel" aria-labelledby="dan-h">
+  <div class="hr-panel__head"><h2 id="dan-h" class="hr-panel__title">Po danima</h2><p class="hr-panel__sub">poslednjih {{ history_days }} dana, samo dani sa predajama ili savetima · trošak u {{ currency }} · čekanje u redu je od predaje do početka provere</p></div>
+  {% if daily %}
+  <div class="hr-table-wrap hr-table-wrap--scroll">
+    <table class="hr-table hr-table--stack hr-table--wraphead">
+      <caption class="hr-sr">Aktivnost po danima</caption>
+      <thead><tr><th scope="col">Dan</th><th scope="col" class="hr-num">Učenika</th><th scope="col" class="hr-num">Predaja</th><th scope="col" class="hr-num">Čekanje u redu, 95. percentil</th><th scope="col" class="hr-num">Neuspelih provera (greška sistema)</th><th scope="col" class="hr-num">Saveta</th><th scope="col" class="hr-num">Trošak</th></tr></thead>
+      <tbody>
+        {% for d in daily %}
+        {% set pct = ((d.cost * 100 / max_daily_cost)|round|int) if max_daily_cost > 0 else 0 %}
+        {% set unusual = d.day in unusual_days %}
+        <tr{% if unusual %} class="is-alert"{% endif %}>
+          <th scope="row" data-label="Dan">{{ d.day.strftime("%d. %m. %Y.") }}{% if unusual %} <span class="hr-tag hr-tag--fail"><span class="hr-icon i i-triangle-alert" aria-hidden="true"></span>neuobičajeno</span>{% endif %}</th>
+          <td data-label="Učenika" class="hr-num">{{ d.students }}</td>
+          <td data-label="Predaja" class="hr-num">{{ d.submissions }}</td>
+          <td data-label="Čekanje u redu, 95. percentil" class="hr-num">{{ seconds(d.wait_p95_s) }}</td>
+          <td data-label="Neuspelih provera (greška sistema)" class="hr-num">{{ d.failed }}</td>
+          <td data-label="Saveta" class="hr-num">{{ d.hints }}</td>
+          <td data-label="Trošak" class="hr-num">{{ money(d.cost) }} <span class="hr-meter{% if unusual %} hr-meter--fail{% endif %}" aria-hidden="true" style="--v: {{ pct }}%"><span></span></span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="hr-muted">Nema predaja ni saveta u poslednjih {{ history_days }} dana.</p>
+  {% endif %}
+</section>
+
+{% if language_rows %}
+<section class="hr-panel" aria-labelledby="jez-h" id="po-jezicima">
+  <div class="hr-panel__head"><h2 id="jez-h" class="hr-panel__title">Po jezicima</h2><p class="hr-panel__sub">poslednjih {{ history_days }} dana · udeli su od proverenih predaja, a predaja se računa jednom bez obzira na broj testova</p></div>
+  <div class="hr-table-wrap hr-table-wrap--scroll">
+    <table class="hr-table hr-table--stack hr-table--wraphead">
+      <caption class="hr-sr">Predaje po jezicima</caption>
+      <thead><tr><th scope="col">Jezik</th><th scope="col" class="hr-num">Predaja</th><th scope="col" class="hr-num">Neuspelih provera (greška sistema)</th><th scope="col" class="hr-num">Proverenih</th><th scope="col" class="hr-num">Sa greškom pri prevođenju</th><th scope="col" class="hr-num">Sa isteklim vremenom</th><th scope="col" class="hr-num">Sa prekoračenom memorijom</th></tr></thead>
+      <tbody>
+        {% for row in language_rows %}
+        <tr>
+          <th scope="row" data-label="Jezik">{{ row.label }}</th>
+          <td data-label="Predaja" class="hr-num">{{ row.outcomes.submissions }}</td>
+          <td data-label="Neuspelih provera (greška sistema)" class="hr-num">{{ row.outcomes.failed }}</td>
+          <td data-label="Proverenih" class="hr-num">{{ row.outcomes.checked }}</td>
+          <td data-label="Greška pri prevođenju" class="hr-num">{% if row.compile_error_pct is none %}–{% else %}{{ row.compile_error_pct }}% ({{ row.outcomes.with_compile_error }}){% endif %}</td>
+          <td data-label="Isteklo vreme" class="hr-num">{% if row.timeout_pct is none %}–{% else %}{{ row.timeout_pct }}% ({{ row.outcomes.with_timeout }}){% endif %}</td>
+          <td data-label="Prekoračena memorija" class="hr-num">{% if row.memory_pct is none %}–{% else %}{{ row.memory_pct }}% ({{ row.outcomes.with_memory }}){% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if outcomes %}
+<section aria-labelledby="ish-h">
+  <h2 id="ish-h" class="t-heading" style="margin-bottom: var(--space-3)">Ishodi saveta ovog meseca</h2>
+  <div class="hr-table-wrap">
+    <table class="hr-table hr-table--stack">
+      <caption class="hr-sr">Ishodi saveta ovog meseca</caption>
+      <thead><tr><th scope="col">Ishod</th><th scope="col" class="hr-num">Broj</th><th scope="col" class="hr-num">Prosečno vreme</th><th scope="col" class="hr-num">Tokeni ulaz + izlaz (prosek)</th><th scope="col" class="hr-num">Trošak ({{ currency }})</th></tr></thead>
+      <tbody>
+        {% for o in outcomes %}
+        <tr>
+          <th scope="row" data-label="Ishod">
+            {%- if o.kind == "shown" -%}<span class="hr-tag hr-tag--hint"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>Prikazan učeniku</span>
+            {%- elif o.kind == "rejected" -%}<span class="hr-tag hr-tag--rejected"><span class="hr-icon i i-shield-x" aria-hidden="true"></span>Odbijen</span> <span class="hr-muted t-small">{{ staff_ui.leak_reason(o.reason) }}</span>
+            {%- else -%}<span class="hr-tag"><span class="hr-icon i i-circle-slash" aria-hidden="true"></span>Nije napravljen</span> <span class="hr-muted t-small">{{ staff_ui.hint_error(o.reason) }}</span>
+            {%- endif -%}
+          </th>
+          <td data-label="Broj" class="hr-num">{{ o.count }}</td>
+          <td data-label="Prosečno vreme" class="hr-num">{% if o.avg_latency_ms is not none %}{{ o.avg_latency_ms }} ms{% else %}–{% endif %}</td>
+          <td data-label="Tokeni" class="hr-num">{% if o.avg_input_tokens is not none %}{{ o.avg_input_tokens }} + {{ o.avg_output_tokens }}{% else %}–{% endif %}</td>
+          <td data-label="Trošak" class="hr-num">{{ money(o.cost) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section aria-labelledby="uk-h" id="od-pocetka">
+  <h2 id="uk-h" class="t-heading" style="margin-bottom: var(--space-1)">Od početka rada{% if totals.first_submission %} ({{ totals.first_submission.strftime("%d. %m. %Y.") }}){% endif %}</h2>
+  <p class="hr-muted t-small" style="margin-bottom: var(--space-3)">Samo stvarna upotreba: učenici, kursevi i zadaci bez predaja se ne broje. Dani i minuti po vremenu škole.</p>
+
+  <h3 class="t-subheading" style="margin-bottom: var(--space-2)">Upotreba</h3>
+  <dl class="hr-metrics" style="margin-bottom: var(--space-4)">
+    <div class="hr-metric"><dt>Učenika koji su predali</dt><dd class="hr-metric__value">{{ totals.students_submitted }}</dd><dd class="hr-metric__note">od {{ totals.students_registered }} {{ sr_plural(totals.students_registered, "registrovanog", "registrovana", "registrovanih") }}</dd></div>
+    <div class="hr-metric"><dt>Nastavnika</dt><dd class="hr-metric__value">{{ totals.teachers }}</dd><dd class="hr-metric__note">čiji kursevi imaju predaje</dd></div>
+    <div class="hr-metric"><dt>Kurseva</dt><dd class="hr-metric__value">{{ totals.classes }}</dd><dd class="hr-metric__note">sa predajama</dd></div>
+    <div class="hr-metric"><dt>Zadataka</dt><dd class="hr-metric__value">{{ totals.assignments }}</dd><dd class="hr-metric__note">sa predajama</dd></div>
+    <div class="hr-metric"><dt>Dana sa predajama</dt><dd class="hr-metric__value">{{ totals.days_with_submissions }}</dd></div>
+  </dl>
+
+  <h3 class="t-subheading" style="margin-bottom: var(--space-2)">Obim</h3>
+  <dl class="hr-metrics" style="margin-bottom: var(--space-4)">
+    <div class="hr-metric"><dt>Proverenih predaja</dt><dd class="hr-metric__value">{{ totals.submissions_checked }}</dd></div>
+    <div class="hr-metric"><dt>Pokrenutih testova</dt><dd class="hr-metric__value">{{ totals.test_cases_run }}</dd><dd class="hr-metric__note">bez onih koji nisu ni počeli</dd></div>
+    {% if language_counts %}
+    <div class="hr-metric"><dt>Proverenih predaja po jeziku</dt><dd style="font-weight: 600">{% for label, count in language_counts %}<div>{{ label }}: {{ count }}</div>{% endfor %}</dd></div>
+    {% endif %}
+  </dl>
+
+  <h3 class="t-subheading" style="margin-bottom: var(--space-2)">Opterećenje</h3>
+  <dl class="hr-metrics" style="margin-bottom: var(--space-4)">
+    <div class="hr-metric"><dt>Najopterećeniji dan</dt><dd class="hr-metric__value">{% if totals.busiest_day %}{{ totals.busiest_day_submissions }}{% else %}–{% endif %}</dd>{% if totals.busiest_day %}<dd class="hr-metric__note">predaja, {{ totals.busiest_day.strftime("%d. %m. %Y.") }}</dd>{% endif %}</div>
+    <div class="hr-metric"><dt>Najviše predaja u minutu</dt><dd class="hr-metric__value">{% if totals.busiest_minute_submissions %}{{ totals.busiest_minute_submissions }}{% else %}–{% endif %}</dd></div>
+    <div class="hr-metric"><dt>Od predaje do rezultata, medijana</dt><dd class="hr-metric__value">{{ seconds(totals.turnaround_median_s) }}</dd></div>
+    <div class="hr-metric"><dt>Od predaje do rezultata, 95. percentil</dt><dd class="hr-metric__value">{{ seconds(totals.turnaround_p95_s) }}</dd></div>
+  </dl>
+
+  <h3 class="t-subheading" style="margin-bottom: var(--space-2)">Pouzdanost</h3>
+  <dl class="hr-metrics" style="margin-bottom: var(--space-4)">
+    <div class="hr-metric"><dt>Provereno bez greške sistema</dt><dd class="hr-metric__value">{% if totals.checked_share_permille is none %}–{% elif totals.checked_share_permille == 1000 %}100%{% else %}{{ totals.checked_share_permille // 10 }}.{{ totals.checked_share_permille % 10 }}%{% endif %}</dd><dd class="hr-metric__note">{{ totals.failed_submissions }} {{ sr_plural(totals.failed_submissions, "predaja nije proverena", "predaje nisu proverene", "predaja nije provereno") }} zbog greške sistema</dd></div>
+  </dl>
+
+  <h3 class="t-subheading" style="margin-bottom: var(--space-2)">Saveti</h3>
+  <dl class="hr-metrics">
+    <div class="hr-metric"><dt>Prikazanih saveta</dt><dd class="hr-metric__value">{{ totals.hints_shown }}</dd></div>
+    <div class="hr-metric"><dt>Blokirano proverom</dt><dd class="hr-metric__value">{{ totals.hints_blocked }}</dd><dd class="hr-metric__note">nije prikazano učenicima</dd></div>
+    <div class="hr-metric"><dt>Nije napravljeno</dt><dd class="hr-metric__value">{{ totals.hints_failed }}</dd></div>
+    <div class="hr-metric"><dt>Ocene „pomoglo“</dt><dd class="hr-metric__value">{% if totals.helpful_share_pct is none %}–{% else %}{{ totals.helpful_share_pct }}%{% endif %}</dd><dd class="hr-metric__note">od {{ totals.ratings_total }} {{ sr_plural(totals.ratings_total, "ocene", "ocene", "ocena") }}</dd></div>
+    <div class="hr-metric"><dt>Ukupan trošak saveta</dt><dd class="hr-metric__value">{{ money(totals.hint_cost) }} <small>{{ currency }}</small></dd></div>
+  </dl>
+</section>
+
+{% endif %}
+
+{% if tab == "nalozi" %}
+<section class="hr-panel hr-stack--tight" aria-labelledby="nas-h">
+  <h2 id="nas-h" class="t-heading">Nastavnici</h2>
+  <div class="hr-table-wrap">
+    <table class="hr-table hr-table--stack">
+      <caption class="hr-sr">Nastavnici</caption>
+      <thead><tr><th scope="col">Ime i prezime</th><th scope="col">E-pošta</th><th scope="col" class="hr-num">Kurseva</th><th scope="col">Uloga</th><th scope="col"><span class="hr-sr">Radnja</span></th></tr></thead>
+      <tbody>
+        {% for t in teachers %}
+        <tr>
+          <th scope="row" data-label="Nastavnik">{{ t.name }}{% if t.id == me %} <span class="hr-muted t-small">(Vi)</span>{% endif %}</th>
+          <td data-label="E-pošta"><code class="hr-mono">{{ t.email }}</code></td>
+          <td data-label="Kurseva" class="hr-num">{{ t.class_count }}</td>
+          <td data-label="Uloga">{% if t.is_admin %}<span class="hr-role hr-role--admin">Administrator</span>{% else %}Nastavnik{% endif %}</td>
+          <td data-label=""><a class="hr-btn hr-btn--secondary" href="{{ url_for('admin.reset_teacher_password', teacher_id=t.id) }}"><span class="hr-icon i i-key" aria-hidden="true"></span>Nova lozinka<span class="hr-sr"> za {{ t.name }}</span></a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="hr-panel hr-stack--tight" aria-labelledby="dop-h">
+  <h2 id="dop-h" class="t-heading">Bolji saveti nastavnika</h2>
+  <div class="hr-table-wrap">
+    <table class="hr-table hr-table--stack">
+      <caption class="hr-sr">Bolji saveti koje su nastavnici napisali</caption>
+      <thead><tr><th scope="col">Nastavnik</th><th scope="col" class="hr-num">Ukupno</th><th scope="col" class="hr-num">Poslednjih {{ contribution_days }} dana</th><th scope="col" class="hr-num">Za savete ocenjene sa „nije pomoglo“</th></tr></thead>
+      <tbody>
+        {% for c in contributions %}
+        <tr>
+          <th scope="row" data-label="Nastavnik">{{ c.name }}</th>
+          <td data-label="Ukupno" class="hr-num">{{ c.total }}</td>
+          <td data-label="Poslednjih {{ contribution_days }} dana" class="hr-num">{{ c.recent }}</td>
+          <td data-label="Za savete ocenjene sa „nije pomoglo“" class="hr-num">{{ c.for_not_helpful }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="hr-grid-2 hr-grid-2--start">
+  <section class="hr-panel" id="new-teacher" aria-labelledby="nn-h">
+    <h2 id="nn-h" class="hr-panel__title" style="margin-bottom: var(--space-4)">Novi nastavnik</h2>
+    {% if done == "teacher_created" %}
+    <div class="hr-alert hr-alert--success" role="status" style="margin-bottom: var(--space-4)"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">Nastavnik je napravljen</p><p>Može da se prijavi emailom i lozinkom.</p></div></div>
+    {% endif %}
+    {% if teacher_problem %}
+    <div class="hr-errors" role="alert" aria-labelledby="nn-err-t" style="margin-bottom: var(--space-4)">
+      <p class="hr-errors__title" id="nn-err-t"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>Nalog nije napravljen</p>
+      <ul><li><a href="#{{ teacher_field_id }}">{{ teacher_problem_text(teacher_problem) }}</a></li></ul>
+    </div>
+    {% endif %}
+    <form method="post" action="{{ url_for('admin.create_teacher') }}#new-teacher" class="hr-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="hr-field{% if teacher_field_id == 'nn-mail' %} hr-field--error{% endif %}">
+        <label class="hr-field__label" for="nn-mail">E-pošta</label>
+        {% if teacher_field_id == "nn-mail" %}<p class="hr-field__error" id="nn-mail-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">Greška: </span>{{ teacher_problem_text(teacher_problem) }}</span></p>{% endif %}
+        <input class="hr-input" id="nn-mail" name="email" type="text" inputmode="email" value="{{ teacher_email }}" maxlength="255" autocomplete="off" required{% if teacher_field_id == "nn-mail" %} aria-invalid="true" aria-describedby="nn-mail-err"{% endif %}>
+      </div>
+      <div class="hr-field{% if teacher_field_id == 'nn-ime' %} hr-field--error{% endif %}">
+        <label class="hr-field__label" for="nn-ime">Ime i prezime</label>
+        {% if teacher_field_id == "nn-ime" %}<p class="hr-field__error" id="nn-ime-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">Greška: </span>{{ teacher_problem_text(teacher_problem) }}</span></p>{% endif %}
+        <input class="hr-input" id="nn-ime" name="name" value="{{ teacher_name }}" maxlength="255" autocomplete="off" required{% if teacher_field_id == "nn-ime" %} aria-invalid="true" aria-describedby="nn-ime-err"{% endif %}>
+      </div>
+      {{ staff_ui.password_rules(teacher_problem, id="nn-pravila", for_staff=true) }}
+      <div class="hr-fieldrow">
+      <div class="hr-field{% if teacher_field_id == 'nn-loz' %} hr-field--error{% endif %}">
+        <label class="hr-field__label" for="nn-loz">Početna lozinka</label>
+        {% if teacher_field_id == "nn-loz" %}<p class="hr-field__error" id="nn-loz-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">Greška: </span>{{ teacher_problem_text(teacher_problem) }}</span></p>{% endif %}
+        {% call peek.field() %}<input class="hr-input" id="nn-loz" name="password" type="password" minlength="{{ password_min }}" maxlength="{{ password_max }}" autocomplete="new-password" required aria-describedby="nn-pravila{% if teacher_field_id == 'nn-loz' %} nn-loz-err{% endif %}"{% if teacher_field_id == "nn-loz" %} aria-invalid="true"{% endif %}>{% endcall %}
+      </div>
+      <div class="hr-field{% if teacher_field_id == 'nn-loz2' %} hr-field--error{% endif %}">
+        <label class="hr-field__label" for="nn-loz2">Ponovite lozinku</label>
+        {% if teacher_field_id == "nn-loz2" %}<p class="hr-field__error" id="nn-loz2-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">Greška: </span>{{ teacher_problem_text(teacher_problem) }}</span></p>{% endif %}
+        {% call peek.field() %}<input class="hr-input" id="nn-loz2" name="confirmation" type="password" maxlength="{{ password_max }}" autocomplete="new-password" required{% if teacher_field_id == "nn-loz2" %} aria-invalid="true" aria-describedby="nn-loz2-err"{% endif %}>{% endcall %}
+      </div>
+      </div>
+      {% if teacher_problem %}<p class="hr-muted t-small">Iz bezbednosnih razloga su polja za lozinku prazna. Unesite lozinku ponovo.</p>{% endif %}
+      <div><button class="hr-btn hr-btn--primary" type="submit"><span class="hr-icon i i-user-plus" aria-hidden="true"></span>Napravi nastavnika</button></div>
+    </form>
+    <p class="hr-muted t-small" style="margin-top: var(--space-3)">Administratorska prava se ne daju ovde, samo ručno u bazi.</p>
+  </section>
+
+  <section class="hr-panel" id="student-password" aria-labelledby="nu-h">
+    <h2 id="nu-h" class="hr-panel__title" style="margin-bottom: var(--space-2)">Nova lozinka za učenika</h2>
+    <p class="hr-muted" style="margin-bottom: var(--space-4)">Za učenike iz kurseva drugih nastavnika. Za svoje kurseve koristite stranicu kursa. Možete promeniti lozinku bilo kog učenika po korisničkom imenu. Na sledećoj stranici proverite ime učenika i unesite novu lozinku.</p>
+    {% if done == "student_password" %}
+    <div class="hr-alert hr-alert--success" role="status" style="margin-bottom: var(--space-4)"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">Lozinka učenika je promenjena</p><p>Učenik pri sledećoj prijavi bira svoju lozinku.</p></div></div>
+    {% endif %}
+    {% if student_problem %}
+    <div class="hr-errors" role="alert" aria-labelledby="nu-err-t" style="margin-bottom: var(--space-4)">
+      <p class="hr-errors__title" id="nu-err-t"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>Lozinka nije promenjena</p>
+      <ul><li><a href="#nu-user">Nema učenika sa tim korisničkim imenom.</a></li></ul>
+    </div>
+    {% endif %}
+    <form method="post" action="{{ url_for('admin.reset_student_password') }}#student-password" class="hr-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="hr-field{% if student_problem %} hr-field--error{% endif %}">
+        <label class="hr-field__label" for="nu-user">Korisničko ime učenika</label>
+        {% if student_problem %}<p class="hr-field__error" id="nu-user-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">Greška: </span>Nema učenika sa tim korisničkim imenom.</span></p>{% endif %}
+        <input class="hr-input hr-mono" id="nu-user" name="username" value="{{ student_username }}" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" required{% if student_problem %} aria-invalid="true" aria-describedby="nu-user-err"{% endif %}>
+      </div>
+      <div><button class="hr-btn hr-btn--secondary" type="submit"><span class="hr-icon i i-key" aria-hidden="true"></span>Dalje</button></div>
+    </form>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

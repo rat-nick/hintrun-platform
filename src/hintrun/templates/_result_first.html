@@ -1,0 +1,17 @@
+{# The first test that did not pass, open, with the error message inside it (ticket 170, the
+   T10 boards' order). Rendered in #first-area by _result_side.html, and again by the
+   poll route. Each crashed test shows its own message in its card (ticket 192); a message with
+   no card to sit in follows the first test, still inside #first-area, so it is never lost. #}
+{% import "_result_case.html" as rc with context %}
+{% if open_case is not none %}
+<section aria-labelledby="prvi-h">
+  <h2 id="prvi-h" class="hr-sr">{{ _("Prvi test koji nije prošao") }}</h2>
+  <ol class="hr-tests">{{ rc.case_row(cases[open_case], open_case + 1, true) }}</ol>
+</section>
+{% endif %}
+{% if loose_errors %}
+<section aria-labelledby="greska-h">
+  <h2 id="greska-h" class="hr-sr">{{ _("Poruka o grešci") }}</h2>
+  {% for message in loose_errors %}{{ rc.error_box(message) }}{% endfor %}
+</section>
+{% endif %}

@@ -1,0 +1,136 @@
+{#
+  FR-90. A draft's page body, also the poll route's answer. Context: d (DraftView),
+  from_class (TeacherClass or None: the class whose form the button opens), poll_url,
+  currency. Every hx- attribute is behind d.page.waiting, so a finished draft stops the
+  polling by itself. The poll url carries ?shown=<token> (what the page shows): an
+  unchanged panel is answered 204 and left alone; a changed one swaps in, and
+  draft-panel.js keeps "Šta je agent radio" open across the swap. Hidden cases are shown and marked: the teacher is their author
+  (D39 is about students).
+#}
+{% import "_staff.html" as staff_ui %}
+{% import "_io.html" as io %}
+{% import "_limits.html" as limits %}
+{% import "_web_case.html" as web_case with context %}
+{% set s = d.stored %}
+<div id="nacrt" class="hr-stack"{% if d.page.waiting %} hx-get="{{ poll_url }}" hx-trigger="every {{ poll_every }}" hx-swap="outerHTML"{% endif %}>
+  <section class="hr-panel hr-stack--tight" aria-labelledby="tema-h">
+    <div class="hr-panel__head"><h2 id="tema-h" class="hr-panel__title">{{ _("Tema") }}</h2><p class="hr-panel__sub">{{ _("Zatražen %(when)s", when=s.created_at|when_text) }}</p></div>
+    <p style="white-space: pre-wrap; max-width: 68ch">{{ s.topic }}</p>
+    {# FR-98: the teacher's two choices; a draft from before them reads as no story, no bans. #}
+    <p class="hr-muted">{% if s.story %}{{ _("Formulacija zadatka: kroz priču") }}{% else %}{{ _("Formulacija zadatka: bez priče") }}{% endif %}</p>
+    {% if s.forbidden %}
+    <p class="hr-muted">{{ _("Zabranjeno u rešenju:") }} <span class="hr-tags">{% for name in s.forbidden %}<code class="hr-tag hr-tag--outline hr-mono">{{ name }}</code>{% endfor %}</span></p>
+    {% endif %}
+  </section>
+
+  {% if s.status == "queued" %}
+  <p class="hr-panel" role="status"><span class="hr-tag hr-tag--info"><span class="hr-icon i i-hourglass" aria-hidden="true"></span>{{ _("U redu čeka") }}</span> {{ _("Nacrt počinje čim radnik završi predaje učenika. Stranica se sama osvežava.") }}{% if d.page.stopped %} {{ _("Stranica se više ne osvežava sama, osvežite je kasnije.") }}{% endif %}</p>
+  {% elif s.status == "running" %}
+  <p class="hr-panel" role="status"><span class="hr-tag hr-tag--info"><span class="hr-icon i i-hourglass" aria-hidden="true"></span>{{ _("Piše se") }}</span> {{ _("Pisanje i provera nacrta traju nekoliko minuta. Stranica se sama osvežava.") }}{% if d.page.stopped %} {{ _("Traje duže nego obično. Stranica se više ne osvežava sama, osvežite je kasnije.") }}{% elif d.page.slow %} {{ _("Traje duže nego obično.") }}{% endif %}</p>
+  {% elif s.status == "failed" %}
+  <div class="hr-alert hr-alert--error" role="status"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Nacrt nije napravljen") }}</p>
+    <p>{% if d.failure == "budget" %}{{ _("Agent je potrošio odobreni budžet pre nego što je imao nacrt. Pokušajte sa užom temom.") }}{% elif d.failure == "abandoned" %}{{ _("Pisanje nacrta je prekinuto, a ponovni pokušaji nisu uspeli. Pokušajte ponovo kasnije.") }}{% else %}{{ _("Pisanje nacrta je naišlo na grešku. Pokušajte ponovo, a ako se ponovi, javite se administratoru.") }}{% endif %}</p></div></div>
+  {% elif d.draft is none %}
+  <div class="hr-alert hr-alert--info" role="status"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Agent nije napravio nacrt") }}</p>{% if d.note %}<p>{{ d.note }}</p>{% endif %}</div></div>
+  {% else %}
+  {# One sentence in words: a colour alone says nothing to a screen reader. #}
+  {% if s.verified %}
+  <div class="hr-alert hr-alert--success" role="status"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Proveren") }}</p><p>{{ _("Rešenje iz nacrta je pokrenuto na svim testovima i prolazi ih.") }}</p></div></div>
+  {% else %}
+  <div class="hr-alert hr-alert--info" role="status"><span class="hr-icon i i-triangle-alert" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Nije proveren") }}</p>
+    {# FR-98, ticket 125: the final check's reason when the reference uses a banned name. #}
+    {% if d.banned_uses %}
+    <p>{{ _("Rešenje koristi zabranjeno:") }} {% for name, lines in d.banned_uses %}<code class="hr-mono">{{ name }}</code> ({% if lines|length == 1 %}{{ _("red %(lines)s", lines=lines[0]) }}{% else %}{{ _("redovi %(lines)s", lines=lines|join(", ")) }}{% endif %}){% if not loop.last %}, {% endif %}{% endfor %}. {{ _("Pre nego što zadatak sačuvate, izmenite rešenje i pažljivo pročitajte testove.") }}</p>
+    {% else %}
+    <p>{{ _("Nije potvrđeno da rešenje iz nacrta prolazi sve testove. Pre nego što zadatak sačuvate, pažljivo pročitajte testove i rešenje.") }}</p>
+    {% endif %}
+  </div></div>
+  {% endif %}
+  {% if d.note %}
+  <section class="hr-panel hr-stack--tight" aria-labelledby="beleska-h"><h2 id="beleska-h" class="hr-panel__title">{{ _("Beleška agenta") }}</h2><p>{{ d.note }}</p></section>
+  {% endif %}
+
+  <section class="hr-panel hr-stack--tight" aria-labelledby="naslov-h">
+    <div class="hr-panel__head"><h2 id="naslov-h" class="hr-panel__title">{{ d.draft.title }}</h2><p class="hr-panel__sub">{{ _("Naslov i opis, kako ih učenici vide") }}</p></div>
+    <div class="hr-md">{{ d.draft.description_md|description_html }}</div>
+    {{ limits.note(d.draft.time_limit_ms, d.draft.memory_limit_mb) }}
+  </section>
+
+  <section class="hr-panel hr-stack--tight" aria-labelledby="testovi-h">
+    <div class="hr-panel__head"><h2 id="testovi-h" class="hr-panel__title">{{ _("Testovi") }}</h2>{% if d.cases is not none %}<p class="hr-panel__sub">{{ d.cases|length }} {{ sr_plural(d.cases|length, "test", "testa", "testova") }}{% set hidden_n = d.cases|selectattr("hidden")|list|length %}{% if hidden_n %}, {{ hidden_n }} {{ sr_plural(hidden_n, "skriven", "skrivena", "skrivenih") }}{% endif %}</p>{% endif %}</div>
+    {% if d.cases is none %}
+    <p class="hr-muted">{{ _("Testovi iz nacrta nisu u ispravnom obliku. Ovako ih je agent napisao:") }}</p>
+    {{ io.io_block(_("Testovi"), d.draft.cases_yaml, "") }}
+    {% else %}
+    {% for c in d.cases %}
+    <details class="hr-testcase">
+      <summary><span class="hr-testcase__name">{{ c.name }}</span>{{ staff_ui.visibility_tag(c.hidden) }}</summary>
+      {% if c.web %}
+      <div class="hr-testcase__body">{{ web_case.web_case(c.web) }}</div>
+      {% else %}
+      <div class="hr-testcase__body"><div class="hr-io-pair">
+        {{ io.io_block(_("Ulaz"), c.input, _("Test nema ulaz.")) }}
+        {{ io.io_block(_("Očekivani izlaz"), c.expected_output, _("Test ne očekuje nikakav izlaz.")) }}
+      </div></div>
+      {% endif %}
+    </details>
+    {% endfor %}
+    {% endif %}
+  </section>
+
+  {% if d.database_markup is not none %}
+  <section class="hr-panel hr-stack--tight" aria-labelledby="baza-h">
+    <div class="hr-panel__head"><h2 id="baza-h" class="hr-panel__title">{{ _("Baza podataka") }}</h2><p class="hr-panel__sub">{{ _("SQL iz kog se pre svakog testa pravi nova baza") }}</p></div>
+    <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">schema.sql</span></div><pre class="hr-io__body">{{ d.database_markup }}</pre></div>
+  </section>
+  {% endif %}
+
+  <section class="hr-panel hr-stack--tight" aria-labelledby="resenje-h">
+    <h2 id="resenje-h" class="hr-panel__title">{{ _("Rešenje") }} <span class="hr-tag">{{ d.language_label }}</span></h2>
+    <pre class="hr-code" tabindex="0" aria-label="{{ _('Rešenje iz nacrta') }}">{{ d.code_markup }}</pre>
+  </section>
+  {% endif %}
+
+  {% if d.steps %}
+  <section aria-labelledby="koraci-h">
+    <details class="hr-disclosure" data-steps>
+      <summary id="koraci-h">{{ _("Šta je agent radio") }} · {{ d.steps|length }} {{ sr_plural(d.steps|length, "korak", "koraka", "koraka") }} · {{ "%.4f"|format(d.cost) }} {{ currency }}</summary>
+      <div class="hr-table-wrap">
+        <table class="hr-table hr-table--stack">
+          <thead><tr><th scope="col" class="hr-num">{{ _("Korak") }}</th><th scope="col">{{ _("Vrsta") }}</th><th scope="col">{{ _("Naziv") }}</th><th scope="col" class="hr-num">{{ _("Trajanje") }}</th><th scope="col" class="hr-num">{{ _("Trošak") }}</th><th scope="col">{{ _("Ishod") }}</th></tr></thead>
+          <tbody>
+            {% for st in d.steps %}
+            <tr>
+              <td data-label="{{ _("Korak") }}" class="hr-num">{{ st.step_no }}</td>
+              <td data-label="{{ _("Vrsta") }}">{% if st.kind == "llm" %}{{ _("model") }}{% else %}{{ _("alat") }}{% endif %}</td>
+              <td data-label="{{ _("Naziv") }}"><code class="hr-mono">{{ st.name }}</code></td>
+              <td data-label="{{ _("Trajanje") }}" class="hr-num">{{ "%.1f"|format(st.duration_ms / 1000) }} s</td>
+              <td data-label="{{ _("Trošak") }}" class="hr-num">{% if st.cost is none %}<span class="hr-muted" aria-hidden="true">–</span><span class="hr-sr">{{ _("bez troška") }}</span>{% else %}{{ "%.4f"|format(st.cost) }}{% endif %}</td>
+              <td data-label="{{ _("Ishod") }}">{{ st.summary or "" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+  {% endif %}
+
+  {% if s.status == "done" and d.draft is not none %}
+  <section class="hr-panel" aria-labelledby="otvori-h">
+    <h2 id="otvori-h" class="hr-panel__title">{{ _("Sledeći korak") }}</h2>
+    <p>{{ _("Od nacrta se pravi zatvoren zadatak, koji učenici ne vide. Tekst, rešenje i testove možete menjati korak po korak, a otvarate ga tek na kraju.") }}</p>
+    <div class="hr-panel__foot">
+      {% if from_class %}
+      <form method="post" action="{{ url_for('teacher.new_assignment', class_id=from_class.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="nacrt" value="{{ s.id }}">
+        <button type="submit" class="hr-btn hr-btn--primary"><span class="hr-icon i i-pencil" aria-hidden="true"></span>{{ _("Napravi zadatak iz nacrta") }}</button>
+      </form>
+      {% else %}
+      <p class="hr-muted">{{ _("Otvorite nacrt sa stranice kursa u koji želite zadatak.") }}</p>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+</div>

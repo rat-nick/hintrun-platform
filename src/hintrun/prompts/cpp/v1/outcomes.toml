@@ -1,0 +1,5 @@
+# How cpp-v1 words each test outcome, over prompt_builder's defaults (FR-44, FR-84).
+# A C++ program crashes by a signal, a non-zero exit code or an uncaught exception.
+[outcomes]
+error = "the program crashed: it was killed by a signal, ended with an exit code other than 0, or stopped on an exception that nothing caught"
+compile_error = "the program did not compile or link, so it never ran"

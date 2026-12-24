@@ -1,0 +1,32 @@
+{#
+  FR-114. The answer of the autosave route: a fragment for the page's script, not a page.
+  The root says whether the step was saved, whether the reference check restarted and
+  whether the example just became the first test; each <p data-field> is a field that was
+  not saved, with the element it belongs to. Context: saved, check_moved, example_made,
+  problems, web_problems, case_problems, row_problems, languages and the limits that
+  _form_problems.html names.
+#}
+{% from "_form_problems.html" import field_problem, web_problem, web_field_of, field_of, case_problem, case_part with context %}
+{% macro label_of(id) -%}
+  {%- if id == "naslov" -%}{{ _("Naslov") }}
+  {%- elif id == "opis" -%}{{ _("Tekst zadatka") }}
+  {%- elif id == "datum-casa" -%}{{ _("Datum časa") }}
+  {%- elif id == "ref" -%}{{ _("Rešenje") }}
+  {%- elif id == "ref-jezik" -%}{{ _("Jezik rešenja") }}
+  {%- elif id == "vreme" -%}{{ _("Vremensko ograničenje") }}
+  {%- elif id == "mem" -%}{{ _("Memorija") }}
+  {%- elif id == "sql" or id == "sql-fajl" -%}{{ _("SQL baze") }}
+  {%- elif id == "testovi-yaml" -%}{{ _("Testovi") }}
+  {%- else -%}{{ _("Testovi") }}
+  {%- endif -%}
+{%- endmacro %}
+<div data-autosave data-saved="{{ 1 if saved else 0 }}" data-check-moved="{{ 1 if check_moved else 0 }}" data-example-made="{{ 1 if example_made else 0 }}">
+{% for code in problems %}{% set id = field_of(code)|trim %}<p data-field="{{ id }}" data-label="{{ label_of(id)|trim }}">{{ field_problem(code) }}</p>
+{% endfor %}
+{% for p in web_problems %}{% set id = web_field_of(p)|trim %}<p data-field="{{ id }}" data-label="{{ label_of(id)|trim }}">{{ web_problem(p) }}</p>
+{% endfor %}
+{% for code in case_problems %}<p data-field="testovi-h" data-label="{{ _('Testovi') }}">{{ case_problem(code) }}</p>
+{% endfor %}
+{% for i, codes in row_problems|dictsort %}{% for code in codes %}{% set part = case_part(code)|trim %}<p data-field="{% if part %}case-{{ i }}-{{ part }}{% else %}case-{{ i + 1 }}{% endif %}" data-label="{{ _('Test %(i)s', i=i + 1) }}">{{ case_problem(code) }}</p>
+{% endfor %}{% endfor %}
+</div>

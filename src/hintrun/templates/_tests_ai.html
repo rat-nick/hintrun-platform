@@ -1,0 +1,255 @@
+{#
+  FR-116 (ticket 176). Step 2's generated tests, as macros imported with context into
+  assignment_form.html. Context: ai_tests (TestsPanel), ai_notice (the code the last
+  action left in ?ai=), ai_generate_url, ai_save_url, ai_poll_url, target, solution_lines.
+  The buttons are submit buttons of the page's own form with their own formaction, so
+  the page works without JavaScript; tests-review.js only keeps the counts up to date.
+  Everything here is opted out of autosave: it is not a field of the assignment.
+#}
+{% import "_io.html" as io %}
+
+{% macro blocked_text(code) -%}
+  {%- if code == "no_solution" -%}{{ _("Prvo upišite rešenje.") }}
+  {%- elif code == "example_waiting" -%}{{ _("Rešenje se još proverava na primeru iz teksta.") }}
+  {%- elif code == "no_example" -%}{{ _("Prvo upišite primer iz teksta (ulaz i očekivani izlaz) iznad.") }}
+  {%- elif code == "example_fails" -%}{{ _("Rešenje mora da prođe primer iz teksta.") }}
+  {%- elif code == "drafts_off" -%}{{ _("AI nije uključen na ovom serveru.") }}
+  {%- elif code == "assignment_budget" -%}{{ _("Budžet za ovaj zadatak je potrošen") }}
+  {%- elif code == "monthly_budget" -%}{{ _("Mesečni budžet za AI je potrošen.") }}
+  {%- elif code == "solve_refused" -%}{{ _("Rešenje se ne može napisati: ograničenja ili primer ne prolaze proveru.") }}
+  {%- elif code == "own_check_disagrees" -%}{{ _("Drugo rešenje se ne slaže sa Vašim. Ispravite rešenje ili dopunite tekst, pa ponovo pokrenite proveru.") }}
+  {%- else -%}{{ _("Predlozi se sada ne mogu napraviti.") }}
+  {%- endif -%}
+{%- endmacro %}
+
+{# The line the last action left on the page. #}
+{% macro notice() %}
+  {% set code = ai_notice or "" %}
+  {% if code.startswith("added-") %}
+  {% set parts = code[6:].split("-") %}
+  {% set n = parts[0]|int %}
+  <div class="hr-alert hr-alert--success" role="status" data-toast><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Dodato: %(n)s %(word)s. Rešenje se proverava na svim testovima.", n=n, word=sr_plural(n, "test", "testa", "testova")) }}</p></div>
+    {% if parts|length > 1 and target.stored %}<button type="submit" formaction="{{ url_for('teacher.undo_ai_change', assignment_id=target.stored.id, change_id=parts[1]|int) }}" formnovalidate class="hr-btn hr-btn--secondary">{{ _("Poništi") }}</button>{% endif %}
+  </div>
+  {% elif code == "undone" %}
+  <div class="hr-alert hr-alert--success" role="status"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Izmena AI-ja je poništena. Korak je vraćen kakav je bio.") }}</p></div></div>
+  {% elif code == "dismissed" %}
+  <div class="hr-alert hr-alert--info" role="status"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Predlozi su odbačeni. Testovi su ostali kakvi su bili.") }}</p></div></div>
+  {% elif code == "saved" %}
+  <div class="hr-alert hr-alert--success" role="status"><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Testovi su sačuvani. Rešenje se ponovo proverava na svim testovima.") }}</p></div></div>
+  {% elif code.startswith("check-blocked-") %}
+  <div class="hr-alert hr-alert--error" role="alert"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ blocked_text(code[14:]) if code[14:] != "no_text" else _("Prvo napišite tekst zadatka.") }}</p></div></div>
+  {% elif code.startswith("check-added-") %}
+  <div class="hr-alert hr-alert--success" role="status" data-toast><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Dopuna je dodata u tekst. Ostatak teksta je ostao kakav je bio.") }}</p></div>
+    {% if target.stored %}<button type="submit" formaction="{{ url_for('teacher.undo_ai_change', assignment_id=target.stored.id, change_id=code[12:]|int) }}" formnovalidate class="hr-btn hr-btn--secondary">{{ _("Poništi") }}</button>{% endif %}
+  </div>
+  {% elif code.startswith("story-accepted-") or code.startswith("solution-accepted-") %}
+  {% set accepted_story = code.startswith("story-accepted-") %}
+  <div class="hr-alert hr-alert--success" role="status" data-toast><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p>{% if accepted_story %}{{ _("Priča je upisana u tekst. Zadatak je ostao kakav je bio.") }}{% else %}{{ _("Rešenje je zamenjeno. Proverava se na svim testovima.") }}{% endif %}</p></div>
+    {% if target.stored %}<button type="submit" formaction="{{ url_for('teacher.undo_ai_change', assignment_id=target.stored.id, change_id=code.rsplit('-', 1)[1]|int) }}" formnovalidate class="hr-btn hr-btn--secondary">{{ _("Poništi") }}</button>{% endif %}
+  </div>
+  {% elif code == "story-stale" %}
+  <div class="hr-alert hr-alert--error" role="alert"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Tekst je izmenjen posle ovog predloga. Priča nije upisana; napravite novu.") }}</p></div></div>
+  {% elif code in ("check-too_long", "check-addition_invalid") %}
+  <div class="hr-alert hr-alert--error" role="alert"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p>{% if code == "check-too_long" %}{{ _("Dopuna se ne može dodati: tekst bi bio predugačak.") }}{% else %}{{ _("Dopuna je prazna ili predugačka. Skratite je i pokušajte ponovo.") }}{% endif %}</p></div></div>
+  {% elif code.startswith("blocked-") %}
+  <div class="hr-alert hr-alert--error" role="alert"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ blocked_text(code[8:]) }}</p></div></div>
+  {% elif code in ("add-nothing_picked", "add-invalid", "add-stale", "save-invalid") %}
+  <div class="hr-alert hr-alert--error" role="alert"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p>
+    {%- if code == "add-nothing_picked" %}{{ _("Izaberite bar jedan test.") }}
+    {%- elif code == "add-invalid" %}{{ _("Izabrani testovi ne prolaze proveru: naziv, ulaz ili izlaz je predugačak, naziv se ponavlja ili ima previše testova. Izmenite ih ili izaberite druge.") }}
+    {%- elif code == "add-stale" %}{{ _("Predlozi su zastareli. Predložite testove ponovo.") }}
+    {%- else %}{{ _("Testovi nisu sačuvani. Bar jedan test mora ostati uključen; ako je spisak promenjen u drugoj kartici, otvorite stranicu ponovo.") }}{% endif -%}
+  </p></div></div>
+  {% endif %}
+{% endmacro %}
+
+{# Vidljiv / Skriven: a checkbox drawn as the button of the state it is in. #}
+{% macro visibility(name, shown, label) -%}
+<label class="hr-vis"><input class="hr-sr" type="checkbox" name="{{ name }}" value="1"{% if shown %} checked{% endif %} aria-label="{{ label }}"><span class="hr-vis__on"><span class="hr-icon i i-eye" aria-hidden="true"></span>{{ _("Vidljiv") }}</span><span class="hr-vis__off"><span class="hr-icon i i-eye-off" aria-hidden="true"></span>{{ _("Skriven") }}</span></label>
+{%- endmacro %}
+
+{% macro remaining() -%}
+{{ _("Preostalo za ovaj zadatak: %(amount)s %(currency)s", amount=ai_tests.card.remaining, currency=ai_tests.card.currency) }}
+{%- endmacro %}
+
+{# What the next run is asked for, when the card with its choices is not on the page. #}
+{% macro choices() -%}
+<input type="hidden" name="count" value="{{ ai_tests.card.count }}">
+<input type="hidden" name="visible" value="{{ ai_tests.card.visible }}">
+{% if ai_tests.card.edge_cases %}<input type="hidden" name="edge_cases" value="1">{% endif %}
+{%- endmacro %}
+
+{# Why a run failed, in what the teacher can act on. The one mapping for every AI panel of
+   the assignment form (tests, clarity, own check, story, solution): `reason` is the run's
+   stored reason, a fixed word or an exception's class name, never a message. `kind` is
+   "tests" only where the timeout advice is about the number of tests. A new reason is
+   one more branch here, and its en.po entry. #}
+{% macro failure_text(reason, kind="") -%}
+  {%- if reason in ("budget", "assignment_budget", "monthly_budget") -%}{{ _("Budžet je potrošen pre kraja.") }}
+  {%- elif reason == "LLMTimeoutError" -%}
+    {%- if kind == "tests" -%}{{ _("AI nije odgovorio na vreme. Pokušajte ponovo; ako se ponovi, tražite manje testova.") }}
+    {%- else -%}{{ _("AI nije odgovorio na vreme. Pokušajte ponovo.") }}{%- endif -%}
+  {%- elif reason in ("OpeningRejectedError", "LockedChangedError", "SolutionRefusedError") -%}{{ _("Odgovor AI-ja dvaput nije poštovao pravila. Pokušajte ponovo.") }}
+  {%- elif reason in ("UnreadableAnswerError", "ValidationError") -%}{{ _("Odgovor AI-ja nije bilo moguće pročitati. Pokušajte ponovo.") }}
+  {%- elif reason == "drafts_off" -%}{{ _("Server nije podešen za AI. Javite administratoru.") }}
+  {%- elif reason == "abandoned" -%}{{ _("Pravljenje je prekinuto. Pokušajte ponovo.") }}
+  {%- elif reason == "NoProposalsError" -%}{{ _("AI nije predložio nijedan upotrebljiv ulaz.") }} {{ _("Pokušajte ponovo.") }}
+  {%- elif reason == "SecondSolutionFailedError" -%}{{ _("AI nije napisao ispravno rešenje za poređenje. Pokušajte ponovo.") }}
+  {%- elif reason == "ReferenceDoesNotBuildError" -%}{{ _("Vaše rešenje se ne prevodi.") }}
+  {%- else -%}{{ _("Greška na serveru. Pokušajte ponovo; ako se ponovi, javite administratoru.") }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro reason_text(reason) -%}
+  {%- if reason == "crash" -%}{{ _("Vaše rešenje je palo") }}
+  {%- elif reason == "timeout" -%}{{ _("Vaše rešenje je prekoračilo vreme") }}
+  {%- elif reason == "memory" -%}{{ _("Vaše rešenje je prekoračilo memoriju") }}
+  {%- elif reason == "output_limit" -%}{{ _("Vaše rešenje ispisuje previše") }}
+  {%- elif reason == "compile_error" -%}{{ _("Vaše rešenje se ne prevodi") }}
+  {%- elif reason == "output_too_long" -%}{{ _("Izlaz je predugačak za test") }}
+  {%- elif reason == "unstorable_output" -%}{{ _("Izlaz sadrži znak koji test ne može da sadrži") }}
+  {%- elif reason == "nondeterministic" -%}{{ _("Izlaz Vašeg rešenja se menja od pokretanja do pokretanja") }}
+  {%- else -%}{{ _("Test nije uspeo") }}
+  {%- endif -%}
+{%- endmacro %}
+
+{# The "Generiši testove" card, and "Ili ručno" beside it while there are no tests. #}
+{% macro card(has_tests) %}
+{% set t = ai_tests %}
+<div class="hr-aigrid{% if has_tests %} hr-aigrid--single{% endif %}">
+  <div class="hr-aicard hr-aicard--ai" data-no-autosave{% if t.card.blocked in ("example_waiting", "no_example", "example_fails") %} data-ai-waits{% endif %}>
+    <h3 class="hr-aicard__title"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{% if has_tests %}{{ _("Predloži još testova") }}{% else %}{{ _("Generiši testove") }}{% endif %}</h3>
+    {% if t.mode == "failed" %}
+    <div class="hr-alert hr-alert--error" role="status"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Predlozi testova nisu napravljeni.") }} {{ failure_text(t.failure, "tests") }}</p></div></div>
+    {% endif %}
+    <div class="hr-aifields">
+      <div class="hr-field">
+        <label class="hr-field__label" for="ai-broj">{{ _("Koliko testova") }}</label>
+        <select class="hr-select" id="ai-broj" name="count">{% for n in t.card.counts %}<option value="{{ n }}"{% if n == t.card.count %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+      </div>
+      <div class="hr-field">
+        <label class="hr-field__label" for="ai-vidljivih">{{ _("Od toga vidljivih") }}</label>
+        <select class="hr-select" id="ai-vidljivih" name="visible">{% for n in t.card.visibles %}<option value="{{ n }}"{% if n == t.card.visible %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+      </div>
+    </div>
+    <label class="hr-check"><input type="checkbox" name="edge_cases" value="1"{% if t.card.edge_cases %} checked{% endif %}><span class="hr-check__text">{{ _("Uključi granične slučajeve (prazan ulaz, nule, velike vrednosti)") }}</span></label>
+    <ol class="hr-ailist">
+      <li>{{ _("AI predlaže ulaze na osnovu teksta zadatka.") }}</li>
+      <li>{{ _("Vaše rešenje se pokreće na svakom ulazu i daje očekivani izlaz.") }}</li>
+      <li>{{ _("Vi pregledate predloge i birate koje dodajete.") }}</li>
+    </ol>
+    <div class="hr-actions">
+      <button type="submit" formaction="{{ ai_generate_url }}" formnovalidate class="hr-btn hr-btn--primary"{% if t.card.blocked %} disabled aria-describedby="ai-razlog"{% endif %}><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{% if t.mode == "failed" %}{{ _("Pokušaj ponovo") }}{% else %}{{ _("Generiši testove") }}{% endif %}</button>
+    </div>
+    <p class="hr-muted t-small" id="ai-razlog">{% if t.card.blocked %}{{ blocked_text(t.card.blocked) }}{% else %}{{ _("Koristi Vaše rešenje iznad (%(language)s, prolazi primer).", language=language_label) }}{% endif %} {{ remaining() }}</p>
+  </div>
+  {% if not has_tests %}
+  <div class="hr-aicard">
+    <h3 class="hr-aicard__title">{{ _("Ili ručno") }}</h3>
+    <p class="hr-muted">{{ _("Upišite testove u spisak ispod ili nalepite YAML.") }}</p>
+    <div class="hr-actions"><a class="hr-btn hr-btn--secondary" href="#testovi-h"><span class="hr-icon i i-arrow-right" aria-hidden="true"></span>{{ _("Idi na testove") }}</a></div>
+  </div>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{# The proposals waiting for the teacher's choice. #}
+{% macro review() %}
+{% set t = ai_tests %}
+{% set ok_count = t.proposals|selectattr("ok")|list|length %}
+{% set shown_count = t.proposals|selectattr("ok")|rejectattr("hidden")|list|length %}
+<section class="hr-panel hr-form" aria-labelledby="pregled-h" data-no-autosave data-tests-review>
+  <div class="hr-panel__head"><h2 id="pregled-h" class="hr-panel__title">{{ _("Pregled predloga: %(n)s %(word)s", n=t.proposed, word=sr_plural(t.proposed, "test", "testa", "testova")) }}</h2><p class="hr-panel__sub">{{ _("Očekivani izlaz je izračunalo Vaše rešenje. Izmenite šta treba, pa dodajte izabrane.") }}</p></div>
+  <div class="hr-table-wrap hr-table-wrap--scroll"><table class="hr-table hr-table--stack hr-aitable">
+    <thead><tr><th scope="col"><span class="hr-sr">{{ _("Izaberi") }}</span></th><th scope="col">{{ _("Test") }}</th><th scope="col">{{ _("Ulaz") }}</th><th scope="col">{{ _("Očekivani izlaz") }}</th><th scope="col">{{ _("Učenici vide") }}</th></tr></thead>
+    <tbody>
+    {% for p in t.proposals %}
+    <tr{% if not p.ok %} class="is-problem"{% endif %}>
+      <td><label class="hr-sr" for="pick-{{ p.index }}">{{ _("Izaberi test %(name)s", name=p.name) }}</label><input class="hr-aicheck" type="checkbox" name="pick" value="{{ p.index }}" id="pick-{{ p.index }}" data-pick{% if p.ok %} checked{% else %} disabled{% endif %}></td>
+      <td data-label="{{ _('Test') }}"><strong>{{ p.index + 1 }} · {{ p.name }}</strong><span class="hr-table__sub">{{ p.why }}</span></td>
+      {% if p.ok %}
+      <td data-label="{{ _('Ulaz') }}"><label class="hr-sr" for="input-{{ p.index }}">{{ _("Ulaz testa %(name)s", name=p.name) }}</label><textarea class="hr-textarea hr-textarea--io hr-aiio" id="input-{{ p.index }}" name="input-{{ p.index }}" rows="{{ [p.input.count('\n') + 1, 1]|max }}" spellcheck="false" autocomplete="off">
+{{ p.input }}</textarea></td>
+      <td data-label="{{ _('Očekivani izlaz') }}"><label class="hr-sr" for="expected-{{ p.index }}">{{ _("Očekivani izlaz testa %(name)s", name=p.name) }}</label><textarea class="hr-textarea hr-textarea--io hr-aiio" id="expected-{{ p.index }}" name="expected-{{ p.index }}" rows="{{ [p.expected_output.count('\n') + 1, 1]|max }}" spellcheck="false" autocomplete="off">
+{{ p.expected_output }}</textarea></td>
+      <td data-label="{{ _('Učenici vide') }}">{{ visibility("visible-" ~ p.index, not p.hidden, _("Učenici vide test %(name)s", name=p.name)) }}</td>
+      {% else %}
+      <td data-label="{{ _('Ulaz') }}">{% if p.input %}<pre class="hr-io__body hr-aiio">{{ p.input }}</pre>{% else %}<span class="hr-muted">{{ _("Test nema ulaz.") }}</span>{% endif %}</td>
+      <td data-label="{{ _('Očekivani izlaz') }}"><div class="hr-aifail"><p class="hr-aifail__title"><span class="hr-icon i i-circle-alert" aria-hidden="true"></span>{{ reason_text(p.reason) }}</p>{% if p.detail %}<pre class="hr-aifail__detail">{{ p.detail }}</pre>{% endif %}<p class="t-small">{{ _("Ulaz verovatno ne odgovara tekstu zadatka, pa test nije izabran.") }}</p></div></td>
+      <td data-label="{{ _('Učenici vide') }}"><span class="hr-muted t-small">{{ _("Ne može da se doda") }}</span></td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {{ choices() }}
+  <div class="hr-actions hr-aiactions">
+    <button type="submit" formaction="{{ url_for('teacher.add_tests', assignment_id=target.assignment_id, run_id=t.run_id) }}" formnovalidate class="hr-btn hr-btn--primary" data-add-button data-one="{{ _('Dodaj {n} izabrani test') }}" data-few="{{ _('Dodaj {n} izabrana testa') }}" data-many="{{ _('Dodaj {n} izabranih testova') }}"{% if ok_count == 0 %} disabled{% endif %}><span class="hr-icon i i-plus" aria-hidden="true"></span><span data-add-text>{{ _("Dodaj %(n)s %(word)s", n=ok_count, word=sr_plural(ok_count, "izabrani test", "izabrana testa", "izabranih testova")) }}</span></button>
+    <button type="submit" formaction="{{ ai_generate_url }}" formnovalidate class="hr-btn hr-btn--secondary"{% if t.card.blocked %} disabled aria-describedby="ai-razlog"{% endif %}>{{ _("Predloži još") }}</button>
+    <button type="submit" formaction="{{ url_for('teacher.dismiss_tests', assignment_id=target.assignment_id, run_id=t.run_id) }}" formnovalidate class="hr-btn hr-btn--danger">{{ _("Odbaci predloge") }}</button>
+  <p class="hr-muted t-small" id="ai-razlog" data-review-count data-visible-one="{{ _('vidljiv') }}" data-visible-few="{{ _('vidljiva') }}" data-visible-many="{{ _('vidljivih') }}" data-selected="{{ _('izabrano') }}">{{ ok_count }} {{ _("izabrano") }} · {{ shown_count }} {{ sr_plural(shown_count, "vidljiv", "vidljiva", "vidljivih") }} · {{ _("predlog je koštao %(amount)s %(currency)s", amount=t.cost, currency=t.card.currency) }}{% if t.card.blocked %} · {{ blocked_text(t.card.blocked) }}{% endif %} · {{ remaining() }}</p>
+  </div>
+</section>
+{% endmacro %}
+
+{# AF-edit: the tests of an assignment with submissions. #}
+{% macro edit(rows) %}
+{% set t = ai_tests %}
+{% set shown_count = rows|rejectattr("hidden")|list|length %}
+<section class="hr-panel hr-form" aria-labelledby="testovi-h" data-no-autosave>
+  <div class="hr-panel__head"><h2 id="testovi-h" class="hr-panel__title">{{ _("Testovi: %(n)s, od toga %(visible)s %(word)s", n=rows|length, visible=shown_count, word=sr_plural(shown_count, "vidljiv", "vidljiva", "vidljivih")) }}</h2><p class="hr-panel__sub">{{ _("Izmene važe za nove predaje. Čuvanje ponovo pokreće Vaše rešenje na svim testovima.") }}</p></div>
+  {% if t.mode == "failed" %}
+  <div class="hr-alert hr-alert--error" role="status"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Predlozi testova nisu napravljeni.") }} {{ failure_text(t.failure, "tests") }}</p></div></div>
+  {% endif %}
+  <div class="hr-table-wrap hr-table-wrap--scroll"><table class="hr-table hr-table--stack hr-aitable">
+    <thead><tr><th scope="col"><span class="hr-sr">{{ _("Uključen") }}</span></th><th scope="col">{{ _("Test") }}</th><th scope="col">{{ _("Ulaz") }}</th><th scope="col">{{ _("Očekivani izlaz") }}</th><th scope="col">{{ _("Učenici vide") }}</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+    {% set i = loop.index0 %}
+    <tr>
+      <td><input type="hidden" name="name-{{ i }}" value="{{ row.name }}"><label class="hr-sr" for="keep-{{ i }}">{{ _("Test %(name)s je uključen", name=row.name) }}</label><input class="hr-aicheck" type="checkbox" name="keep-{{ i }}" id="keep-{{ i }}" value="1" checked></td>
+      <td data-label="{{ _('Test') }}"><strong>{{ i + 1 }} · {{ row.name }}</strong></td>
+      <td data-label="{{ _('Ulaz') }}">{{ io.io_block(_("Ulaz"), row.input, _("Test nema ulaz."), copy=true) }}</td>
+      <td data-label="{{ _('Očekivani izlaz') }}">{{ io.io_block(_("Očekivani izlaz"), row.expected_output, _("Test ne očekuje nikakav izlaz.")) }}</td>
+      <td data-label="{{ _('Učenici vide') }}">{{ visibility("visible-" ~ i, not row.hidden, _("Učenici vide test %(name)s", name=row.name)) }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {{ choices() }}
+  <div class="hr-actions hr-aiactions">
+    <button type="submit" formaction="{{ ai_save_url }}" formnovalidate class="hr-btn hr-btn--primary"><span class="hr-icon i i-save" aria-hidden="true"></span>{{ _("Sačuvaj testove") }}</button>
+    <button type="submit" formaction="{{ ai_generate_url }}" formnovalidate class="hr-btn hr-btn--secondary"{% if t.card.blocked %} disabled aria-describedby="ai-razlog"{% endif %}>{{ _("Predloži nove testove") }}</button>
+    <span class="hr-muted t-small">{{ _("Isključen test se ne briše; ostaje u istoriji starih predaja.") }}</span>
+  </div>
+  <p class="hr-muted t-small" id="ai-razlog">{% if t.card.blocked %}{{ blocked_text(t.card.blocked) }} {% endif %}{{ remaining() }}</p>
+</section>
+{% endmacro %}
+
+{# "Izmene AI" of the step (FR-118, ticket 177): each accepted change with Poništi.
+   Context: ai_changes (list of ChangeView), target. Submit buttons of the page's form. #}
+{% macro changes() %}
+{% if ai_changes is defined and ai_changes and target.stored %}
+<section aria-labelledby="izmene-ai-h" data-no-autosave>
+  <details class="hr-disclosure">
+    <summary id="izmene-ai-h">{{ _("Izmene AI") }} · {{ ai_changes|length }}</summary>
+    <div class="hr-table-wrap">
+      <table class="hr-table hr-table--stack">
+        <thead><tr><th scope="col">{{ _("Izmena") }}</th><th scope="col">{{ _("Vreme") }}</th><th scope="col" class="hr-num">{{ _("Trošak") }}</th><th scope="col"><span class="hr-sr">{{ _("Poništi") }}</span></th></tr></thead>
+        <tbody>
+          {% for c in ai_changes %}
+          <tr>
+            <td data-label="{{ _("Izmena") }}">{% if c.action == "tests_added" %}{{ _("Dodati testovi") }}{% elif c.action == "clarity_added" %}{{ _("Dopuna teksta: jasnoća") }}{% elif c.action == "own_check_added" %}{{ _("Dopuna teksta: provera rešenja") }}{% elif c.action == "restory_accepted" %}{{ _("Nova priča") }}{% elif c.action == "solve_accepted" %}{{ _("Rešenje koje je napisao AI") }}{% else %}{{ c.action }}{% endif %}{% if c.undone %} <span class="hr-tag">{{ _("poništeno") }}</span>{% endif %}</td>
+            <td data-label="{{ _("Vreme") }}">{{ c.when }}</td>
+            <td data-label="{{ _("Trošak") }}" class="hr-num">{% if c.cost %}{{ c.cost }} {{ ai_currency }}{% else %}–{% endif %}</td>
+            <td>{% if not c.undone %}<button type="submit" formaction="{{ url_for('teacher.undo_ai_change', assignment_id=target.stored.id, change_id=c.id) }}" formnovalidate class="hr-btn hr-btn--secondary">{{ _("Poništi") }}</button>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+{% endif %}
+{% endmacro %}

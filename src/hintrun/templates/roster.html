@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+{% block title_prefix %}{% if result and not result.committed and (result.file_problems or result.rows | selectattr("problems") | list) %}{{ _("Greška:") }} {% endif %}{% endblock %}
+{% block title %}{{ _("Uvoz učenika · hintrun") }}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='import-drop.js') }}" defer></script>{% endblock %}
+{% block main_attrs %} class="hr-main hr-import-page"{% endblock %}
+
+{#
+  T-6. Context the route must pass (FR-2b, FR-29, FR-112, D31), three steps (ticket 157):
+  GET /roster/import shows step 1 (result None); POST /roster/import checks the file and
+  either shows step 2 with its problems (nothing stored) or stores a preview record and
+  redirects to GET /roster/import/<id>, step 2 with the "Uvezi" button; POST
+  /roster/import/<id> imports it and redirects to GET /roster/import/done, step 3 (counts
+  and class ids in the query, no rows). A record that is gone (GET or POST) answers 410
+  with `gone`.
+    result  None on step 1. Otherwise an object with:
+      committed      bool  True only on step 3
+      file_problems  list  problems about the whole file; each has `code`
+      file_name      str   the uploaded file's name, "" if unknown (step 3, refused pages)
+      delimiter      str   "," or ";", shown in words
+      classes        list  the classes selected on the form (id, name)
+      created_count / existing_count  int  new accounts / students only enrolled. On a
+                     rejected file they count the rows without a problem (`row_counts`).
+      new_enrollments / existing_enrollments  int  (step 3: from the URL)
+      rows           list  one per CSV line, each with:
+                             line      int   line number in the file (header = 1)
+                             username  str   raw text for display, never the password
+                             name      str   raw text for display
+                             problems  list  each has `field` (str or None) and `code`
+                             action    "create" | "exists" | None
+                                       Only set when the whole file is valid. A file is
+                                       imported entirely or not at all (D31), so in a
+                                       rejected file even the good rows have None and
+                                       are shown as "U redu", never as new accounts.
+    preview_id    the stored preview's id on its page (the "Uvezi" form posts to it),
+                  None everywhere else
+    rows_shown    int   rows listed before "Prikaži sve redove" (errors always listed)
+    students_word fn    "učenika" (accusative), singular only in English
+    gone          bool  a record that is no longer there: say so, link a new import
+    max_rows      int   limit shown in the help text (from settings)
+    choices       list  classes the user may pick (active only): id, name, teacher_name,
+                        student_count. An admin gets every class, so the meta line names
+                        the teacher (FR-29).
+    selected_ids  list of int  boxes to tick (the posted ones, or ?class= from T-2); also
+                  the classes the "Nazad" and "Drugi fajl" links preselect
+  Passwords are never part of the context. Do not add them.
+
+  Language: Serbian, Latin script (D30), teachers addressed with "Vi". Problems arrive
+  as stable codes and the words are chosen here. The numbers in the messages (30, 100,
+  8, 128) mirror the limits in roster.py (ImportRow); change both together.
+#}
+
+{% macro file_problem_text(p) -%}
+  {%- if p.code == "not_utf8" -%}{{ _("Fajl nije u UTF-8 kodiranju. U Excelu ga sačuvajte kao „CSV UTF-8“.") }}
+  {%- elif p.code == "empty_file" -%}{{ _("Fajl je prazan.") }}
+  {%- elif p.code == "invalid_header" -%}{{ _("Zaglavlje (prvi red) nije ispravno. Mora sadržati kolone username, firstname, lastname i password, svaku tačno jednom (velika i mala slova nisu bitna) i bez razmaka u nazivu.") }}
+  {%- elif p.code == "no_rows" -%}{{ _("Fajl ima samo zaglavlje, nijednog učenika.") }}
+  {%- elif p.code == "too_many_rows" -%}{{ _("Fajl ima previše redova (najviše %(max_rows)s).", max_rows=max_rows) }}
+  {%- elif p.code == "malformed_csv" -%}{{ _("Fajl nije ispravan CSV (na primer, navodnik nije zatvoren ili je neka ćelija predugačka).") }}
+  {%- elif p.code == "import_conflict" -%}{{ _("Neko drugi je u međuvremenu uvezao učenika sa istim korisničkim imenom. Ništa nije uvezeno; pošaljite fajl ponovo.") }}
+  {%- elif p.code == "class_unavailable" -%}{{ _("Neki od izabranih kurseva više nije aktivan ili više nije vaš. Ništa nije upisano; pošaljite fajl ponovo i izaberite kurseve.") }}
+  {%- elif p.code == "preview_stale" -%}{{ _("Podaci su se u međuvremenu promenili. Pošaljite fajl ponovo.") }}
+  {%- elif p.code == "class_inactive" -%}{{ _("Neki od izabranih kurseva više nije aktivan. Ništa nije upisano; izaberite kurseve ponovo.") }}
+  {%- else -%}{{ _("Fajl nije ispravan.") }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro problem_text(p) -%}
+  {%- if p.code == "wrong_column_count" -%}{{ _("Red nema isti broj kolona kao zaglavlje.") }}
+  {%- elif p.code == "duplicate_username" -%}{{ _("Korisničko ime se ponavlja u fajlu.") }}
+  {%- elif p.code == "username_has_at" -%}{{ _("Korisničko ime ne sme da sadrži znak @.") }}
+  {%- elif p.code == "username_has_control" -%}{{ _("Korisničko ime sadrži nevidljiv znak. Prepišite ga ručno.") }}
+  {%- elif p.code == "password_blank" -%}{{ _("Lozinka ne sme da se sastoji samo od razmaka.") }}
+  {%- elif p.code == "string_pattern_mismatch" and p.field == "password" -%}{{ _("Lozinka sme da sadrži samo ASCII znakove (slova bez kvačica, cifre, razmak i interpunkciju), bez zareza, tačka-zareza i uspravne crte (|).") }}
+  {%- elif p.code == "string_too_short" and p.field == "username" -%}{{ _("Korisničko ime je prazno.") }}
+  {%- elif p.code == "string_too_short" and p.field == "firstname" -%}{{ _("Ime je prazno.") }}
+  {%- elif p.code == "string_too_short" and p.field == "lastname" -%}{{ _("Prezime je prazno.") }}
+  {%- elif p.code == "string_too_short" and p.field == "password" -%}{{ _("Lozinka mora imati bar 8 znakova.") }}
+  {%- elif p.code == "string_too_long" and p.field == "username" -%}{{ _("Korisničko ime je duže od 30 znakova.") }}
+  {%- elif p.code == "string_too_long" and p.field == "firstname" -%}{{ _("Ime je duže od 100 znakova.") }}
+  {%- elif p.code == "string_too_long" and p.field == "lastname" -%}{{ _("Prezime je duže od 100 znakova.") }}
+  {%- elif p.code == "string_too_long" and p.field == "password" -%}{{ _("Lozinka je duža od 128 znakova.") }}
+  {%- elif p.code == "student_not_yours" -%}{{ _("Korisničko ime je zauzeto. Ako je to isti učenik, neka se upiše sam, kodom kursa; ako nije, promenite ime u fajlu.") }}
+  {%- else -%}{{ _("Neispravna vrednost.") }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro steps(current, sub1, sub2, sub3, done=false) -%}
+  {% set titles = [_("1. Fajl i kursevi"), _("2. Pregled"), _("3. Gotovo")] %}
+  {% set subs = [sub1, sub2, sub3] %}
+  <ol class="hr-steps" aria-label="{{ _("Koraci uvoza") }}">
+    {% for title in titles %}
+    {% set n = loop.index %}
+    <li class="hr-steps__item{% if n < current %} hr-steps__item--done{% endif %}"{% if n == current %} aria-current="step"{% endif %}>
+      <span class="hr-steps__num" aria-hidden="true">{% if n < current %}<span class="hr-icon hr-icon--sm i i-check"></span>{% else %}{{ n }}{% endif %}</span>
+      <span class="hr-steps__text"><span class="hr-steps__title">{{ title }}</span><span class="hr-steps__sub">{{ subs[loop.index0] }}</span></span>
+    </li>
+    {% endfor %}
+  </ol>
+{%- endmacro %}
+
+{# Row numbers for the alert: "5", "5 i 7", "5, 7 i 9", and "i još N" past eight. #}
+{% macro line_list(lines) -%}
+  {%- set shown = lines[:8] -%}
+  {%- set more = lines | length - shown | length -%}
+  {%- if more -%}{{ shown | join(", ") }} {{ _("i još %(n)s", n=more) }}
+  {%- elif shown | length > 1 -%}{{ shown[:-1] | join(", ") }} {{ _("i") }} {{ shown[-1] }}
+  {%- else -%}{{ shown[0] }}{%- endif -%}
+{%- endmacro %}
+
+{% macro password_cell(row) -%}
+  {%- set codes = row.problems | selectattr("field", "equalto", "password") | map(attribute="code") | list -%}
+  {%- set size = " (" ~ row.password_length ~ " " ~ sr_plural(row.password_length, "znak", "znaka", "znakova") ~ ")" if row.password_length is not none else "" -%}
+  {%- if "string_too_short" in codes -%}<span class="hr-outcome--fail">{{ _("prekratka") }}{{ size }}</span>
+  {%- elif "string_too_long" in codes -%}<span class="hr-outcome--fail">{{ _("predugačka") }}{{ size }}</span>
+  {%- elif "password_blank" in codes -%}<span class="hr-outcome--fail">{{ _("samo razmaci") }}</span>
+  {%- elif codes -%}<span class="hr-outcome--fail">{{ _("nedozvoljen znak") }}</span>
+  {%- elif row.problems | selectattr("code", "equalto", "wrong_column_count") | list -%}<span class="hr-muted">—</span>
+  {%- else -%}<span class="hr-muted">{{ _("u redu") }}</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro outcome_cell(row) -%}
+  {%- if row.problems -%}
+    <span class="hr-outcome hr-outcome--fail"><span class="hr-icon i i-circle-alert" aria-hidden="true"></span>{{ _("Greška") }}</span>
+    {% for p in row.problems %}<p>{{ problem_text(p) }}</p>{% endfor %}
+  {%- elif row.action == "create" -%}<span class="hr-outcome hr-outcome--pass"><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("Novi nalog") }}</span>
+  {%- elif row.action == "exists" -%}<span class="hr-outcome"><span class="hr-icon i i-link" aria-hidden="true"></span>{{ _("Već je Vaš učenik: samo upis") }}</span>
+  {%- else -%}<span class="hr-outcome"><span class="hr-icon i i-check" aria-hidden="true"></span>{{ _("U redu") }}</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro class_names(classes) -%}
+  {%- for c in classes -%}{{ c.name }}{% if not loop.last %}, {% endif %}{%- endfor -%}
+{%- endmacro %}
+
+{% block content %}
+{% set new_import = url_for('roster.show_import_form') %}
+{% set back_link = url_for('roster.show_import_form', **{'class': selected_ids}) %}
+<div class="hr-pagehead">
+  <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{{ _("Uvoz učenika") }}</h1></div>
+  <div class="hr-pagehead__meta"><span>{{ _("Nalozi za ceo razred iz jednog fajla, odmah upisani u kurseve.") }}</span></div>
+</div>
+
+{% if gone %}
+  <div class="hr-alert hr-alert--info hr-alert--strong" role="status"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body">
+    <p class="hr-alert__title">{{ _("Ovaj pregled je već uvezen ili je istekao") }}</p>
+    <p>{{ _("Ako ste već kliknuli „Uvezi”, uvoz je završen; učenike proverite na stranici kursa.") }} <a class="hr-linkalone" href="{{ new_import }}">{{ _("Novi uvoz") }}</a></p>
+  </div></div>
+{% endif %}
+
+{% if not result %}
+  {# ---- Step 1: file and classes ---- #}
+  {{ steps(1, _("Izaberite fajl"), _("Proverite redove"), _("Nalozi napravljeni")) }}
+  <form method="post" action="{{ url_for('roster.import_roster') }}" enctype="multipart/form-data" class="hr-form hr-import-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="hr-grid-2" style="align-items: start">
+      <section class="hr-panel hr-import" aria-labelledby="fajl-h">
+        <h2 id="fajl-h" class="hr-panel__title">{{ _("Fajl") }}</h2>
+        <label class="hr-drop" data-drop for="csv">
+          <span class="hr-icon i i-upload" aria-hidden="true"></span>
+          <span class="hr-drop__title" data-drop-title>{{ _("Prevucite CSV ovde ili") }} <span class="hr-drop__pick">{{ _("izaberite fajl") }}</span></span>
+          <span class="hr-muted t-small">{{ _("UTF-8, najviše %(max_rows)s redova", max_rows=max_rows) }}</span>
+          <input type="file" id="csv" name="roster" accept=".csv,text/csv" required>
+        </label>
+        <div class="hr-stack--tight">
+          <p class="t-small-strong">{{ _("Četiri kolone, bilo kojim redom") }}</p>
+          <pre class="hr-sample" tabindex="0">username,firstname,lastname,password
+2526-3b-01,Ana,Marković,start-Kruska-41</pre>
+          <a class="hr-btn hr-btn--secondary" hx-boost="false" href="{{ url_for('roster.download_sample') }}" download="razred.csv"><span class="hr-icon i i-download" aria-hidden="true"></span>{{ _("Preuzmi primer (razred.csv)") }}</a>
+        </div>
+        <details class="hr-disclosure hr-import-rules">
+          <summary><span class="hr-icon hr-icon--sm i i-chevron-right" aria-hidden="true"></span>{{ _("Sva pravila za fajl") }}</summary>
+          <ul class="hr-rules">
+            <li>{{ _("UTF-8, najviše %(max_rows)s redova. Zarez ili tačka i zarez, isto u celom fajlu (Excel na srpskom čuva sa tačkom i zarezom, i to je u redu).", max_rows=max_rows) }}</li>
+            <li>{{ _("Kolone <code class='hr-mono'>username</code>, <code class='hr-mono'>firstname</code>, <code class='hr-mono'>lastname</code>, <code class='hr-mono'>password</code>, svaka tačno jednom i bez razmaka u nazivu, bilo kojim redom. Velika i mala slova nisu bitna; ostale kolone se ignorišu, ne čuvaju i ne prikazuju.") }}</li>
+            <li>{{ _("Korisničko ime: do 30 znakova, bez znaka @, velika i mala slova se ne razlikuju. Ime i prezime: oba obavezna, do 100 znakova svako.") }}</li>
+            <li>{{ _("Lozinka: od 8 do 128 znakova, samo ASCII (slova bez kvačica, cifre, razmak, interpunkcija), bez zareza, tačke-zareza i uspravne crte (|). Čuva se tačno kako je napisana, razmaci se ne uklanjaju.") }}</li>
+            <li>{{ _("Ako korisničko ime već postoji, taj nalog se ne menja (ni ime ni lozinka). Učenik se samo upisuje u izabrane kurseve, i to ako je već u nekom Vašem kursu. Lozinka se menja posebno, kroz „Nova lozinka”.") }}</li>
+            <li>{{ _("Fajl se uvozi ceo ili nimalo: ako ijedan red ima problem, ništa se ne upisuje.") }}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="hr-panel hr-stack--tight" aria-labelledby="kursevi-h">
+        <fieldset class="hr-checks hr-stack--tight">
+          <legend class="hr-panel__title" id="kursevi-h">{{ _("Upiši u kurseve") }} <span class="hr-field__optional">{{ _("(nije obavezno)") }}</span></legend>
+          {% if choices %}
+          <p class="hr-muted">{{ _("Svako iz fajla biće upisan u svaki izabrani kurs. Ko je već upisan, ostaje upisan.") }}</p>
+          <div class="hr-checks__list">
+            {% for c in choices %}
+            <label class="hr-check"><input type="checkbox" name="classes" value="{{ c.id }}"{% if c.id in selected_ids %} checked{% endif %}><span><span class="hr-check__text">{{ c.name }}</span><span class="hr-check__meta">{{ c.student_count }} {{ sr_plural(c.student_count, "učenik", "učenika", "učenika") }}{% if current_staff().is_admin %} · {{ c.teacher_name }}{% endif %}</span></span></label>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="hr-muted">{{ _("Nemate nijedan aktivan kurs, pa se nalozi prave bez upisa. Kurs možete napraviti na stranici „Kursevi”.") }}</p>
+          {% endif %}
+        </fieldset>
+      </section>
+    </div>
+    <div class="hr-import__bar">
+      <span class="hr-muted">{{ _("Ništa se ne upisuje pre pregleda. U sledećem koraku vidite svaki red.") }}</span>
+      <button class="hr-btn hr-btn--primary" type="submit">{{ _("Dalje: Pregled") }}<span class="hr-icon i i-arrow-right" aria-hidden="true"></span></button>
+    </div>
+  </form>
+
+{% elif result.committed %}
+  {# ---- Step 3: done ---- #}
+  {% set total = result.created_count + result.existing_count %}
+  {% set done_sub = total ~ " " ~ (sr_plural(total, "učenik upisan", "učenika upisana", "učenika upisano") if result.classes else sr_plural(total, "učenik uvezen", "učenika uvezena", "učenika uvezeno")) %}
+  {{ steps(3, result.file_name or _("Fajl je poslat"), _("Bez grešaka"), done_sub, done=true) }}
+  <section class="hr-panel hr-import" aria-labelledby="rez-h">
+    <div class="hr-done__head">
+      <span class="hr-icon hr-done__icon i i-circle-check" aria-hidden="true"></span>
+      <div>
+        <h2 class="hr-panel__title" id="rez-h">{{ _("Uvezeno:") }}
+          {%- if result.created_count %} {{ result.created_count }} {{ sr_plural(result.created_count, "nov nalog", "nova naloga", "novih naloga") }}{% endif -%}
+          {%- if result.created_count and result.existing_count %},{% endif -%}
+          {%- if result.existing_count %} {{ result.existing_count }} {% if result.classes %}{{ sr_plural(result.existing_count, "postojeći učenik upisan", "postojeća učenika upisana", "postojećih učenika upisano") }}{% else %}{{ sr_plural(result.existing_count, "postojeći učenik", "postojeća učenika", "postojećih učenika") }}{% endif %}{% endif -%}
+        </h2>
+        <p class="hr-muted">
+          {%- if not result.classes -%}{{ _("Nijedan kurs nije izabran, pa niko nije upisan u kurs.") }}
+          {%- elif total == 1 -%}{{ _("Taj učenik je sada u kursu %(names)s.", names=class_names(result.classes)) }}
+          {%- elif result.classes | length == 1 -%}{{ _("Svih %(n)s je sada u kursu %(names)s.", n=total, names=class_names(result.classes)) }}
+          {%- else -%}{{ _("Svih %(n)s je sada u kursevima %(names)s.", n=total, names=class_names(result.classes)) }}{%- endif -%}
+        </p>
+      </div>
+    </div>
+    <div class="hr-done__next">
+      <h3 class="t-subheading">{{ _("Šta dalje") }}</h3>
+      <ol>
+        <li>{{ _("Podelite učenicima korisničko ime i lozinku iz Vašeg fajla. hintrun ih ne čuva u čitljivom obliku i ne može ih ponovo prikazati.") }}</li>
+        <li>{{ _("Posle podele obrišite fajl ili ga čuvajte kao poverljiv: u njemu su lozinke maloletnih učenika.") }}</li>
+        <li>{{ _("Ko zaboravi lozinku: Kurs › Učenici › Nova lozinka.") }}</li>
+      </ol>
+    </div>
+    <div class="hr-actions">
+      {% for c in result.classes %}
+      <a class="hr-btn {% if loop.first %}hr-btn--primary{% else %}hr-btn--secondary{% endif %}" href="{{ url_for('teacher.class_students', class_id=c.id) }}">{{ _("Otvori kurs %(name)s", name=c.name) }}{% if loop.first %}<span class="hr-icon i i-arrow-right" aria-hidden="true"></span>{% endif %}</a>
+      {% endfor %}
+      <a class="hr-btn {% if result.classes %}hr-btn--secondary{% else %}hr-btn--primary{% endif %}" href="{{ new_import }}">{{ _("Novi uvoz") }}</a>
+    </div>
+  </section>
+
+{% else %}
+  {# ---- Step 2: preview, with or without errors ---- #}
+  {% set bad_rows = result.rows | selectattr("problems") | list %}
+  {% set good_rows = result.rows | rejectattr("problems") | list %}
+  {% set has_errors = result.file_problems or bad_rows %}
+  {% set sub2 = (_("Greška u fajlu") if result.file_problems else (bad_rows | length ~ " " ~ sr_plural(bad_rows | length, "greška", "greške", "grešaka"))) if has_errors else _("Spremno, bez grešaka") %}
+  {{ steps(2, result.file_name or _("Fajl je poslat"), sub2, _("Nalozi napravljeni")) }}
+
+  <section class="hr-panel hr-import" aria-labelledby="rez-h">
+    {% if result.file_name or result.rows %}
+    <p class="hr-import-file">
+      <span class="hr-icon i i-file" aria-hidden="true"></span>
+      {% if result.file_name %}<strong>{{ result.file_name }}</strong>{% endif %}
+      {% if result.rows and not result.file_problems %}<span class="hr-muted">· {{ result.rows | length }} {{ sr_plural(result.rows | length, "red", "reda", "redova") }} · {{ _("tačka i zarez") if result.delimiter == ";" else _("zarez") }}</span>{% endif %}
+      <a href="{{ back_link }}">{{ _("Drugi fajl") }}</a>
+    </p>
+    {% endif %}
+
+    {% if has_errors %}
+    <div class="hr-alert hr-alert--error hr-alert--board" role="alert"><span class="hr-icon i i-circle-alert" aria-hidden="true"></span><div class="hr-alert__body">
+      {% if result.file_problems %}
+        <p class="hr-alert__title" id="rez-h">{{ _("Ništa nije upisano") }}</p>
+        {% for p in result.file_problems %}<p>{{ file_problem_text(p) }}</p>{% endfor %}
+      {% else %}
+        <p class="hr-alert__title" id="rez-h">{{ bad_rows | length }} {{ sr_plural(bad_rows | length, "red ima grešku", "reda imaju grešku", "redova ima grešku") }}{{ _(", zato se još ništa ne uvozi.") }}</p>
+        <p>{{ _("Fajl se uvozi ceo ili nimalo, da razred ne ostane upola napravljen.") }} {{ sr_plural(bad_rows | length, "Ispravite red", "Ispravite redove", "Ispravite redove") }} {{ line_list(bad_rows | map(attribute="line") | list) }} {{ _("u fajlu i pošaljite ga ponovo.") }}</p>
+      {% endif %}
+    </div></div>
+    {% else %}
+    <h2 class="hr-sr" id="rez-h">{{ _("Pregled pre uvoza") }}</h2>
+    {% endif %}
+
+    {% if result.row_counts is not none or result.rows and not result.file_problems %}
+    <dl class="hr-counts">
+      <div><dt>{{ _("Novih naloga") }}</dt><dd><strong>{{ result.created_count }}</strong></dd></div>
+      <div><dt>{{ _("Samo upis") }}</dt><dd><strong>{{ result.existing_count }}</strong></dd></div>
+      <div class="hr-counts__bad{% if not bad_rows %} is-zero{% endif %}"><dt>{{ _("Grešaka") }}</dt><dd><strong>{{ bad_rows | length }}</strong></dd></div>
+      <div><dt>{{ _("Upis u") }}</dt><dd>{% if result.classes %}{{ class_names(result.classes) }}{% else %}{{ _("nijedan kurs") }}{% endif %}</dd></div>
+    </dl>
+    {% endif %}
+
+    {% if result.rows and not result.file_problems %}
+    {% set ordered_rows = bad_rows + good_rows %}
+    {% set shown_n = [rows_shown, bad_rows | length] | max %}
+    {% set has_rest = ordered_rows | length > shown_n %}
+    <div class="hr-import__filter">
+      <div class="hr-seg__options" role="radiogroup" aria-label="{{ _("Prikaz") }}">
+        <label class="hr-seg__option"><input type="radio" name="prikaz" value="svi"{% if not bad_rows %} checked{% endif %}><span>{{ _("Svi redovi") }} ({{ result.rows | length }})</span></label>
+        <label class="hr-seg__option"><input type="radio" name="prikaz" value="greske"{% if bad_rows %} checked{% endif %}><span>{{ _("Samo greške") }} ({{ bad_rows | length }})</span></label>
+      </div>
+      <span class="hr-import__notes">
+        {% if bad_rows %}<span class="hr-muted t-small">{{ _("Greške su prve.") }}</span>{% endif %}
+        {% if has_rest %}
+        <span class="hr-muted t-small hr-import__shown">{{ _("Prikazano prvih %(shown)s od %(total)s", shown=shown_n, total=ordered_rows | length) }}</span>
+        <label class="hr-import__all"><input type="checkbox" name="sve" value="1"><span>{{ _("Prikaži sve redove") }}</span></label>
+        {% endif %}
+      </span>
+    </div>
+    <div class="hr-table-wrap">
+      <table class="hr-table hr-table--stack">
+        <caption class="hr-sr">{{ _("Redovi iz fajla") }}</caption>
+        <thead><tr><th scope="col" class="hr-num">{{ _("Red") }}</th><th scope="col">{{ _("Korisničko ime") }}</th><th scope="col">{{ _("Ime i prezime") }}</th><th scope="col">{{ _("Lozinka") }}</th><th scope="col" style="width: 40%">{{ _("Ishod") }}</th></tr></thead>
+        <tbody>
+          {% for row in ordered_rows %}
+          <tr class="{% if row.problems %}is-problem{% elif loop.index > shown_n %}is-rest{% endif %}">
+            <td data-label="{{ _("Red") }}" class="hr-num">{{ row.line }}</td>
+            <td data-label="{{ _("Korisničko ime") }}">{% if row.username %}<code class="hr-mono">{{ row.username }}</code>{% else %}<span class="hr-muted">{{ _("prazno") }}</span>{% endif %}</td>
+            <th scope="row" data-label="{{ _("Ime i prezime") }}">{{ row.name }}</th>
+            <td data-label="{{ _("Lozinka") }}">{{ password_cell(row) }}</td>
+            <td data-label="{{ _("Ishod") }}">{{ outcome_cell(row) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="hr-muted t-small">{{ _("Lozinke se ovde ne prikazuju, ni na projektoru ni u istoriji. Proveravamo samo da li su ispravne.") }}</p>
+    {% endif %}
+  </section>
+
+  <div class="hr-import__bar">
+    <a class="hr-btn hr-btn--secondary" href="{{ back_link }}">{{ _("Nazad: Fajl i kursevi") }}</a>
+    {% if preview_id and not has_errors %}
+    {% set people = result.created_count + result.existing_count %}
+    <form method="post" action="{{ url_for('roster.import_preview', preview_id=preview_id) }}" class="hr-import__bar-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="hr-btn hr-btn--primary" type="submit"><span class="hr-icon i i-upload" aria-hidden="true"></span>
+        {%- if not result.classes -%}{{ _("Uvezi %(n)s %(word)s", n=people, word=students_word(people)) }}
+        {%- elif result.classes | length == 1 -%}{{ _("Uvezi %(n)s %(word)s u %(names)s", n=people, word=students_word(people), names=class_names(result.classes)) }}
+        {%- else -%}{{ _("Uvezi %(n)s %(word)s u %(count)s %(courses)s", n=people, word=students_word(people), count=result.classes | length, courses=sr_plural(result.classes | length, "kurs", "kursa", "kurseva")) }}{%- endif -%}
+      </button>
+    </form>
+    {% else %}
+    <div class="hr-import__bar-end">
+      <span class="hr-muted">{{ _("Uvoz je moguć kad nema grešaka.") }}</span>
+      <a class="hr-btn hr-btn--secondary" href="{{ back_link }}"><span class="hr-icon i i-upload" aria-hidden="true"></span>{{ _("Pošalji ispravljen fajl") }}</a>
+    </div>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

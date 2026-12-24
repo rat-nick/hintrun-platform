@@ -1,0 +1,8 @@
+# How flask-v1 words each test outcome, over prompt_builder's defaults (FR-44, FR-78).
+# A web test is requests and responses, not a printed output.
+[outcomes]
+failed = "the app answered, but a response or the database differs from what the test expects"
+error = "the app crashed: Python raised an error at import or while handling a request, or the app stopped before answering"
+tle = "stopped because the test's requests together took longer than the time limit"
+ole = "stopped because the app's responses were longer than allowed"
+correct_mle = "answered every request as expected but used more memory than the memory limit"

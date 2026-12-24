@@ -1,0 +1,71 @@
+{# The hint area of the result page (ticket 121): one of its states. Rendered inside
+   #hint-area by results.html, and alone by the poll route when only the hint changed. #}
+{% if hint %}
+<section class="hr-hint hr-hint--shown" aria-labelledby="savet-s">
+  <h2 id="savet-s" class="hr-hint__head"><span class="hr-hint__badge"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span></span>{{ _("Savet") }} <span class="hr-hint__target">{% if hint.target_test is not none %}{{ _("za test „%(name)s”", name=hint.target_test) }}{% else %}{{ _("za skrivene testove") }}{% endif %}</span></h2>
+  <p class="hr-hint__text">{{ hint.text|hint_html }}</p>
+  {# FR-23: one rating per hint, never changed. One form with two submit buttons, so
+     it works without JavaScript; the route redirects back here. #}
+  {% include "_hint_rating.html" %}
+  <p class="hr-hint__meta">{{ _("Za sledeći savet pošalji novo rešenje.") }}</p>
+</section>
+{% elif all_passed %}
+<section class="hr-hint hr-hint--quiet" aria-labelledby="savet-a">
+  <h2 id="savet-a" class="hr-hint__head"><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("Savet ti ne treba") }}</h2>
+  <p class="hr-hint__text">{{ _("Svi testovi su prošli, pa nema šta da se popravlja.") }}</p>
+</section>
+{% elif hint_state == "available" %}
+{# POST with a token: asking spends one of the day's hints, so a link must not do it. #}
+<section class="hr-hint" aria-labelledby="savet-h">
+  <h2 id="savet-h" class="hr-hint__head"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{{ _("Savet") }}</h2>
+  <p class="hr-hint__text">{{ _("Savet ti kaže šta nije u redu, ali ne daje gotovo rešenje. Za jedno rešenje možeš da tražiš jedan savet.") }}</p>
+  <form id="hint-form" class="hr-hint__actions" method="post" action="{{ url_for('student.request_hint', submission_id=submission_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {# FR-87: each test row carries a button tied to this form with the form
+       attribute, so asking about one test is one press, also without JavaScript.
+       The select is the same choice for "Zatraži savet"; a row button's own value wins. #}
+    {% if hint_choices %}
+    <label class="hr-hint__pickfield" for="hint-test">{{ _("Savet za test") }}
+      <select class="hr-select hr-hint__select" id="hint-test" name="{{ hint_select_field }}">
+        {% set seen = namespace(names=[]) %}
+        {% for c in cases if c.outcome != "passed" and c.name in hint_choices and c.name not in seen.names %}
+        {% set seen.names = seen.names + [c.name] %}
+        <option value="{{ c.name }}"{% if seen.names|length == 1 %} selected{% endif %}>{{ loop.index }} · {{ c.name }}</option>
+        {% endfor %}
+        {% if hint_choice_hidden %}<option value="{{ hint_choice_hidden_value }}">{{ _("skrivene testove") }}</option>{% endif %}
+      </select>
+    </label>
+    {% endif %}
+    <button class="hr-btn hr-btn--secondary" type="submit"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{{ _("Zatraži savet") }}</button>
+    <p class="hr-hint__quota">{{ _("Danas ti je ostalo <strong>%(left)s od %(limit)s</strong> saveta.", left=hints_left, limit=hints_daily_limit) }}</p>
+  </form>
+  {% if hint_choices %}<p class="hr-hint__help">{{ _("Izabran je prvi test koji pada. Možeš da izabereš drugi pre nego što zatražiš.") }}</p>{% endif %}
+</section>
+{% elif hint_state == "pending" %}
+<section class="hr-hint hr-hint--quiet" role="status" aria-labelledby="savet-w"{% if poll_url %} hx-get="{{ poll_url }}" hx-trigger="every {{ poll_every }}" hx-swap="none"{% endif %}>
+  <h2 id="savet-w" class="hr-hint__head"><span class="hr-wait__dots" style="--phase:-{{ wait_phase_ms }}ms;padding-top:0" aria-hidden="true"><i></i><i></i><i></i></span>{{ _("Savet se piše…") }}</h2>
+  {% if poll_url %}<p class="hr-hint__text">{{ _("Obično traje do 15 sekundi. Stranica se sama osvežava, ne moraš ništa da radiš.") }}</p>
+  {% else %}<p class="hr-hint__text">{{ _("Obično traje do 15 sekundi. Ova stranica se sada ne osvežava sama: <a href=\"%(url)s\">otvori rezultat</a> za koji trenutak. Tvoj kod ostaje u editoru.", url=url_for('student.view_results', submission_id=submission_id)) }}</p>{% endif %}
+</section>
+{% elif hint_state == "already_solved" %}
+<section class="hr-hint hr-hint--quiet" aria-labelledby="savet-r">
+  <h2 id="savet-r" class="hr-hint__head"><span class="hr-icon i i-circle-check" aria-hidden="true"></span>{{ _("Zadatak je već rešen") }}</h2>
+  <p class="hr-hint__text">{{ _("Ovaj zadatak je već rešen u pokušaju %(n)s. Za ovo rešenje se savet ne može tražiti.", n=solved_attempt) }}</p>
+</section>
+{% elif hint_state == "hints_off" %}
+<section class="hr-hint hr-hint--quiet" aria-labelledby="savet-o">
+  <h2 id="savet-o" class="hr-hint__head"><span class="hr-icon i i-circle-slash" aria-hidden="true"></span>{{ _("Saveti su isključeni") }}</h2>
+  <p class="hr-hint__text">{{ _("Za ovaj zadatak nastavnik je isključio savete. Testovi ispod pokazuju šta ne prolazi.") }}</p>
+</section>
+{% elif hint_state == "daily_limit" %}
+<section class="hr-hint hr-hint--quiet" aria-labelledby="savet-l">
+  <h2 id="savet-l" class="hr-hint__head"><span class="hr-icon i i-clock" aria-hidden="true"></span>{{ _("Saveti za danas su potrošeni") }}</h2>
+  <p class="hr-hint__text">{{ _("Svih %(limit)s saveta za danas je iskorišćeno. Od ponoći možeš ponovo da ih tražiš.", limit=hints_daily_limit) }}</p>
+</section>
+{% elif hint_state == "unavailable" %}
+{# No reason, ever: it may be the leak check, a model error or the budget. #}
+<section class="hr-hint hr-hint--quiet" aria-labelledby="savet-n">
+  <h2 id="savet-n" class="hr-hint__head"><span class="hr-icon i i-circle-slash" aria-hidden="true"></span>{{ _("Savet nije dostupan") }}</h2>
+  <p class="hr-hint__text">{{ _("Za ovo rešenje savet neće stići. Probaj da nađeš grešku uz testove i poruku ispod, ili pošalji novo rešenje i zatraži savet za njega.") }}</p>
+</section>
+{% endif %}

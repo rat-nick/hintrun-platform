@@ -1,0 +1,22 @@
+{#
+  Head and tabs shared by the four admin pages (T11, ticket 153). Context: `tab`
+  (pregled, statistika, nalozi, cekanje). The tab row is the course page's .hr-coursetabs.
+#}
+{% set admin_tabs = [
+  ("pregled", url_for("admin.dashboard"), "Pregled"),
+  ("statistika", url_for("admin.statistics_tab"), "Statistika"),
+  ("nalozi", url_for("admin.accounts"), "Nalozi"),
+  ("cekanje", url_for("admin.waitlist"), "Lista čekanja (" ~ waitlist_count() ~ ")"),
+] %}
+{% from "_admin_status.html" import updated_line %}
+<div class="hr-pagehead hr-pagehead--admin">
+  <div class="hr-pagehead__row hr-pagehead__row--end">
+    <div><h1 class="hr-pagehead__title">Administracija</h1>
+    <p class="hr-pagehead__meta">Ova stranica ne prikazuje imena ni korisnička imena učenika.</p></div>
+    {% if tab == "pregled" %}{{ updated_line(updated_at, refresh) }}{% endif %}
+  </div>
+</div>
+<nav class="hr-coursetabs" aria-label="Delovi administracije">
+  {% for key, href, label in admin_tabs %}<a href="{{ href }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

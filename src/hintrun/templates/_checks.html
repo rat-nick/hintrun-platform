@@ -1,0 +1,133 @@
+{#
+  FR-117 (ticket 180). The two checks of the assignment form, as macros imported with
+  context into assignment_form.html. Context: ai_clarity (ClarityPanel, step 1) and
+  ai_own_check (OwnCheckPanel, step 2), target, ai_currency. The buttons are submit buttons
+  of the page's own form with their own formaction, so the page works without JavaScript
+  (the "Izmeni pa dodaj" box is a <details>). Everything here is opted out of autosave:
+  none of it is a field of the assignment.
+#}
+{% import "_tests_ai.html" as ai with context %}
+
+{# "pre 5 s", "pre 2 min", "pre 3 h". #}
+{% macro ago(seconds) -%}
+  {%- if seconds < 60 -%}{{ _("pre %(n)s s", n=seconds) }}
+  {%- elif seconds < 3600 -%}{{ _("pre %(n)s min", n=seconds // 60) }}
+  {%- else -%}{{ _("pre %(n)s h", n=seconds // 3600) }}{%- endif -%}
+{%- endmacro %}
+
+{% macro blocked_line(code) -%}
+  {%- if code == "no_text" -%}{{ _("Prvo napišite tekst zadatka.") }}{%- else -%}{{ ai.blocked_text(code) }}{%- endif -%}
+{%- endmacro %}
+
+{# The line a run that is queued or running leaves on the page, also the answer of the
+   route that polls it; when the run ends the route answers HX-Refresh. #}
+{% macro waiting(kind, poll_url) %}
+<div id="check-wait-{{ kind }}" class="hr-aigen" role="status" hx-get="{{ poll_url }}" hx-trigger="every {{ poll_every }}" hx-swap="outerHTML">
+  <p class="hr-aigen__title"><span class="hr-icon i i-loader" aria-hidden="true"></span>{% if kind == "clarity" %}{{ _("AI čita tekst zadatka") }}{% elif kind == "restory" %}{{ _("AI piše novi uvod priče") }}{% elif kind == "solve" %}{{ _("AI piše rešenje i pokreće ga na primeru") }}{% else %}{{ _("AI piše drugo rešenje i poredi ga sa Vašim") }}{% endif %}</p>
+  <p class="hr-muted t-small">{% if kind in ("clarity", "restory") %}{{ _("Obično traje nekoliko sekundi.") }}{% else %}{{ _("Obično traje do pola minuta. Možete da se vratite na druge korake; rezultat će čekati ovde.") }}{% endif %}</p>
+</div>
+{% endmacro %}
+
+{# --- step 1: "Proveri jasnoću teksta" ------------------------------------------------ #}
+
+{% macro clarity_button() %}
+{% set c = ai_clarity %}
+<div class="hr-aibtn" data-no-autosave>
+  <button type="submit" formaction="{{ url_for('checks.run_clarity', assignment_id=target.stored.id) }}" formnovalidate class="hr-btn hr-btn--secondary"{% if c.blocked or c.waiting %} disabled aria-describedby="jasnoca-razlog"{% endif %}><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{{ _("Proveri jasnoću teksta") }}</button>
+  <span class="hr-muted t-small" id="jasnoca-razlog">{% if c.blocked %}{{ blocked_line(c.blocked) }}{% else %}{{ _("Traži mesta gde tekst dozvoljava dva čitanja · oko %(amount)s %(currency)s", amount=c.estimate, currency=c.currency) }} · {{ _("preostalo %(amount)s %(currency)s", amount=c.remaining, currency=c.currency) }}{% endif %}</span>
+</div>
+{% endmacro %}
+
+{% macro clarity_result() %}
+{% set c = ai_clarity %}
+{% if c.mode == "waiting" %}
+<section class="hr-panel hr-form" aria-labelledby="jasnoca-h" data-no-autosave>
+  <h2 id="jasnoca-h" class="hr-panel__title">{{ _("Jasnoća teksta") }}</h2>
+  {{ waiting("clarity", url_for('checks.clarity_poll', assignment_id=target.stored.id)) }}
+</section>
+{% elif c.mode == "failed" %}
+<div class="hr-alert hr-alert--error" role="status" data-no-autosave><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Provera jasnoće nije uspela.") }} {{ ai.failure_text(c.failure) }}</p></div></div>
+{% elif c.mode == "result" %}
+<section class="hr-panel hr-form" aria-labelledby="jasnoca-h" data-no-autosave>
+  <div class="hr-panel__head">
+    <h2 id="jasnoca-h" class="hr-panel__title">{% if c.entries %}{{ _("Jasnoća teksta: %(n)s %(word)s za dopunu", n=c.entries|length, word=sr_plural(c.entries|length, "mesto", "mesta", "mesta")) }}{% else %}{{ _("Jasnoća teksta") }}{% endif %}</h2>
+    <p class="hr-panel__sub">{{ _("provereno") }} {{ ago(c.seconds_ago) }} · {{ c.cost }} {{ c.currency }} · <button type="submit" formaction="{{ url_for('checks.run_clarity', assignment_id=target.stored.id) }}" formnovalidate class="hr-linkbtn"{% if c.blocked %} disabled{% endif %}>{{ _("Proveri ponovo") }}</button></p>
+  </div>
+  {% if c.entries %}
+  <p class="hr-muted">{{ _("Ovo su mesta gde dva učenika mogu razumeti tekst na dva načina. Dopuna se dodaje tek kad je prihvatite; ostatak teksta se ne menja.") }}</p>
+  {% for e in c.entries %}
+  {% set add_url = url_for('checks.add_clarity_entry', assignment_id=target.stored.id, run_id=c.run_id, index=e.index) %}
+  <article class="hr-clarity">
+    <h3 class="hr-clarity__title"><span class="hr-clarity__num" aria-hidden="true">{{ loop.index }}</span>{{ e.title }}</h3>
+    <p>{{ e.why }}</p>
+    <p class="hr-clarity__label"><strong>{{ _("Predlog dopune") }} · {{ _("tekst") }}, {% if e.after %}{{ _("posle pasusa sa „%(after)s”", after=e.after|truncate(40, True, "…")) }}{% else %}{{ _("kraj teksta") }}{% endif %}</strong> <span class="hr-tag hr-tag--outline"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{{ _("AI predlog") }}</span></p>
+    <p class="hr-clarity__addition">{{ e.addition }}</p>
+    <div class="hr-actions">
+      <button type="submit" formaction="{{ add_url }}" formnovalidate class="hr-btn hr-btn--primary"><span class="hr-icon i i-check" aria-hidden="true"></span>{{ _("Dodaj u tekst") }}</button>
+      <details class="hr-clarity__edit">
+        <summary class="hr-btn hr-btn--secondary">{{ _("Izmeni pa dodaj") }}</summary>
+        <div class="hr-field">
+          <label class="hr-field__label" for="dopuna-{{ e.index }}">{{ _("Dopuna, kako će stajati u tekstu") }}</label>
+          <textarea class="hr-textarea" id="dopuna-{{ e.index }}" name="addition-{{ e.index }}" rows="3">
+{{ e.addition }}</textarea>
+        </div>
+        <div class="hr-actions"><button type="submit" formaction="{{ add_url }}" formnovalidate class="hr-btn hr-btn--primary">{{ _("Dodaj izmenjeno") }}</button></div>
+      </details>
+      <button type="submit" formaction="{{ url_for('checks.ignore_clarity_entry', assignment_id=target.stored.id, run_id=c.run_id, index=e.index) }}" formnovalidate class="hr-btn hr-btn--quiet">{{ _("Zanemari") }}</button>
+    </div>
+  </article>
+  {% endfor %}
+  {% elif c.found %}
+  <p class="hr-muted">{{ _("Sva mesta su obrađena. Tekst je onakav kakav ste ga ostavili.") }}</p>
+  {% else %}
+  <p class="hr-muted">{{ _("Nije nađeno nijedno mesto na kome bi tekst dozvoljavao dva čitanja.") }}</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endmacro %}
+
+{# --- step 2: "Proveri moje rešenje" -------------------------------------------------- #}
+
+{% macro own_check_button() %}
+{% set c = ai_own_check %}
+<div class="hr-aibtn" data-no-autosave>
+  <button type="submit" formaction="{{ url_for('checks.run_own_check', assignment_id=target.stored.id) }}" formnovalidate class="hr-btn hr-btn--secondary"{% if c.blocked or c.waiting %} disabled aria-describedby="provera-razlog"{% endif %}><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{{ _("Proveri moje rešenje") }}</button>
+  <span class="hr-muted t-small" id="provera-razlog">{% if c.blocked %}{{ blocked_line(c.blocked) }}{% else %}{{ _("AI piše drugo rešenje samo iz teksta i poredi ga sa Vašim na %(n)s ulaza · oko %(amount)s %(currency)s", n=c.inputs, amount=c.estimate, currency=c.currency) }} · {{ _("preostalo %(amount)s %(currency)s", amount=c.remaining, currency=c.currency) }}{% endif %}</span>
+</div>
+{% endmacro %}
+
+{% macro own_check_result() %}
+{% set c = ai_own_check %}
+{% if c.mode == "waiting" %}
+<div data-no-autosave>{{ waiting("own_check", url_for('checks.own_check_poll', assignment_id=target.stored.id)) }}</div>
+{% elif c.mode == "failed" %}
+<div class="hr-alert hr-alert--error" role="status" data-no-autosave><span class="hr-icon i i-circle-x" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Provera nije uspela.") }} {{ ai.failure_text(c.failure) }}</p></div></div>
+{% elif c.mode == "nothing" %}
+<div class="hr-alert hr-alert--info" role="status" data-no-autosave><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p>{{ _("Provera nije mogla da uporedi nijedan ulaz. Pokušajte ponovo.") }}</p></div></div>
+{% elif c.mode == "agrees" %}
+<div class="hr-alert hr-alert--success" role="status" data-no-autosave><span class="hr-icon i i-circle-check" aria-hidden="true"></span><div class="hr-alert__body"><p>{% if c.compared == 1 %}{{ _("Drugo rešenje se slaže na jedinom ulazu") }}{% else %}{{ _("Drugo rešenje se slaže na svih %(n)s ulaza", n=c.compared) }}{% endif %} <span class="hr-muted t-small">· {{ _("provereno") }} {{ ago(c.seconds_ago) }} · {{ c.cost }} {{ c.currency }}</span></p></div></div>
+{% elif c.mode == "differs" %}
+<div class="hr-checkfail" role="alert" data-no-autosave{% if c.line %} id="greska" data-error-line="{{ c.line }}"{% endif %}>
+  <p class="hr-checkfail__title"><span class="hr-icon i i-triangle-alert" aria-hidden="true"></span>{{ _("Provera Vašeg rešenja: drugo rešenje se ne slaže na %(bad)s od %(n)s ulaza", bad=c.differing, n=c.compared) }}</p>
+  {% if c.cause %}<p>{{ c.cause }}{% if c.line %} {{ _("Označen je red %(line)s u Vašem rešenju.", line=c.line) }}{% endif %}</p>{% endif %}
+  <div class="hr-table-wrap hr-table-wrap--scroll"><table class="hr-table hr-table--stack hr-checktable">
+    <thead><tr><th scope="col">{{ _("Ulaz") }}</th><th scope="col">{{ _("Vaše rešenje") }}</th><th scope="col">{{ _("Drugo rešenje") }} <span class="hr-tag hr-tag--outline"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{{ _("AI") }}</span></th></tr></thead>
+    <tbody>
+    {% for case in c.cases %}
+    <tr>
+      <td data-label="{{ _('Ulaz') }}"><pre class="hr-checktable__io">{{ case.input }}</pre></td>
+      <td data-label="{{ _('Vaše rešenje') }}">{% if case.teacher_reason %}<p class="hr-checktable__fail"><span class="hr-icon i i-circle-alert" aria-hidden="true"></span>{{ ai.reason_text(case.teacher_reason) }}</p>{% else %}<pre class="hr-checktable__io">{{ case.teacher_output }}</pre>{% endif %}</td>
+      <td data-label="{{ _('Drugo rešenje') }}"><pre class="hr-checktable__io">{{ case.second_output }}</pre></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="hr-muted t-small">{% if c.more %}{{ _("i još %(n)s %(word)s", n=c.more, word=sr_plural(c.more, "ulaz", "ulaza", "ulaza")) }} · {% endif %}{{ _("provera je koštala %(amount)s %(currency)s", amount=c.cost, currency=c.currency) }} · {{ _("provereno") }} {{ ago(c.seconds_ago) }}</p>
+  <div class="hr-actions">
+    <a class="hr-btn hr-btn--primary" href="#ref"{% if c.line %} data-fix-line="{{ c.line }}"{% endif %}>{{ _("Ispraviću rešenje") }}</a>
+    {% if c.addition %}<button type="submit" formaction="{{ url_for('checks.add_own_check_addition', assignment_id=target.stored.id, run_id=c.run_id) }}" formnovalidate class="hr-btn hr-btn--secondary">{{ _("Dopuni tekst: %(label)s", label=c.addition_label) }}</button>{% endif %}
+  </div>
+  <p class="hr-muted t-small">{{ _("Posle izmene pokrenite proveru ponovo. Testovi se generišu tek kad se rešenja slože ili kad je tekst dopunjen.") }}</p>
+</div>
+{% endif %}
+{% endmacro %}

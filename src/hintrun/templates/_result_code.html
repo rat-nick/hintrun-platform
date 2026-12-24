@@ -1,0 +1,29 @@
+{# The code area of the result page: the read-only code or the editor (FR-72). Drawn inside
+   .hr-split__code by results.html, and again by the poll route when the check finished (ticket 122). #}
+{% import "_submit.html" as submit with context %}
+<section id="predaja" aria-labelledby="kod-h" class="hr-stack--tight">
+  <div class="hr-sectionhead"><h2 id="kod-h" class="t-heading">{% if error == "closed" %}{{ _("Kod koji nije predat") }}{% elif editable %}<label for="code">{{ _("Tvoj kod") }}</label>{% else %}{{ _("Tvoj kod") }}{% endif %}</h2>{% if languages|length == 1 %}<p class="hr-muted hr-lang">· {{ chosen_language.label }}</p>{% endif %}<p class="hr-muted">{% if error == "closed" %}{{ _("kopiraj ga ako želiš da ga sačuvaš") }}{% else %}{{ _("pokušaj %(n)s", n=attempt) }}<span class="hr-split-only"> · {{ _("predato %(when)s", when=submitted_when) }}</span>{% if lines_text %} · {{ lines_text }}{% endif %}{% endif %}</p>{% if editable %}{{ submit.draft_note() }}{% endif %}</div>
+  {% if error %}
+  <div class="hr-errors" role="alert" aria-labelledby="err-t">
+    <p class="hr-errors__title" id="err-t"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Rešenje nije predato") }}</p>
+    <ul><li><a href="{% if error == 'closed' %}#kod-zadnji{% elif error == 'language' and languages|length > 1 %}#language{% else %}#code{% endif %}">{{ submit.error_text(error, _("Predaj ponovo")) }}</a></li></ul>
+  </div>
+  {% endif %}
+  {% if editable %}
+  <form method="post" action="{{ url_for('student.submit_code', assignment_id=summary.assignment_id) }}#predaja" class="hr-stack--tight hr-split__form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {# The server checks that this is the student's own submission of the same assignment. #}
+    <input type="hidden" name="from_result" value="{{ submission_id }}">
+    {{ submit.language_picker(error, _("Predaj ponovo")) }}
+    {% call submit.code_field(error, _("Predaj ponovo"), completion=assignment.editor_completion) -%}
+      {%- if error %}{{ _("Tvoj kod je ostao ovde, ništa nije izgubljeno.") }}
+      {%- elif draft_age_s is not none %}{{ _("Ovde je tvoj nacrt (sačuvan %(when)s), još nije predat.", when=draft_when) }}
+      {%- else %}{{ _("Ovde je kod iz pokušaja %(n)s. Popravi ga i predaj ponovo.", n=attempt) }}{% endif %}
+    {%- endcall %}
+    <div class="hr-actions"><button class="hr-btn hr-btn--primary" type="submit"><span class="hr-icon i i-send" aria-hidden="true"></span>{{ _("Predaj ponovo") }}</button></div>
+  </form>
+  {% else %}
+  {# code_markup is escaped by Pygments (see code_view.py), so it is safe to print. #}
+  <pre id="kod-zadnji" class="hr-code" tabindex="0" aria-label="{{ _('Tvoj kod, pokušaj %(n)s', n=attempt) }}">{{ code_markup }}</pre>
+  {% endif %}
+</section>

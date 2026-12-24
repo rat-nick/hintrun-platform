@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% import "_io.html" as io %}
+{% import "_limits.html" as limits %}
+{% import "_staff.html" as staff_ui %}
+{% block title %}{{ _("Tekst i testovi · %(title)s · hintrun", title=assignment.title) }}{% endblock %}
+{% block head %}
+{% if check and check.waiting %}
+{# The waiting check panel polls with htmx (see results.html for the vendored copy);
+   without JavaScript the page reloads itself instead (FR-48). #}
+<noscript><meta http-equiv="refresh" content="{{ poll_refresh_s }}"></noscript>
+{% endif %}
+{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--stack"{% endblock %}
+
+{#
+  T-4, tab Tekst i testovi (FR-25, FR-82, FR-39, FR-107). The head and tab row are
+  _assignment_head.html (its context: assignment, tab, changed, case_count,
+  hidden_count, lesson_text). Also:
+    check          ReferenceCheckView or None: the reference solution's latest check
+                   (FR-82); check_poll_url is the route its waiting panel polls, every
+                   poll_every (poll_refresh_s is the no-JavaScript reload)
+    cases          the test file's cases, read-only: a Case (input, expected_output) or
+                   an HttpCase (steps)
+  The description is shown as Markdown, as students see it (FR-49). Teachers see hidden
+  tests in full: they wrote them (D39 is about students). Archiving answers with a
+  confirmation page first (FR-40); restoring does not. Language: Serbian, Latin (D30).
+#}
+
+{% block content %}
+{% set archived = assignment.archived_at is not none %}
+
+{% include "_assignment_head.html" %}
+
+{% if check %}{% include "_reference_check.html" %}{% endif %}
+
+<section class="hr-panel" aria-labelledby="opis-h">
+  <h2 id="opis-h" class="hr-panel__title">{{ _("Tekst zadatka") }}</h2>
+  <div class="hr-md">{{ assignment.description|description_html }}</div>
+  <div>{{ limits.note(assignment.time_limit_ms, assignment.memory_limit_mb) }}</div>
+</section>
+
+<section class="hr-panel" aria-labelledby="testovi-h">
+  <div class="hr-panel__head"><h2 id="testovi-h" class="hr-panel__title">{{ _("Testovi") }}</h2><p class="hr-panel__sub">{{ _("Samo za čitanje. Menjate ih u izmeni zadatka.") }}</p></div>
+  {% for c in cases %}
+  <details class="hr-testcase">
+    <summary><span class="hr-testcase__name">{{ c.name }}</span>{{ staff_ui.visibility_tag(c.hidden) }}</summary>
+    <div class="hr-testcase__body">
+      {% if c.steps is defined %}
+      {% for step in c.steps %}<p><code class="hr-mono">{{ step.method }} {{ step.path }}</code></p>{% endfor %}
+      {% else %}
+      <div class="hr-io-pair">
+        {{ io.io_block(_("Ulaz"), c.input, _("Test ne čita ništa.")) }}
+        {{ io.io_block(_("Očekivani izlaz"), c.expected_output, _("Test ne očekuje nikakav izlaz.")) }}
+      </div>
+      {% endif %}
+    </div>
+  </details>
+  {% endfor %}
+</section>
+
+<section class="hr-panel" aria-labelledby="arh-h">
+  {% if archived %}
+  <h2 id="arh-h" class="hr-panel__title">{{ _("Zadatak je u arhivi") }}</h2>
+  {% if assignment.first_opened_at %}
+  <p>{{ _("Učenici ga ne vide. Kad ga vratite, učenici ga opet vide sa svim svojim pokušajima, ali ostaje zatvoren dok ga ne otvorite.") }}</p>
+  {% else %}
+  <p>{{ _("Učenici ga ne vide. Nikad nije bio otvoren, pa ga ni kad ga vratite učenici ne vide dok ga prvi put ne otvorite.") }}</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('teacher.restore_assignment', assignment_id=assignment.id) }}" class="hr-panel__foot">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="hr-btn hr-btn--secondary" type="submit"><span class="hr-icon i i-archive" aria-hidden="true"></span>{{ _("Vrati iz arhive") }}</button>
+  </form>
+  {% else %}
+  <h2 id="arh-h" class="hr-panel__title">{{ _("Arhiva") }}</h2>
+  <p>{{ _("Arhiviran zadatak se zatvara i učenici ga više ne vide, ni svoje rezultate. Ništa se ne briše, a zadatak možete vratiti.") }}</p>
+  <form method="post" action="{{ url_for('teacher.archive_assignment', assignment_id=assignment.id) }}" class="hr-panel__foot">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="hr-btn hr-btn--danger" type="submit"><span class="hr-icon i i-archive" aria-hidden="true"></span>{{ _("Arhiviraj zadatak") }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

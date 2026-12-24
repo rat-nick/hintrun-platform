@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title_prefix %}{% if problem %}{{ _("Greška:") }} {% endif %}{% endblock %}
+{% block title %}{{ _("Nacrt zadatka · %(name)s · hintrun", name=cls.name) }}{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--narrow"{% endblock %}
+
+{#
+  FR-90. Ask for an assignment draft. Context the route must pass:
+    cls             TeacherClass (id, name, ui_language)
+    topic           str, what the textarea holds: empty, or what was posted
+    problem         None | "blank" | "too_long" | "nul" | "off" | "waiting" | "language"
+    max_chars       int, drafts.topic_max_chars
+    languages       list of Language, the class's allowed languages of both kinds (one: shown, not chosen)
+    groups          list of (kind, [Language]), kind "stdin" or "http"; two groups get an optgroup each
+    chosen          str, the language name selected
+    story           bool, FR-98: the "Kroz priču" option is selected (default: no story)
+    forbidden_text  str, what the banned-names textarea holds: empty, or what was posted
+    forbidden_problem  None | ForbiddenProblem (kind "name" with the name, or "too_many")
+    max_names       int, drafts.forbidden_max_names
+    off             None | "no_budget" | "spent": drafts cannot be asked for now
+    waiting         bool, the teacher already has a draft queued or running
+  One newline after <textarea> on purpose: the HTML parser eats exactly one.
+  Language: Serbian, Latin script (D30), teachers addressed with "Vi".
+#}
+
+{% block content %}
+<div class="hr-stack">
+<div class="hr-pagehead">
+  <nav class="hr-crumbs" aria-label="{{ _("Putanja") }}"><ol><li><a href="{{ url_for('teacher.home') }}">{{ _("Kursevi") }}</a></li><li><a href="{{ url_for('teacher.view_class', class_id=cls.id) }}">{{ cls.name }}</a></li><li><span aria-current="page">{{ _("Nacrt zadatka") }}</span></li></ol></nav>
+  <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{{ _("Nacrt zadatka") }}</h1></div>
+</div>
+
+{% if off == "no_budget" %}
+<div class="hr-alert hr-alert--info" role="status"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Nacrti zadataka su isključeni") }}</p><p>{{ _("Za nacrte nije odobren budžet, pa ih ne možete tražiti. Zadatak i dalje možete napraviti sami.") }}</p></div></div>
+{% elif off == "spent" %}
+<div class="hr-alert hr-alert--info" role="status"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Budžet za nacrte je potrošen") }}</p><p>{{ _("Nacrti ponovo rade od prvog dana sledećeg meseca. Zadatak i dalje možete napraviti sami.") }}</p></div></div>
+{% elif waiting or problem == "waiting" %}
+<div class="hr-alert hr-alert--info" role="status"><span class="hr-icon i i-info" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Jedan nacrt se već piše") }}</p><p>{{ _("Nacrti se pišu jedan po jedan. Sačekajte da bude gotov, pa tražite sledeći. Nacrt vidite na stranici kursa.") }}</p></div></div>
+{% endif %}
+
+<form method="post" action="{{ url_for('draft.queue_new_draft', class_id=cls.id) }}" class="hr-panel hr-form">
+  {% set topic_problem = problem in ("blank", "too_long", "nul") %}
+  <div class="hr-field{% if topic_problem %} hr-field--error{% endif %}">
+    <label class="hr-field__label" for="tema">{{ _("Tema zadatka") }}</label>
+    <p class="hr-field__help" id="tema-help">{{ _("Opišite u nekoliko rečenica šta učenici treba da vežbaju, na primer petlje ili rad sa listama. Ne pišite imena učenika. Najviše %(max_chars)s znakova.", max_chars=max_chars) }}</p>
+    {% if topic_problem %}<p class="hr-field__error" id="tema-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Greška:") }} </span>{% if problem == "too_long" %}{{ _("Tema je duža od %(max_chars)s znakova. Skratite je.", max_chars=max_chars) }}{% elif problem == "nul" %}{{ _("Tema sadrži znak koji se ne može sačuvati. Uklonite ga.") }}{% else %}{{ _("Opišite temu.") }}{% endif %}</span></p>{% endif %}
+    <textarea class="hr-textarea" id="tema" name="topic" rows="6" required maxlength="{{ max_chars }}" aria-describedby="tema-help{% if topic_problem %} tema-err{% endif %}"{% if topic_problem %} aria-invalid="true"{% endif %}>
+{{ topic }}</textarea>
+  </div>
+  {% set lang_problem = problem == "language" %}
+  <div class="hr-field{% if lang_problem %} hr-field--error{% endif %}">
+    {% if languages|length > 1 %}
+    <label class="hr-field__label" for="jezik">{{ _("Jezik rešenja") }}</label>
+    <p class="hr-field__help" id="jezik-help">{% if groups|length > 1 %}{{ _("Za program testovi šalju ulaz sa standardnog ulaza, a za web aplikaciju šalju zahteve.") }}{% elif groups[0][0] == "http" %}{{ _("Testovi šalju zahteve web aplikaciji.") }}{% else %}{{ _("Testovi dobijaju ulaz sa standardnog ulaza.") }}{% endif %}</p>
+    {% if lang_problem %}<p class="hr-field__error" id="jezik-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Greška:") }} </span>{{ _("Taj jezik kurs ne dozvoljava. Izaberite jezik sa spiska.") }}</span></p>{% endif %}
+    <select class="hr-select" id="jezik" name="language" aria-describedby="jezik-help{% if lang_problem %} jezik-err{% endif %}"{% if lang_problem %} aria-invalid="true"{% endif %}>
+      {% for kind, group in groups %}
+      {% if groups|length > 1 %}<optgroup label="{% if kind == "http" %}{{ _("Web aplikacija") }}{% else %}{{ _("Ulaz i izlaz programa") }}{% endif %}">{% endif %}
+      {% for lang in group %}
+      <option value="{{ lang.name }}"{% if lang.name == chosen %} selected{% endif %}>{{ lang.label }}</option>
+      {% endfor %}
+      {% if groups|length > 1 %}</optgroup>{% endif %}
+      {% endfor %}
+    </select>
+    {% else %}
+    <span class="hr-field__label" id="jezik-lbl">{{ _("Jezik rešenja") }}</span>
+    <p aria-labelledby="jezik-lbl"><span class="hr-tag">{{ languages[0].label }}</span> <span class="hr-muted">{% if groups[0][0] == "http" %}{{ _("Testovi šalju zahteve web aplikaciji.") }}{% else %}{{ _("Testovi dobijaju ulaz sa standardnog ulaza.") }}{% endif %}</span></p>
+    <input type="hidden" name="language" value="{{ languages[0].name }}">
+    {% endif %}
+  </div>
+  {# FR-98. Plain radios, no JavaScript; anything but "1" is the default, no story. #}
+  <fieldset class="hr-field">
+    <legend class="hr-field__label">{{ _("Formulacija zadatka") }}</legend>
+    <div class="hr-checks__list">
+      <label class="hr-check"><input type="radio" name="story" value="0"{% if not story %} checked{% endif %}><span class="hr-check__text">{{ _("Direktno, bez priče") }}</span></label>
+      <label class="hr-check"><input type="radio" name="story" value="1"{% if story %} checked{% endif %}><span class="hr-check__text">{{ _("Kroz priču: učenik treba da prepozna šta se zapravo traži") }}</span></label>
+    </div>
+  </fieldset>
+  {% set ban_problem = forbidden_problem is not none %}
+  <div class="hr-field{% if ban_problem %} hr-field--error{% endif %}">
+    <label class="hr-field__label" for="zabrane">{{ _("Zabranjene funkcije i biblioteke") }} <span class="hr-field__optional">{{ _("(nije obavezno)") }}</span></label>
+    <p class="hr-field__help" id="zabrane-help">{{ _('Imena odvojite zarezom, tačkom i zarezom, razmakom ili novim redom, na primer <code class="hr-mono">sorted, max, itertools</code>. Najviše %(max)s %(names)s. Opis zadatka će reći učenicima da ih ne koriste. Da li ih rešenje iz nacrta koristi, proverava se samo za Python i Flask. Ne pišite imena učenika.', max=max_names, names=sr_plural(max_names, "ime", "imena", "imena")) }}</p>
+    {% if ban_problem %}<p class="hr-field__error" id="zabrane-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Greška:") }} </span>{% if forbidden_problem.kind == "too_many" %}{{ _("Možete zabraniti najviše %(max)s %(names)s. Uklonite višak.", max=max_names, names=sr_plural(max_names, "ime", "imena", "imena")) }}{% else %}{{ _("„%(name)s” nije ime funkcije ni biblioteke. Pišite samo imena, na primer sorted ili itertools.", name=forbidden_problem.name|truncate(40, true, "…", 0)) }}{% endif %}</span></p>{% endif %}
+    <textarea class="hr-textarea" id="zabrane" name="forbidden" rows="2" spellcheck="false" autocapitalize="off" aria-describedby="zabrane-help{% if ban_problem %} zabrane-err{% endif %}"{% if ban_problem %} aria-invalid="true"{% endif %}>
+{{ forbidden_text }}</textarea>
+  </div>
+  <p class="hr-muted t-small">{{ _("Nacrt se piše nekoliko minuta. Ništa ne stiže do učenika dok ga Vi ne otvorite u obrascu za zadatak i sačuvate.") }}</p>
+  <div class="hr-actions"><button class="hr-btn hr-btn--primary" type="submit"{% if off or waiting %} disabled{% endif %}><span class="hr-icon i i-send" aria-hidden="true"></span>{{ _("Zatraži nacrt") }}</button><a href="{{ url_for('teacher.view_class', class_id=cls.id) }}">{{ _("Otkaži") }}</a></div>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+</form>
+</div>
+{% endblock %}

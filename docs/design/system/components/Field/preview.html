@@ -1,0 +1,44 @@
+<!-- @dsCard group="Forms" height=780 -->
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field</title>
+</head>
+<body>
+<div class="hr-demo" style="max-width:560px">
+<div class="hr-field">
+  <label class="hr-field__label" for="f1">Naslov zadatka</label>
+  <p class="hr-field__help" id="f1h">Učenici ga vide u listi zadataka. Najviše 120 znakova.</p>
+  <input class="hr-input" id="f1" name="title" aria-describedby="f1h" value="Zbir cifara">
+</div>
+<div class="hr-field hr-field--error">
+  <label class="hr-field__label" for="f2">Naziv kursa</label>
+  <p class="hr-field__error" id="f2e"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg><span><span class="hr-sr">Greška: </span>Naziv je duži od 80 znakova (sada 94).</span></p>
+  <input class="hr-input" id="f2" name="name" aria-describedby="f2e" aria-invalid="true" value="3-2 Programiranje, prva grupa, utorak i četvrtak, kabinet 14, školska 2026/27">
+</div>
+<div class="hr-field">
+  <label class="hr-field__label" for="f3">Kod razreda</label>
+  <p class="hr-field__help" id="f3h">10 slova i cifara. Dobijaš ga od nastavnika.</p>
+  <input class="hr-input hr-input--code" id="f3" name="code" aria-describedby="f3h" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
+</div>
+<div class="hr-field">
+  <label class="hr-field__label" for="f4">Vremensko ograničenje po testu</label>
+  <p class="hr-field__help" id="f4h">Od 100 do 10.000 ms.</p>
+  <div class="hr-unit"><input class="hr-input" id="f4" name="time_ms" type="number" inputmode="numeric" min="100" max="10000" value="2000" aria-describedby="f4h"><span class="hr-unit__label" aria-hidden="true">ms</span></div>
+</div>
+<div class="hr-field">
+  <label class="hr-field__label" for="f5">Opis zadatka</label>
+  <p class="hr-field__help" id="f5h">Običan tekst. Prelomi redova se čuvaju, formatiranja nema.</p>
+  <textarea class="hr-textarea" id="f5" name="description" rows="4" aria-describedby="f5h">
+Sa standardnog ulaza učitava se ceo broj n (0 ≤ n ≤ 10^9).
+Ispiši zbir njegovih cifara.</textarea>
+</div>
+<div class="hr-field">
+  <label class="hr-field__label" for="f6">Lozinka</label>
+  <input class="hr-input" id="f6" name="password" type="password" autocomplete="current-password">
+</div>
+</div>
+</body>
+</html>

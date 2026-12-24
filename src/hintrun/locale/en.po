@@ -1,0 +1,4828 @@
+# English catalog (FR-85, D64). The msgid is the Serbian text used in the templates.
+# A `_()` string with no entry here fails tests/test_i18n.py. Placeholders are %(name)s.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Administracija"
+msgstr "Administration"
+
+msgid "Administrator"
+msgstr "Administrator"
+
+msgid "Arhiviraj zadatak"
+msgstr "Archive assignment"
+
+msgid "Arhiviranje"
+msgstr "Archive"
+
+msgid "Arhivirati zadatak?"
+msgstr "Archive this assignment?"
+
+msgid "Deaktiviraj kurs"
+msgstr "Deactivate class"
+
+msgid "Deaktiviranje"
+msgstr "Deactivate"
+
+msgid "Deaktivirati kurs?"
+msgstr "Deactivate this class?"
+
+msgid "Glavni meni"
+msgstr "Main menu"
+
+msgid "Greška:"
+msgstr "Error:"
+
+msgid "Iz bezbednosnih razloga sva polja su prazna. Upiši lozinke ponovo."
+msgstr "For security, all fields are empty. Enter the passwords again."
+
+msgid "Izaberi svoju lozinku"
+msgstr "Choose your password"
+
+msgid "Kod za upis prestaje da važi i učenici kurs više ne vide. Ništa se ne briše: zadaci, predaje i rezultati ostaju, a kurs možete ponovo aktivirati."
+msgstr "The join code stops working and students no longer see the class. Nothing is deleted: assignments, submissions and results stay, and you can activate the class again."
+
+msgid "Korisničko ime ili e-pošta"
+msgstr "Username or email"
+
+msgid "Korisničko ime ili lozinka nisu tačni."
+msgstr "The username or password is not correct."
+
+msgid "Proverite da li je uključen Caps Lock i da li kucate latinicom."
+msgstr "Check that Caps Lock is off and that you are typing in Latin letters."
+
+msgid "Uključen je Caps Lock."
+msgstr "Caps Lock is on."
+
+msgid "Na školskom računaru se odjavite kad završite. Zato ovde nema opcije „Zapamti me”."
+msgstr "On a school computer, log out when you finish. That is why there is no “Remember me” option here."
+
+msgid "Nemate nalog?"
+msgstr "No account?"
+
+msgid "Nastavnici:"
+msgstr "Teachers:"
+
+msgid "lista čekanja"
+msgstr "waiting list"
+
+msgid "Kurs"
+msgstr "Class"
+
+msgid "Kursevi"
+msgstr "Classes"
+
+msgid "Lozinka"
+msgstr "Password"
+
+msgid "Lozinka mora imati najmanje %(n)s znakova."
+msgstr "The password must have at least %(n)s characters."
+
+msgid "Lozinka može imati najviše %(n)s znakova."
+msgstr "The password can have at most %(n)s characters."
+
+msgid "Lozinka ne sme da se sastoji samo od razmaka."
+msgstr "The password must not be only spaces."
+
+msgid "Lozinka nije ispravna."
+msgstr "The password is not valid."
+
+msgid "Lozinka nije promenjena"
+msgstr "The password was not changed"
+
+msgid "Lozinka sme da sadrži samo ASCII znakove (slova bez kvačica, cifre, razmak i interpunkciju), bez zareza, tačka-zareza i uspravne crte (|)."
+msgstr "The password can contain only ASCII characters (letters without accents, digits, spaces and punctuation), without commas, semicolons and vertical bars (|)."
+
+msgid "Lozinke se ne poklapaju."
+msgstr "The passwords do not match."
+
+msgid "Lozinku koju sada imaš zna i onaj ko ti ju je dao. Izaberi novu koju znaš samo ti."
+msgstr "Whoever gave you your current password knows it. Choose a new one that only you know."
+
+msgid "Moji razredi"
+msgstr "My classes"
+
+msgid "Najlakše se pamti nekoliko reči sa razmacima između njih."
+msgstr "A few words with spaces between them are the easiest to remember."
+
+msgid "Nastavnik"
+msgstr "Teacher"
+
+msgid "Nova lozinka"
+msgstr "New password"
+
+msgid "Nova lozinka mora da bude drugačija od trenutne."
+msgstr "The new password must be different from the current one."
+
+msgid "Odjavi se"
+msgstr "Log out"
+
+msgid "Ona koju ti je dao nastavnik."
+msgstr "The one your teacher gave you."
+
+msgid "Otkaži"
+msgstr "Cancel"
+
+msgid "Ovo pravilo nije ispunjeno:"
+msgstr "This rule is not met:"
+
+msgid "Ponovi novu lozinku"
+msgstr "Repeat the new password"
+
+msgid "Prijava"
+msgstr "Log in"
+
+msgid "Prijavi se"
+msgstr "Log in"
+
+msgid "Prijavljeni ste kao"
+msgstr "Logged in as"
+
+msgid "Putanja"
+msgstr "Breadcrumb"
+
+msgid "Sačuvaj lozinku"
+msgstr "Save password"
+
+msgid "Trenutna lozinka"
+msgstr "Current password"
+
+msgid "Trenutna lozinka nije tačna."
+msgstr "The current password is not correct."
+
+msgid "Unesite korisničko ime i lozinku."
+msgstr "Enter your username and password."
+
+msgid "Uvoz učenika"
+msgstr "Import students"
+
+msgid "Učenici upisuju korisničko ime, nastavnici e-poštu."
+msgstr "Students enter their username, teachers their email."
+
+msgid "Učenik"
+msgstr "Student"
+
+msgid "Učenika"
+msgstr "Students"
+
+msgid "hintrun: vežbanje programiranja uz savete."
+msgstr "hintrun: practise programming, with hints."
+
+msgid "Zaboravljena lozinka?"
+msgstr "Forgot your password?"
+
+msgid "Učenicima novu lozinku postavlja nastavnik, a nastavnicima administrator škole. Zbog bezbednosti maloletnih učenika lozinka se ne šalje e-poštom."
+msgstr "A teacher sets a new password for students, and the school administrator for teachers. Because the students are minors, passwords are never sent by email."
+
+msgid "Zadatak"
+msgstr "Assignment"
+
+msgid "Zadatak se zatvara i učenici ga više ne vide: ni zadatak, ni svoje rezultate, ni pokušaje. Ništa se ne briše: predaje, rezultati i saveti ostaju, a Vi zadatak nalazite pod filterom „Arhivirane” na stranici kursa. Kad ga vratite iz arhive, ostaje zatvoren dok ga ne otvorite."
+msgstr "The assignment is closed and students no longer see it: not the assignment, their results or their attempts. Nothing is deleted: submissions, results and hints stay, and you find the assignment under the \"Archived\" filter on the class page. When you restore it from the archive, it stays closed until you open it."
+
+msgid "bude drugačija od trenutne lozinke"
+msgstr "be different from the current password"
+
+msgid "ima od %(low)s do %(high)s znakova"
+msgstr "have %(low)s to %(high)s characters"
+
+msgid "ima samo slova bez kvačica (a–z, A–Z), cifre, razmake i znake interpunkcije"
+msgstr "have only letters without accents (a–z, A–Z), digits, spaces and punctuation"
+
+msgid "mora da:"
+msgstr "must:"
+
+msgid "nema zarez <kbd>,</kbd>, tačku i zarez <kbd>;</kbd> ni uspravnu crtu <kbd>|</kbd>"
+msgstr "have no comma <kbd>,</kbd>, semicolon <kbd>;</kbd> or vertical bar <kbd>|</kbd>"
+
+msgid "nije sastavljena samo od razmaka"
+msgstr "not be only spaces"
+
+msgid "Šta menjate"
+msgstr "What you are changing"
+
+msgid "Otvoren"
+msgstr "Open"
+
+msgid "Zatvoren"
+msgstr "Closed"
+
+msgid "Na čekanju"
+msgstr "Waiting"
+
+msgid "Proverava se"
+msgstr "Being checked"
+
+msgid "Provereno"
+msgstr "Checked"
+
+msgid "Greška pri proveri"
+msgstr "Check failed"
+
+msgid "Svi pokušaji"
+msgstr "All attempts"
+
+msgid "Rezultat"
+msgstr "Result"
+
+msgid "Nazad na zadatak"
+msgstr "Back to the assignment"
+
+msgid "Širina leve kolone"
+msgstr "Width of the left column"
+
+msgid "Zadatak i testovi"
+msgstr "Task and tests"
+
+msgid "Upiši se u svoj prvi razred"
+msgstr "Join your first class"
+
+msgid "Upiši se u novi razred"
+msgstr "Join a new class"
+
+msgid "Još nemaš nijedan razred. Upiši kod koji ti je dao nastavnik i odmah vidiš zadatke."
+msgstr "You are not in any class yet. Enter the code your teacher gave you and you will see the assignments right away."
+
+msgid "Kod razreda"
+msgstr "Class code"
+
+msgid "10 slova i brojeva, dobićeš ga od nastavnika. Velika i mala slova i razmaci nisu bitni."
+msgstr "10 letters and digits; your teacher gives it to you. Capital letters and spaces do not matter."
+
+msgid "Upiši kod razreda."
+msgstr "Enter the class code."
+
+msgid "Kod nije tačan. Proveri ga sa nastavnikom i pokušaj ponovo."
+msgstr "The code is not right. Check it with your teacher and try again."
+
+msgid "Upiši me"
+msgstr "Join"
+
+msgid "Razredi"
+msgstr "Classes"
+
+msgid "Ovde će biti tvoji razredi"
+msgstr "Your classes will be here"
+
+msgid "Kad se upišeš, razred se pojavljuje na ovoj listi sa imenom nastavnika i kodom, da znaš da je pravi."
+msgstr "When you join, the class appears in this list with the teacher's name and its code, so you know it is the right one."
+
+msgid "Nastavnik: %(name)s"
+msgstr "Teacher: %(name)s"
+
+msgid "kod"
+msgstr "code"
+
+msgid "Sada si u razredu „%(name)s”"
+msgstr "You are now in the class “%(name)s”"
+
+msgid "Ovo su njegovi zadaci. Razred od sada vidiš i na stranici „Moji razredi”."
+msgstr "These are its assignments. From now on you also see the class on the “My classes” page."
+
+msgid "Zadaci"
+msgstr "Assignments"
+
+msgid "Poslednji pokušaj:"
+msgstr "Last attempt:"
+
+msgid "Nije predato"
+msgstr "Not submitted"
+
+msgid "Rešeno"
+msgstr "Solved"
+
+msgid "%(passed)s od %(total)s testova"
+msgstr "%(passed)s of %(total)s tests"
+
+msgid "Još nema zadataka"
+msgstr "No assignments yet"
+
+msgid "Nastavnik još nije dodao nijedan zadatak u ovaj razred."
+msgstr "The teacher has not added any assignment to this class yet."
+
+msgid "%(items)s ili %(last)s"
+msgstr "%(items)s or %(last)s"
+
+msgid "Predaj rešenje"
+msgstr "Submit solution"
+
+msgid "Kod je prazan. Napiši rešenje ili izaberi fajl."
+msgstr "The code is empty. Write a solution or choose a file."
+
+msgid "Kod ima %(sent)s znakova, a može najviše %(max)s. Skrati ga pa predaj ponovo."
+msgstr "The code has %(sent)s characters, and the limit is %(max)s. Shorten it and submit again."
+
+msgid "U kodu je bio nevidljiv znak koji ne može da se sačuva, pa je uklonjen. Proveri kod i predaj ponovo."
+msgstr "The code had an invisible character that cannot be saved, so it was removed. Check the code and submit again."
+
+msgid "Nastavnik je u međuvremenu zatvorio zadatak, pa rešenje nije predato. Tvoj kod je ostao ispod, da ga ne izgubiš."
+msgstr "The teacher has closed the assignment in the meantime, so the solution was not submitted. Your code is left below so you do not lose it."
+
+msgid "Predaješ prebrzo. Sačekaj još %(wait)s s i klikni „%(button)s” ponovo."
+msgstr "You are submitting too fast. Wait %(wait)s more seconds and click “%(button)s” again."
+
+msgid "Za ovaj zadatak nije podešen nijedan jezik za predaju. Javi se nastavniku."
+msgstr "No language is set up for submitting this assignment. Tell your teacher."
+
+msgid "Ovaj jezik nije dozvoljen u ovom kursu. Izaberi jezik sa spiska i predaj ponovo."
+msgstr "This language is not allowed in this course. Choose a language from the list and submit again."
+
+msgid "Nastavnik je u međuvremenu promenio jezike ovog kursa. Rešenje se sada predaje kao %(language)s. Proveri kod i predaj ponovo."
+msgstr "The teacher has changed the languages of this course in the meantime. The solution is now submitted as %(language)s. Check the code and submit again."
+
+msgid "Fajl mora da bude %(types)s."
+msgstr "The file must be %(types)s."
+
+msgid "U IDLE-u ga sačuvaj kao .py."
+msgstr "In IDLE, save it as .py."
+
+msgid "Fajl ne može da se pročita kao tekst."
+msgstr "The file cannot be read as text."
+
+msgid "Otvori ga u IDLE-u, sačuvaj ponovo kao .py i izaberi ga opet."
+msgstr "Open it in IDLE, save it again as .py and choose it again."
+
+msgid "Sačuvaj ga ponovo kao običan tekst (UTF-8) i izaberi ga opet."
+msgstr "Save it again as plain text (UTF-8) and choose it again."
+
+msgid "U fajlu nema koda. Izaberi fajl sa rešenjem."
+msgstr "There is no code in the file. Choose the file with your solution."
+
+msgid "Fajl ima više od %(max)s znakova. Skrati kod pa izaberi fajl opet."
+msgstr "The file has more than %(max)s characters. Shorten the code and choose the file again."
+
+msgid "Jezik"
+msgstr "Language"
+
+msgid "Najviše %(max)s znakova."
+msgstr "At most %(max)s characters."
+
+msgid "<kbd>Tab</kbd> uvlači red · <kbd>Esc</kbd> pa <kbd>Tab</kbd> izlazi iz editora"
+msgstr "<kbd>Tab</kbd> indents a line · <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves the editor"
+
+msgid "Najviše %(max)s znakova"
+msgstr "At most %(max)s characters"
+
+msgid "Pritisni Tab da izađeš iz editora."
+msgstr "Press Tab to leave the editor."
+
+msgid "{n} / {max} znakova"
+msgstr "{n} / {max} characters"
+
+msgid "sr-Latn-RS"
+msgstr "en-US"
+
+msgid "Kopiraj ulaz"
+msgstr "Copy input"
+
+msgid "Kopirano"
+msgstr "Copied"
+
+msgid "Nije kopirano"
+msgstr "Not copied"
+
+msgid "Ograničenja: vreme %(time)s ms za svaki test posebno, memorija %(memory)s MB (računa se samo ono što program sam koristi)."
+msgstr "Limits: time %(time)s ms for each test separately, memory %(memory)s MB (only what the program itself uses is counted)."
+
+msgid "Memorija ispod %(min)s MB ne može tačno da se izmeri za %(language)s, pa se ograničenje od %(memory)s MB ovde ne proverava."
+msgstr "Memory below %(min)s MB cannot be measured exactly for %(language)s, so the limit of %(memory)s MB is not checked here."
+
+msgid "iskorišćeno %(used)s MB od %(limit)s MB"
+msgstr "%(used)s MB used of %(limit)s MB"
+
+msgid "Pokušaj"
+msgstr "Attempt"
+
+msgid "Predato"
+msgstr "Submitted"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Testovi"
+msgstr "Tests"
+
+msgid "Savet"
+msgstr "Hint"
+
+msgid "%(passed)s od %(total)s"
+msgstr "%(passed)s of %(total)s"
+
+msgid "nema rezultata"
+msgstr "no result"
+
+msgid "Prikazan"
+msgstr "Shown"
+
+msgid "Nema saveta"
+msgstr "No hint"
+
+msgid "za pokušaj %(n)s"
+msgstr "for attempt %(n)s"
+
+msgid "Još nema pokušaja"
+msgstr "No attempts yet"
+
+msgid "Kad predaš rešenje, ovde se pojavljuju svi pokušaji i njihovi rezultati."
+msgstr "When you submit a solution, all your attempts and their results appear here."
+
+msgid "Moji pokušaji: %(title)s"
+msgstr "My attempts: %(title)s"
+
+msgid "Moji pokušaji"
+msgstr "My attempts"
+
+msgid "najbolji rezultat %(passed)s od %(total)s"
+msgstr "best result %(passed)s of %(total)s"
+
+msgid "Svi pokušaji za zadatak %(title)s, najnoviji prvi"
+msgstr "All attempts for the assignment %(title)s, newest first"
+
+msgid "Otvori rezultat"
+msgstr "Open result"
+
+msgid "Iz bilo kog rezultata možeš da otvoriš taj kod u editoru („Popravi ovo rešenje”) i nastaviš od njega."
+msgstr "From any result you can open that code in the editor (“Fix this solution”) and carry on from it."
+
+msgid "Popravi ovo rešenje"
+msgstr "Fix this solution"
+
+msgid "(prazno)"
+msgstr "(empty)"
+
+msgid "Razlikuje se"
+msgstr "Differs"
+
+msgid "Prošlo"
+msgstr "Passed"
+
+msgid "Palo"
+msgstr "Failed"
+
+msgid "Ovaj test je u međuvremenu izmenjen, pa se vide samo zahtevi."
+msgstr "This test has been changed in the meantime, so only the requests are shown."
+
+msgid "Zahtev %(n)s od %(total)s"
+msgstr "Request %(n)s of %(total)s"
+
+msgid "Zahtev %(n)s:"
+msgstr "Request %(n)s:"
+
+msgid "Očekivano: %(part)s"
+msgstr "Expected: %(part)s"
+
+msgid "Vraćeno: %(part)s"
+msgstr "Returned: %(part)s"
+
+msgid "(test ovo ne proverava)"
+msgstr "(the test does not check this)"
+
+msgid "Provera baze"
+msgstr "Database check"
+
+msgid "Provera baze posle zahteva"
+msgstr "Database check after the requests"
+
+msgid "Upit"
+msgstr "Query"
+
+msgid "Očekivani redovi"
+msgstr "Expected rows"
+
+msgid "Vraćeni redovi"
+msgstr "Returned rows"
+
+msgid "Duge vrednosti su skraćene."
+msgstr "Long values are shortened."
+
+msgid "Zadatak je zatvoren"
+msgstr "The assignment is closed"
+
+msgid "Predaja više nije moguća."
+msgstr "Submitting is no longer possible."
+
+msgid "Tvoji pokušaji i rezultati ostaju ovde."
+msgstr "Your attempts and results stay here."
+
+msgid "Baza podataka"
+msgstr "Database"
+
+msgid "Preuzmi schema.sql"
+msgstr "Download schema.sql"
+
+msgid "Pre svakog testa tvoja aplikacija dobija novu SQLite bazu <code>app.db</code> napravljenu iz ovog SQL-a."
+msgstr "Before every test your app gets a new SQLite database <code>app.db</code> built from this SQL."
+
+msgid "Da je napraviš lokalno, preuzmi <code>schema.sql</code> u fasciklu svoje aplikacije i u njoj pokreni ovu komandu (radi u PowerShellu, cmd-u i terminalu):"
+msgstr "To build it locally, download <code>schema.sql</code> into your app's folder and run this command there (it works in PowerShell, cmd and a terminal):"
+
+msgid "Napravi app.db"
+msgstr "Build app.db"
+
+msgid "Primer"
+msgstr "Example"
+
+msgid "test „%(name)s”"
+msgstr "test “%(name)s”"
+
+msgid "Tvoja aplikacija dobija ove zahteve i mora da odgovori kako piše."
+msgstr "Your app gets these requests and must answer as described."
+
+msgid "Ostali testovi proveravaju i druge slučajeve. Neki od njih mogu biti skriveni."
+msgstr "The other tests check other cases too. Some of them may be hidden."
+
+msgid "Tvoj program dobija tačno ovaj ulaz i mora da ispiše tačno ovaj izlaz."
+msgstr "Your program gets exactly this input and must print exactly this output."
+
+msgid "Ulaz"
+msgstr "Input"
+
+msgid "Očekivani izlaz"
+msgstr "Expected output"
+
+msgid "(prazno: program ne dobija ulaz)"
+msgstr "(empty: the program gets no input)"
+
+msgid "(prazno: program ne ispisuje ništa)"
+msgstr "(empty: the program prints nothing)"
+
+msgid "Ovaj zadatak nema primer"
+msgstr "This assignment has no example"
+
+msgid "Svi testovi su skriveni. Pažljivo pročitaj opis: ulaz i izlaz moraju da budu tačno kako piše."
+msgstr "All tests are hidden. Read the description carefully: input and output must be exactly as described."
+
+msgid "Rešenje nije predato"
+msgstr "The solution was not submitted"
+
+msgid "Predaja trenutno nije moguća"
+msgstr "Submitting is not possible right now"
+
+msgid "Za ovaj zadatak nijedan jezik nije podešen. Javi se nastavniku."
+msgstr "No language is set up for this assignment. Tell your teacher."
+
+msgid "Tvoje rešenje"
+msgstr "Your solution"
+
+msgid "Tvoj kod je ostao ovde, ništa nije izgubljeno."
+msgstr "Your code stayed here, nothing is lost."
+
+msgid "Ovde je kod iz pokušaja %(n)s. Popravi ga i predaj ponovo."
+msgstr "Here is the code from attempt %(n)s. Fix it and submit again."
+
+msgid "Ovde je tvoje poslednje rešenje (pokušaj %(n)s, %(when)s). Popravi ga i predaj ponovo."
+msgstr "Here is your latest solution (attempt %(n)s, %(when)s). Fix it and submit again."
+
+msgid "Napiši rešenje ovde ili izaberi fajl iz IDLE-a (ispod)."
+msgstr "Write your solution here or choose a file from IDLE (below)."
+
+msgid "Napiši rešenje ovde ili izaberi fajl (ispod)."
+msgstr "Write your solution here or choose a file (below)."
+
+msgid "Imaš fajl iz IDLE-a? Predaj fajl"
+msgstr "Do you have a file from IDLE? Submit the file"
+
+msgid "Imaš fajl sa kodom? Predaj fajl"
+msgstr "Do you have a file with code? Submit the file"
+
+msgid "Fajl sa kodom"
+msgstr "File with code"
+
+msgid ", najviše %(max)s znakova. Predaje se tačno ono što piše u fajlu, kao da je ukucano ovde. Ime fajla se ne čuva. Ako izabereš fajl, predaje se fajl, a tekst iznad se ne predaje."
+msgstr ", at most %(max)s characters. Exactly what is written in the file is submitted, as if you had typed it here. The file name is not stored. If you choose a file, the file is submitted and the text above is not."
+
+msgid "Kod koji nije predat"
+msgstr "Code that was not submitted"
+
+msgid "Tvoje poslednje rešenje"
+msgstr "Your latest solution"
+
+msgid "kopiraj ga ako želiš da ga sačuvaš"
+msgstr "copy it if you want to keep it"
+
+msgid "pokušaj %(n)s, %(when)s"
+msgstr "attempt %(n)s, %(when)s"
+
+msgid "Kod"
+msgstr "Code"
+
+msgid "Još nema predatih rešenja."
+msgstr "No solutions submitted yet."
+
+msgid "Tvoji pokušaji"
+msgstr "Your attempts"
+
+msgid "Tvoji pokušaji za zadatak %(title)s, najnoviji prvi"
+msgstr "Your attempts for the assignment %(title)s, newest first"
+
+msgid "Rezultat provere"
+msgstr "Check result"
+
+msgid "Prošao"
+msgstr "Passed"
+
+msgid "Pao"
+msgstr "Failed"
+
+msgid "Greška u programu"
+msgstr "Error in the program"
+
+msgid "Prekoračeno vreme"
+msgstr "Time exceeded"
+
+msgid "Prekoračena memorija"
+msgstr "Memory exceeded"
+
+msgid "Tačan ispis, prekoračena memorija"
+msgstr "Correct output, memory exceeded"
+
+msgid "Program nije preveden"
+msgstr "The program did not build"
+
+msgid "Previše ispisa"
+msgstr "Too much output"
+
+msgid "Pokušaj %(n)s"
+msgstr "Attempt %(n)s"
+
+msgid "pokušaj %(n)s · predato %(when)s"
+msgstr "attempt %(n)s · submitted %(when)s"
+
+msgid "%(passed)s / %(total)s testova prošlo"
+msgstr "%(passed)s / %(total)s tests passed"
+
+msgid "Zadatak je rešen."
+msgstr "The assignment is solved."
+
+msgid "Provera traje duže nego obično"
+msgstr "The check is taking longer than usual"
+
+msgid "Tvoje rešenje je sačuvano i rezultat će biti ovde čim stigne."
+msgstr "Your solution is saved and the result will be here as soon as it arrives."
+
+msgid "Stranica se više ne osvežava sama."
+msgstr "The page no longer refreshes itself."
+
+msgid "Stranica se sama osvežava."
+msgstr "The page refreshes itself."
+
+msgid "Tvoje rešenje je u redu za proveru i uskoro kreće. Stranica se sama osvežava, ne moraš ništa da radiš."
+msgstr "Your solution is in the queue and will start soon. The page refreshes itself, you do not have to do anything."
+
+msgid "Proverava se…"
+msgstr "Being checked…"
+
+msgid "Tvoj kod se pokreće na testovima. Obično traje 1 do 10 sekundi. Stranica se sama osvežava."
+msgstr "Your code is running on the tests. It usually takes 1 to 10 seconds. The page refreshes itself."
+
+msgid "Primljeno"
+msgstr "Received"
+
+msgid "Osveži sada"
+msgstr "Refresh now"
+
+msgid "Provera nije uspela"
+msgstr "The check did not work"
+
+msgid "Greška nije do tebe. Pošalji isto rešenje ponovo. Ako se ponovi, javi nastavniku."
+msgstr "The error is not your fault. Send the same solution again. If it happens again, tell your teacher."
+
+msgid "Pošalji ponovo"
+msgstr "Send again"
+
+msgid "testova je prošlo"
+msgstr "tests passed"
+
+msgid "Svi testovi su prošli. Zadatak je rešen."
+msgstr "All tests passed. The assignment is solved."
+
+msgid "za test „%(name)s”"
+msgstr "for test “%(name)s”"
+
+msgid "za skrivene testove"
+msgstr "for the hidden tests"
+
+msgid "Savet za test"
+msgstr "Hint for test"
+
+msgid "Izabran je prvi test koji pada. Možeš da izabereš drugi pre nego što zatražiš."
+msgstr "The first failing test is selected. You can pick another before you ask."
+
+msgid "Za sledeći savet pošalji novo rešenje."
+msgstr "For the next hint, send a new solution."
+
+msgid "Da li ti je savet pomogao?"
+msgstr "Did the hint help you?"
+
+msgid "Pomogao je"
+msgstr "It helped"
+
+msgid "Nije pomogao"
+msgstr "It did not help"
+
+msgid "Tvoja ocena: pomogao je. Hvala!"
+msgstr "Your rating: it helped. Thank you!"
+
+msgid "Tvoja ocena: nije pomogao. Hvala!"
+msgstr "Your rating: it did not help. Thank you!"
+
+msgid "Savet ti ne treba"
+msgstr "You do not need a hint"
+
+msgid "Svi testovi su prošli, pa nema šta da se popravlja."
+msgstr "All tests passed, so there is nothing to fix."
+
+msgid "Savet ti kaže šta nije u redu, ali ne daje gotovo rešenje. Za jedno rešenje možeš da tražiš jedan savet."
+msgstr "A hint tells you what is wrong, but does not give the finished solution. You can ask for one hint per solution."
+
+msgid "Zatraži savet"
+msgstr "Ask for a hint"
+
+msgid "Savet za ovaj test"
+msgstr "Hint for this test"
+
+msgid "skrivene testove"
+msgstr "the hidden tests"
+
+msgid "Danas ti je ostalo <strong>%(left)s od %(limit)s</strong> saveta."
+msgstr "You have <strong>%(left)s of %(limit)s</strong> hints left today."
+
+msgid "Savet se piše…"
+msgstr "The hint is being written…"
+
+msgid "Obično traje do 15 sekundi. Stranica se sama osvežava, ne moraš ništa da radiš."
+msgstr "It usually takes up to 15 seconds. The page refreshes itself, you do not have to do anything."
+
+msgid "Obično traje do 15 sekundi. Ova stranica se sada ne osvežava sama: <a href=\"%(url)s\">otvori rezultat</a> za koji trenutak. Tvoj kod ostaje u editoru."
+msgstr "It usually takes up to 15 seconds. This page does not refresh itself now: <a href=\"%(url)s\">open the result</a> in a moment. Your code stays in the editor."
+
+msgid "Zadatak je već rešen"
+msgstr "The assignment is already solved"
+
+msgid "Ovaj zadatak je već rešen u pokušaju %(n)s. Za ovo rešenje se savet ne može tražiti."
+msgstr "This assignment was already solved in attempt %(n)s. You cannot ask for a hint for this solution."
+
+msgid "Saveti za danas su potrošeni"
+msgstr "Today's hints are used up"
+
+msgid "Svih %(limit)s saveta za danas je iskorišćeno. Od ponoći možeš ponovo da ih tražiš."
+msgstr "All %(limit)s hints for today are used. You can ask for them again after midnight."
+
+msgid "Savet nije dostupan"
+msgstr "No hint available"
+
+msgid "Za ovo rešenje savet neće stići. Probaj da nađeš grešku uz testove i poruku ispod, ili pošalji novo rešenje i zatraži savet za njega."
+msgstr "No hint will come for this solution. Try to find the mistake with the tests and the message below, or send a new solution and ask for a hint for it."
+
+msgid "Poruka o grešci"
+msgstr "Error message"
+
+msgid "Prvi test koji nije prošao"
+msgstr "First test that did not pass"
+
+msgid "Program nije preveden, pa nijedan test nije pokrenut."
+msgstr "The program did not build, so no test was run."
+
+msgid "Ovo su ispisali %(tools)s"
+msgstr "These were printed by %(tools)s"
+
+msgid "„red” pokazuje gde da gledaš u svom kodu"
+msgstr "“line” shows where to look in your code"
+
+msgid "„Red” pokazuje gde da gledaš u svom kodu."
+msgstr "“Line” shows where to look in your code."
+
+msgid "Ovo je ispisao Python kad je tvoj program pao. Broj reda pokazuje gde da gledaš u svom kodu."
+msgstr "Python printed this when your program crashed. The line number shows where to look in your code."
+
+msgid "Ovako se tvoj program završio kad je pao na testu."
+msgstr "This is how your program ended when it crashed on a test."
+
+msgid "%(passed)s od %(total)s prošlo"
+msgstr "%(passed)s of %(total)s passed"
+
+msgid "Ovaj test je u međuvremenu izmenjen, pa se vidi samo šta je tvoj program ispisao."
+msgstr "This test has been changed in the meantime, so you only see what your program printed."
+
+msgid "Test nema ulaz."
+msgstr "The test has no input."
+
+msgid "Test ne očekuje nikakav izlaz."
+msgstr "The test expects no output."
+
+msgid "Izlaz tvog programa"
+msgstr "Your program's output"
+
+msgid "Program nije ništa ispisao."
+msgstr "The program printed nothing."
+
+msgid "Ispis tvog programa je skraćen."
+msgstr "Your program's output was shortened."
+
+msgid "Skriveni testovi: %(n)s"
+msgstr "Hidden tests: %(n)s"
+
+msgid "Prošlo %(passed)s od %(total)s"
+msgstr "Passed %(passed)s of %(total)s"
+
+msgid "najviše %(ms)s ms · %(mb)s MB"
+msgstr "at most %(ms)s ms · %(mb)s MB"
+
+msgid "Nazad na zadatke"
+msgstr "Back to the assignments"
+
+msgid "Otvori kod u editoru"
+msgstr "Open the code in the editor"
+
+msgid "Tvoj kod"
+msgstr "Your code"
+
+msgid "pokušaj %(n)s"
+msgstr "attempt %(n)s"
+
+msgid "predato %(when)s"
+msgstr "submitted %(when)s"
+
+msgid "Predaj ponovo"
+msgstr "Submit again"
+
+msgid "Tvoj kod ostaje ovde, ništa nije izgubljeno."
+msgstr "x"
+
+msgid "Tvoj kod, pokušaj %(n)s"
+msgstr "Your code, attempt %(n)s"
+
+msgid "Parametri upita"
+msgstr "Query parameters"
+
+msgid "Zaglavlja zahteva"
+msgstr "Request headers"
+
+msgid "Polja forme"
+msgstr "Form fields"
+
+msgid "JSON telo"
+msgstr "JSON body"
+
+msgid "Telo"
+msgstr "Body"
+
+msgid "Telo (JSON)"
+msgstr "Body (JSON)"
+
+msgid "Zaglavlje %(name)s"
+msgstr "Header %(name)s"
+
+msgid "nije poslato"
+msgstr "not sent"
+
+msgid "nije u odgovoru, ispis je možda skraćen"
+msgstr "not in the answer, the output may have been cut"
+
+msgid "Odgovori su popunili dozvoljeni ispis, pa vraćeni redovi mogu biti nepotpuni."
+msgstr "The answers filled the allowed output, so the returned rows may be incomplete."
+
+msgid "Upit nije uspeo: %(error)s"
+msgstr "The query failed: %(error)s"
+
+msgid "Kopiraj SQL"
+msgstr "Copy SQL"
+
+msgid "Kopiraj komandu"
+msgstr "Copy command"
+# Class page language setting (ticket 073).
+msgid "Jezik kursa"
+msgstr "Class language"
+
+msgid "Na kom jeziku učenici vide stranice kursa"
+msgstr "The language students see this class's pages in"
+
+msgid "Naslove, opise i nazive testova učenici vide onako kako ste ih napisali. Učenici kursa na engleskom dobijaju i savete na engleskom, za sada samo za Python."
+msgstr "Students see titles, descriptions and test names as you wrote them. Students of an English class also get their hints in English, for now for Python only."
+
+msgid "Sačuvaj jezik"
+msgstr "Save language"
+
+msgid "Jezik kursa je sačuvan"
+msgstr "Class language saved"
+
+msgid "Učenici sada vide stranice ovog kursa na engleskom."
+msgstr "Students of this class now see its pages in English."
+
+msgid "Učenici sada vide stranice ovog kursa na srpskom."
+msgstr "Students of this class now see its pages in Serbian."
+
+# Teacher pages (ticket 075)
+
+msgid "Ispravite test ili rešenje pre nego što zadatak otvorite. Otvaranje nije blokirano."
+msgstr "Fix the test or the solution before you open the assignment. Opening is not blocked."
+
+msgid "Izlaz greške (stderr)"
+msgstr "Error output (stderr)"
+
+msgid "Izlaz rešenja"
+msgstr "Solution output"
+
+msgid "Izlaz rešenja je skraćen."
+msgstr "The solution output was cut short."
+
+msgid "Izlaz rešenja je tačan, ali je rešenje prekoračilo ograničenje memorije."
+msgstr "The solution's output is correct, but it exceeded the memory limit."
+
+msgid "Odgovor rešenja"
+msgstr "Solution response"
+
+msgid "Odgovor rešenja je skraćen, pa se zahtevi ne mogu prikazati."
+msgstr "The solution's response was cut short, so the requests cannot be shown."
+
+msgid "Provera počinje čim radnik završi predaje učenika."
+msgstr "The check starts as soon as the worker has finished the students' submissions."
+
+msgid "Provera rešenja"
+msgstr "Solution check"
+
+msgid "Rešenje koje ste sačuvali, pokrenuto na svim testovima, i skrivenim"
+msgstr "The solution you saved, run on all tests, including hidden ones"
+
+msgid "Rešenje ne prolazi %(bad)s od %(total)s %(word)s"
+msgstr "The solution fails %(bad)s of %(total)s %(word)s"
+
+msgid "Rešenje nije dalo odgovor."
+msgstr "The solution gave no response."
+
+msgid "Rešenje nije dovršilo ovaj test, pa izlaz nije upoređen."
+msgstr "The solution did not finish this test, so its output was not compared."
+
+msgid "Rešenje nije ništa ispisalo."
+msgstr "The solution printed nothing."
+
+msgid "Rešenje nije pokrenuto na testovima. Proverite jezik rešenja i da li odgovara vrsti testova, pa sačuvajte zadatak ponovo. Zadatak možete otvoriti i bez provere."
+msgstr "The solution could not be run on the tests. Check the solution's language and that it matches the kind of tests, then save the assignment again. You can also open the assignment without the check."
+
+msgid "Rešenje prolazi"
+msgstr "The solution passes"
+
+msgid "Stranica se više ne osvežava sama, osvežite je kasnije."
+msgstr "The page no longer refreshes itself; refresh it later."
+
+msgid "Traje duže nego obično."
+msgstr "This is taking longer than usual."
+
+msgid "Traje duže nego obično. Stranica se više ne osvežava sama, osvežite je kasnije."
+msgstr "This is taking longer than usual. The page no longer refreshes itself; refresh it later."
+
+msgid "U redu"
+msgstr "OK"
+
+msgid "U redu čeka"
+msgstr "Waiting in the queue"
+
+msgid "jedini test"
+msgstr "the only test"
+
+msgid "svih %(total)s %(word)s"
+msgstr "all %(total)s %(word)s"
+
+msgid "Bolji savet: %(teacher_name)s, %(updated_at)s"
+msgstr "Better hint: %(teacher_name)s, %(updated_at)s"
+
+msgid "Iz bezbednosnih razloga su oba polja prazna. Unesite lozinku ponovo."
+msgstr "For security, both fields are empty. Enter the password again."
+
+msgid "Lozinka je postavljena"
+msgstr "Password set"
+
+msgid "Lozinka nije postavljena"
+msgstr "Password not set"
+
+msgid "Nije napravljen"
+msgstr "Not created"
+
+msgid "Nije tražen"
+msgstr "Not requested"
+
+msgid "Odbijen"
+msgstr "Rejected"
+
+msgid "Ponovite lozinku"
+msgstr "Repeat the password"
+
+msgid "Postavi lozinku"
+msgstr "Set password"
+
+msgid "Skriven"
+msgstr "Hidden"
+
+msgid "Tražen, bez saveta"
+msgstr "Requested, no hint"
+
+msgid "Vidljiv"
+msgstr "Visible"
+
+msgid "Za koga"
+msgstr "For whom"
+
+msgid "bez razloga"
+msgstr "no reason"
+
+msgid "blok koda"
+msgstr "code block"
+
+msgid "dugačka linija koda"
+msgstr "long line of code"
+
+msgid "greška kod dobavljača"
+msgstr "error at the provider"
+
+msgid "isteklo vreme"
+msgstr "timed out"
+
+msgid "model je vratio neispravan odgovor"
+msgstr "the model returned an invalid response"
+
+msgid "previše liči na rešenje"
+msgstr "too similar to the solution"
+
+msgid "%(rows)s od najviše %(max_rows)s"
+msgstr "%(rows)s of at most %(max_rows)s"
+
+msgid "(nije obavezno)"
+msgstr "(optional)"
+
+msgid "(zamenjuje tekst iznad)"
+msgstr "(replaces the text above)"
+
+msgid "(šta mora da ispiše)"
+msgstr "(what it must print)"
+
+msgid "(šta program čita)"
+msgstr "(what the program reads)"
+
+msgid ", naziv"
+msgstr ", name"
+
+msgid ", očekivani izlaz"
+msgstr ", expected output"
+
+msgid ", ulaz"
+msgstr ", input"
+
+msgid ". Zato u vidljivim testovima ne držite slučaj koji otkriva rešenje; skrivene testove učenik ne vidi."
+msgstr ". So do not keep a case that gives away the solution in the visible tests; students never see the hidden ones."
+
+msgid "Baza se ne piše u testovima: izbacite ključ „database” i SQL stavite u polje „SQL baze” iznad."
+msgstr "The database is not written in the tests: remove the “database” key and put the SQL in the “Database SQL” field above."
+
+msgid "Dodaj test"
+msgstr "Add test"
+
+msgid "Dodajte bar jedan test."
+msgstr "Add at least one test."
+
+msgid "Dodat je test %(rows)s. Ništa još nije sačuvano."
+msgstr "Test %(rows)s added. Nothing is saved yet."
+
+msgid "Dok ste menjali zadatak, neko je predao rešenje, pa se testovi više ne mogu menjati. Ostale izmene nisu sačuvane; sačuvajte ponovo."
+msgstr "While you were editing the assignment, someone submitted a solution, so the tests can no longer be changed. The other changes were not saved; save again."
+
+msgid "Fajl je predugačak (najviše %(max_sql_chars_text)s znakova)."
+msgstr "The file is too long (at most %(max_sql_chars_text)s characters)."
+
+msgid "Fajl mora da ima nastavak .sql."
+msgstr "The file must have the extension .sql."
+
+msgid "Fajl ne može da se pročita kao tekst. Sačuvajte ga kao UTF-8 i izaberite ga ponovo."
+msgstr "The file cannot be read as text. Save it as UTF-8 and choose it again."
+
+msgid "Ili izaberite .sql fajl"
+msgstr "Or choose a .sql file"
+
+msgid "Izaberite jezik rešenja sa spiska."
+msgstr "Choose the solution's language from the list."
+
+msgid "Izmena"
+msgstr "Edit"
+
+msgid "Izmena zadatka"
+msgstr "Edit assignment"
+
+msgid "Izmene se čuvaju tek kad kliknete „%(save_label)s”."
+msgstr "Changes are saved only when you click “%(save_label)s”."
+
+msgid "Jedno heširanje lozinke troši oko 32 MB, pa ispod %(web_default_memory_mb)s MB padaju i tačne aplikacije koje registruju korisnike."
+msgstr "One password hash uses about 32 MB, so below %(web_default_memory_mb)s MB even correct apps that register users fail."
+
+msgid "Jezik rešenja"
+msgstr "Solution language"
+
+msgid "Ključ „kind” može da bude samo http, ili ga izostavite."
+msgstr "The “kind” key can only be http, or leave it out."
+
+msgid "Kopiraj upit"
+msgstr "Copy prompt"
+
+msgid "Kopiraj upit za LLM"
+msgstr "Copy prompt for the LLM"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "Memorija"
+msgstr "Memory"
+
+msgid "Memorijsko ograničenje mora biti ceo pozitivan broj megabajta."
+msgstr "The memory limit must be a whole positive number of megabytes."
+
+msgid "Memorijsko ograničenje može biti najviše %(max_memory_mb)s MB."
+msgstr "The memory limit can be at most %(max_memory_mb)s MB."
+
+msgid "Memorijsko ograničenje ne može biti manje od %(min_memory_mb)s MB: manja vrednost se ne može pouzdano izmeriti."
+msgstr "The memory limit cannot be less than %(min_memory_mb)s MB: a smaller value cannot be measured reliably."
+
+msgid "Najviše %(max_code_chars_text)s znakova"
+msgstr "At most %(max_code_chars_text)s characters"
+
+msgid "Najviše %(max_rows)s testova."
+msgstr "At most %(max_rows)s tests."
+
+msgid "Najviše %(max_sql_chars_text)s znakova"
+msgstr "At most %(max_sql_chars_text)s characters"
+
+msgid "Najviše %(max_test_file_bytes_text)s znakova"
+msgstr "At most %(max_test_file_bytes_text)s characters"
+
+msgid "Nalepite YAML pre učitavanja."
+msgstr "Paste YAML before loading."
+
+msgid "Nalepite testove u YAML formatu"
+msgstr "Paste the tests in YAML format"
+
+msgid "Naslov"
+msgstr "Title"
+
+msgid "Naslov je predugačak (najviše 255 znakova)."
+msgstr "The title is too long (at most 255 characters)."
+
+msgid "Naziv"
+msgstr "Name"
+
+msgid "Naziv je predugačak (najviše 100 znakova)."
+msgstr "The name is too long (at most 100 characters)."
+
+msgid "Naziv:"
+msgstr "Name:"
+
+msgid "Neispravan test."
+msgstr "Invalid test."
+
+msgid "Neispravna vrednost."
+msgstr "Invalid value."
+
+msgid "Nesačuvane izmene. Ništa nije sačuvano dok ne kliknete „%(save_label)s”."
+msgstr "Unsaved changes. Nothing is saved until you click “%(save_label)s”."
+
+msgid "Nijedan test nije vidljiv, pa učenici neće videti primer."
+msgstr "No test is visible, so students will not see an example."
+
+msgid "Ništa nije sačuvano dok ne kliknete „%(save_label)s”. Dodavanje i uklanjanje testa ne čuva."
+msgstr "Nothing is saved until you click “%(save_label)s”. Adding and removing a test does not save."
+
+msgid "Novi zadatak"
+msgstr "New assignment"
+
+msgid "Od %(min_memory_mb)s do %(max_memory_mb)s MB, računa se samo ono što program sam koristi (bez praznog Pythona)."
+msgstr "From %(min_memory_mb)s to %(max_memory_mb)s MB, counting only what the program itself uses (not the empty Python)."
+
+msgid "Od %(min_time_ms)s do %(max_time_ms)s ms, važi za svaki test posebno."
+msgstr "From %(min_time_ms)s to %(max_time_ms)s ms, applies to each test separately."
+
+msgid "Ograničenja po testu"
+msgstr "Limits per test"
+
+msgid "Pomoć učeniku"
+msgstr "Help for students"
+
+msgid "Saveti kad test ne prođe"
+msgstr "Hints when a test fails"
+
+msgid "Učenik može da zatraži savet koji ne otkriva rešenje. Isključite ih, na primer, za proveru znanja."
+msgstr "The student can ask for a hint that does not give away the solution. Turn them off, for example, for a quiz or an exam."
+
+msgid "Saveti su isključeni"
+msgstr "Hints are off"
+
+msgid "Za ovaj zadatak nastavnik je isključio savete. Testovi ispod pokazuju šta ne prolazi."
+msgstr "Your teacher turned hints off for this assignment. The tests below show what does not pass."
+
+msgid "Dopuna koda u editoru učenika"
+msgstr "Code completion in the student editor"
+
+msgid "Dok kuca, učenik vidi predloge: ključne reči jezika i imena iz svog koda."
+msgstr "While typing, the student sees suggestions: the language's keywords and the names in their own code."
+
+msgid "Ovaj naziv već ima drugi test. Nazivi moraju biti različiti."
+msgstr "This name already belongs to another test. Names must be different."
+
+msgid "Ovo su testovi za web aplikaciju (kind: http). Ovde se učitavaju samo testovi sa ulazom i izlazom."
+msgstr "These are tests for a web application (kind: http). Only tests with input and output are loaded here."
+
+msgid "Očekivani izlaz je predugačak (najviše 1000 znakova)."
+msgstr "The expected output is too long (at most 1000 characters)."
+
+msgid "Podržan je Markdown: naslovi, liste, kod, tabele. Prelomi redova ostaju kakve ste ih napisali. Navedite šta program čita i šta ispisuje, sa primerom."
+msgstr "Markdown is supported: headings, lists, code, tables. Line breaks stay as you wrote them. Say what the program reads and what it prints, with an example."
+
+msgid "Previše testova (najviše 100)."
+msgstr "Too many tests (at most 100)."
+
+msgid "Primer za učenike"
+msgstr "Example for students"
+
+msgid "Rešenje"
+msgstr "Solution"
+
+msgid "Rešenje je predugačko."
+msgstr "The solution is too long."
+
+msgid "SQL baze"
+msgstr "Database SQL"
+
+msgid "SQL baze je predugačak (najviše %(max_sql_chars_text)s znakova)."
+msgstr "The database SQL is too long (at most %(max_sql_chars_text)s characters)."
+
+msgid "SQL baze nije prošao proveru (SQLite): %(detail)s"
+msgstr "The database SQL failed the check (SQLite): %(detail)s"
+
+msgid "SQL nije mogao da se proveri na vreme (server je zauzet ili je SQL veoma spor). Pokušajte ponovo; ako se ponavlja, skratite SQL."
+msgstr "The SQL could not be checked in time (the server is busy or the SQL is very slow). Try again; if it keeps happening, shorten the SQL."
+
+msgid "Savet ga koristi samo za predaje na istom jeziku."
+msgstr "The hint uses it only for submissions in the same language."
+
+msgid "Sačuvaj"
+msgstr "Save"
+
+msgid "Sačuvaj izmene"
+msgstr "Save changes"
+
+msgid "Sačuvaj zadatak"
+msgstr "Save assignment"
+
+msgid "Skriven test"
+msgstr "Hidden test"
+
+msgid "Spisak <code>cases</code> sa <code>name</code>, <code>hidden</code>, <code>input</code> i <code>expected_output</code>. Učitavanje zamenjuje sve testove ispod i ništa ne čuva. Možete nalepiti i blok sa ```."
+msgstr "A list <code>cases</code> with <code>name</code>, <code>hidden</code>, <code>input</code> and <code>expected_output</code>. Loading replaces all the tests below and saves nothing. You can also paste a block with ```."
+
+msgid "Spisak <code>cases</code>, bez ključa <code>database</code> (SQL je u polju iznad). Test ima <code>name</code> i <code>steps</code>: zahteve (<code>method</code>, <code>path</code>, <code>query</code>, <code>headers</code>, <code>form</code> ili <code>json</code>) sa <code>expect</code> (<code>status</code>, <code>json</code>, <code>text</code>, <code>headers</code>). Kolačići se pamte unutar testa. Test može da završi sa <code>db_check</code>: <code>query</code> i <code>rows</code> koje mora da vrati. Učenici vide sve testove, pa skrivene ne pravite. U polju je primer koji treba zameniti svojim testovima."
+msgstr "A list <code>cases</code>, without the key <code>database</code> (the SQL is in the field above). A test has <code>name</code> and <code>steps</code>: requests (<code>method</code>, <code>path</code>, <code>query</code>, <code>headers</code>, <code>form</code> or <code>json</code>) with <code>expect</code> (<code>status</code>, <code>json</code>, <code>text</code>, <code>headers</code>). Cookies are kept within a test. A test can end with <code>db_check</code>: <code>query</code> and the <code>rows</code> it must return. Students see all the tests, so do not make hidden ones. The field holds an example you should replace with your own tests."
+
+msgid "Stranica se ponovo učita sa još jednim praznim testom. Ništa se ne čuva."
+msgstr "The page reloads with one more empty test. Nothing is saved."
+
+msgid "Tekst koji nalepite u svoj LLM. Napravljen je od polja kako su poslednji put nacrtana; dugme iznad ga uzima iz polja kako su sada ukucana. Odgovor nalepite u polje za testove."
+msgstr "Text to paste into your LLM. It is built from the fields as they were last drawn; the button above takes it from the fields as typed now. Paste the answer into the tests field."
+
+msgid "Tekst zadatka"
+msgstr "Assignment text"
+
+msgid "Tekst zadatka je predugačak."
+msgstr "The assignment text is too long."
+
+msgid "Test %(i)s"
+msgstr "Test %(i)s"
+
+msgid "Test %(index)s"
+msgstr "Test %(index)s"
+
+msgid "Test je uklonjen sa spiska. Ništa još nije sačuvano."
+msgstr "The test was removed from the list. Nothing is saved yet."
+
+msgid "Testovi (YAML)"
+msgstr "Tests (YAML)"
+
+msgid "Testovi iz YAML-a"
+msgstr "Tests from YAML"
+
+msgid "Testovi moraju biti YAML sa spiskom „cases”."
+msgstr "The tests must be YAML with a list “cases”."
+
+msgid "Testovi nisu ispravan YAML: %(detail)s"
+msgstr "The tests are not valid YAML: %(detail)s"
+
+msgid "Testovi nisu ispravni: %(detail)s"
+msgstr "The tests are not valid: %(detail)s"
+
+msgid "Testovi su predugački (najviše %(max_test_file_kb)s KB)."
+msgstr "The tests are too long (at most %(max_test_file_kb)s KB)."
+
+msgid "Testovi su zaključani"
+msgstr "The tests are locked"
+
+msgid "Traži i rešenje"
+msgstr "Also ask for a solution"
+
+msgid "UTF-8 tekst, najviše %(max_sql_chars_text)s znakova."
+msgstr "UTF-8 text, at most %(max_sql_chars_text)s characters."
+
+msgid "Ukloni test"
+msgstr "Remove test"
+
+msgid "Ulaz i izlaz programa"
+msgstr "Program input and output"
+
+msgid "Ulaz je predugačak (najviše 1000 znakova)."
+msgstr "The input is too long (at most 1000 characters)."
+
+msgid "Unesite SQL baze: bez njega aplikacija nema podatke."
+msgstr "Enter the database SQL: without it the app has no data."
+
+msgid "Unesite naslov."
+msgstr "Enter a title."
+
+msgid "Unesite naziv testa."
+msgstr "Enter a test name."
+
+msgid "Unesite tekst zadatka."
+msgstr "Enter the assignment text."
+
+msgid "Unesite testove u YAML-u."
+msgstr "Enter the tests in YAML."
+
+msgid "Upit sa zahtevom za rešenje"
+msgstr "Prompt asking for a solution"
+
+msgid "Upit u „db_check” ne radi na SQL-u baze: %(detail)s"
+msgstr "The “db_check” query does not work on the database SQL: %(detail)s"
+
+msgid "Upit za LLM"
+msgstr "Prompt for the LLM"
+
+msgid "Učenici ga nikad ne vide. Služi proveri saveta: savet koji previše liči na rešenje se ne prikazuje."
+msgstr "Students never see it. It is used to check hints: a hint that is too similar to the solution is not shown."
+
+msgid "Učenici pre predaje vide sve testove koji nisu skriveni (naziv, ulaz i očekivani izlaz). Primer u tekstu zadatka je"
+msgstr "Before handing in, students see every test that is not hidden (name, input and expected output). The example in the task text is"
+
+msgid "Učenici ovaj test vide i kao primer u tekstu zadatka. Ne stavljajte ovde slučaj koji otkriva rešenje."
+msgstr "Students also see this test as the example in the task text. Do not put a case here that gives away the solution."
+
+msgid "Učenik vidi samo da je pao, ne i ulaz."
+msgstr "The student only sees that it failed, not the input."
+
+msgid "Učitaj u testove"
+msgstr "Load into tests"
+
+msgid "Učitani testovi: %(rows)s. Pregledajte ih i sačuvajte."
+msgstr "Tests loaded: %(rows)s. Review them and save."
+
+msgid "Učitavanje aplikacije i pravljenje baze računaju se u to vreme."
+msgstr "Loading the app and creating the database count towards this time."
+
+msgid "Vreme"
+msgstr "Time"
+
+msgid "Vremensko ograničenje mora biti ceo pozitivan broj milisekundi."
+msgstr "The time limit must be a whole positive number of milliseconds."
+
+msgid "Vremensko ograničenje može biti najviše %(max_time_ms)s ms."
+msgstr "The time limit can be at most %(max_time_ms)s ms."
+
+msgid "Vremensko ograničenje ne može biti manje od %(min_time_ms)s ms: pokretanje Pythona samo troši deo tog vremena, pa bi i tačna rešenja povremeno prekoračila."
+msgstr "The time limit cannot be less than %(min_time_ms)s ms: starting Python alone uses part of that time, so even correct solutions would occasionally exceed it."
+
+msgid "Vrsta se bira pri pravljenju zadatka i ne menja se kad učenici počnu da predaju. Promena vrste samo ponovo iscrtava stranicu; ništa se ne čuva."
+msgstr "The kind is chosen when the assignment is created and does not change once students start submitting. Changing the kind only redraws the page; nothing is saved."
+
+msgid "Vrsta testova"
+msgstr "Kind of tests"
+
+msgid "Web aplikacija (%(web_label)s)"
+msgstr "Web application (%(web_label)s)"
+
+msgid "YAML nije ispravan: očekuje se spisak cases u kome svaki test ima name, input i expected_output. Najviše %(max_cases)s testova, nazivi jedinstveni i do %(name_max)s znakova, ulaz i izlaz do %(io_max)s znakova. Testovi ispod nisu promenjeni."
+msgstr "The YAML is not valid: a list “cases” is expected, where each test has name, input and expected_output. At most %(max_cases)s tests, unique names of up to %(name_max)s characters, input and output of up to %(io_max)s characters. The tests below were not changed."
+
+msgid "Za svaki test: šta program dobija na ulazu (kao da učenik kuca, red po red) i šta treba da ispiše. Razmaci i prazni redovi su bitni, i na početku ulaza; razmaci na kraju reda i prazni redovi na kraju se ne gledaju. Prazni testovi se pri čuvanju preskaču. Skriven test učenik vidi samo kao broj prošlih, bez naziva i ulaza, pa ne može da „namesti” rešenje prema testovima."
+msgstr "For each test: what the program gets as input (as if the student typed it, line by line) and what it should print. Spaces and blank lines matter, including at the start of the input; trailing spaces on a line and trailing blank lines are ignored. Blank tests are skipped when saving. A hidden test is shown to the student only as a count of passed tests, without its name or input, so they cannot “fit” a solution to the tests."
+
+msgid "Zadatak nije sačuvan. Ispravite greške označene iznad."
+msgstr "The assignment was not saved. Fix the errors marked above."
+
+msgid "Zadatak nije sačuvan: %(err_count)s %(word)s"
+msgstr "The assignment was not saved: %(err_count)s %(word)s"
+
+msgid "Zadatak počinje zatvoren. Otvorite ga kad proverite testove."
+msgstr "The assignment starts closed. Open it when you have checked the tests."
+
+msgid "Zadatak već ima predaje, pa se testovi ne mogu menjati: svi učenici moraju biti ocenjeni istim testovima, a izmena bi promenila rezultate koje su već videli. Naslov, tekst, rešenje, ograničenja, dopunu koda i savete i dalje možete da menjate. Za drugačije testove napravite novi zadatak."
+msgstr "The assignment already has submissions, so the tests cannot be changed: all students must be graded by the same tests, and a change would alter results they have already seen. You can still change the title, text, solution, limits, code completion and hints. For different tests, create a new assignment."
+
+msgid "Zaključan"
+msgstr "Locked"
+
+msgid "ms"
+msgstr "ms"
+
+msgid "test %(index)s"
+msgstr "test %(index)s"
+
+msgid "· hintrun"
+msgstr "· hintrun"
+
+msgid "Šema i početni podaci, SQLite. Pre svakog testa se pravi nova baza <code>app.db</code> iz ovog SQL-a. Učenici ga vide i mogu da ga preuzmu kao <code>schema.sql</code>. Najviše %(max_sql_chars_text)s znakova. SQL se proverava pri čuvanju."
+msgstr "Schema and initial data, SQLite. Before each test a new database <code>app.db</code> is created from this SQL. Students see it and can download it as <code>schema.sql</code>. At most %(max_sql_chars_text)s characters. The SQL is checked when saved."
+
+msgid "(već upisan)"
+msgstr "(already enrolled)"
+
+msgid ". Čuva se tačno kako je napisana, razmaci se ne uklanjaju."
+msgstr ". Stored exactly as written; spaces are not removed."
+
+msgid "Ako ijedan red ima problem, ništa se ne upisuje."
+msgstr "If any row has a problem, nothing is written."
+
+msgid "Ako korisničko ime već postoji, taj nalog se ne menja (ni ime ni lozinka). Učenik se samo upisuje u izabrane kurseve. Lozinka se menja posebno, kroz „Nova lozinka”."
+msgstr "If the username already exists, that account is not changed (neither name nor password). The student is only enrolled in the chosen classes. The password is changed separately, through “New password”."
+
+msgid "Bio bi upisan u kurseve"
+msgstr "Would be enrolled in classes"
+
+msgid "CSV fajl"
+msgstr "CSV file"
+
+msgid "CSV u kodiranju UTF-8, najviše %(max_rows)s redova."
+msgstr "CSV in UTF-8 encoding, at most %(max_rows)s rows."
+
+msgid "Fajl ima previše redova (najviše %(max_rows)s)."
+msgstr "The file has too many rows (at most %(max_rows)s)."
+
+msgid "Fajl ima samo zaglavlje, nijednog učenika."
+msgstr "The file has only a header, no students."
+
+msgid "Fajl je ispravan. Novi nalozi: %(created)s. Već postoje: %(existing)s."
+msgstr "The file is valid. New accounts: %(created)s. Already exist: %(existing)s."
+
+msgid "Fajl je prazan."
+msgstr "The file is empty."
+
+msgid "Fajl nije ispravan CSV (na primer, navodnik nije zatvoren ili je neka ćelija predugačka)."
+msgstr "The file is not a valid CSV (for example, a quote is not closed or a cell is too long)."
+
+msgid "Fajl nije ispravan."
+msgstr "The file is not valid."
+
+msgid "Fajl nije u UTF-8 kodiranju. U Excelu ga sačuvajte kao „CSV UTF-8“."
+msgstr "The file is not in UTF-8 encoding. In Excel, save it as “CSV UTF-8”."
+
+msgid "Fajl se uvozi ceo ili nimalo."
+msgstr "The file is imported entirely or not at all."
+
+msgid "Ime i prezime"
+msgstr "First and last name"
+
+msgid "Ime i prezime:"
+msgstr "First and last name:"
+
+msgid "Ime je duže od 100 znakova."
+msgstr "The first name is longer than 100 characters."
+
+msgid "Ime je prazno."
+msgstr "The first name is empty."
+
+msgid "Kakav fajl je potreban"
+msgstr "What file is needed"
+
+msgid "Kolone <code class='hr-mono'>username</code>, <code class='hr-mono'>firstname</code>, <code class='hr-mono'>lastname</code>, <code class='hr-mono'>password</code>, svaka tačno jednom i bez razmaka u nazivu, bilo kojim redom. Velika i mala slova nisu bitna, ostale kolone se ignorišu: ne proveravaju se, ne čuvaju i ne prikazuju."
+msgstr "Columns <code class='hr-mono'>username</code>, <code class='hr-mono'>firstname</code>, <code class='hr-mono'>lastname</code>, <code class='hr-mono'>password</code>, each exactly once and without spaces in the name, in any order. Upper and lower case do not matter; other columns are ignored: they are not checked, stored or shown."
+
+msgid "Korisničko ime"
+msgstr "Username"
+
+msgid "Korisničko ime je duže od 30 znakova."
+msgstr "The username is longer than 30 characters."
+
+msgid "Korisničko ime je prazno."
+msgstr "The username is empty."
+
+msgid "Korisničko ime ne sme da sadrži znak @."
+msgstr "The username must not contain the @ sign."
+
+msgid "Korisničko ime sadrži nevidljiv znak. Prepišite ga ručno."
+msgstr "The username contains an invisible character. Type it again by hand."
+
+msgid "Korisničko ime se ponavlja u fajlu."
+msgstr "The username is repeated in the file."
+
+msgid "Korisničko ime:"
+msgstr "Username:"
+
+msgid "Lozinka je duža od 128 znakova."
+msgstr "The password is longer than 128 characters."
+
+msgid "Korisničko ime je zauzeto. Ako je to isti učenik, neka se upiše sam, kodom kursa; ako nije, promenite ime u fajlu."
+msgstr "This username is taken. If it is the same student, they can join with the class code; if not, change the username in the file."
+
+msgid "Lozinka mora imati bar 8 znakova."
+msgstr "The password must have at least 8 characters."
+
+msgid "Lozinka:"
+msgstr "Password:"
+
+msgid "Lozinke iz fajla se nikad ne prikazuju."
+msgstr "Passwords from the file are never shown."
+
+msgid "Napravite naloge za ceo razred iz jednog fajla i odmah ih upišite u kurseve."
+msgstr "Create accounts for a whole class from one file and enrol them in classes right away."
+
+msgid "Neki od izabranih kurseva više nije aktivan. Ništa nije upisano; izaberite kurseve ponovo."
+msgstr "Some of the chosen classes are no longer active. Nothing was enrolled; choose the classes again."
+
+msgid "Neko drugi je u međuvremenu uvezao učenika sa istim korisničkim imenom. Ništa nije uvezeno; pošaljite fajl ponovo."
+msgstr "Someone else has meanwhile imported a student with the same username. Nothing was imported; send the file again."
+
+msgid "Nemate nijedan aktivan kurs, pa se nalozi prave bez upisa. Kurs možete napraviti na stranici „Kursevi”."
+msgstr "You have no active class, so accounts are created without enrolment. You can create a class on the “Classes” page."
+
+msgid "Nijedan kurs nije izabran, pa niko nije upisan u kurs."
+msgstr "No class was chosen, so nobody is enrolled in a class."
+
+msgid "Ništa nije upisano"
+msgstr "Nothing enrolled"
+
+msgid "Nov nalog"
+msgstr "New account"
+
+msgid "Novi nalozi: %(created)s. Nalozi koji su već postojali (nisu menjani): %(existing)s."
+msgstr "New accounts: %(created)s. Accounts that already existed (not changed): %(existing)s."
+
+msgid "Novi upisi u kurseve: %(new_enrollments)s. Već upisani: %(existing_enrollments)s."
+msgstr "New enrolments in classes: %(new_enrollments)s. Already enrolled: %(existing_enrollments)s."
+
+msgid "Otvorite kurs %(name)s"
+msgstr "Open class %(name)s"
+
+msgid "Pošaljite fajl"
+msgstr "Send the file"
+
+msgid "Prezime je duže od 100 znakova."
+msgstr "The last name is longer than 100 characters."
+
+msgid "Prezime je prazno."
+msgstr "The last name is empty."
+
+msgid "Primer prva dva reda"
+msgstr "Example of the first two rows"
+
+msgid "Provera je našla probleme u %(bad_rows)s %(word)s. Ispravite ih i pošaljite fajl ponovo. Fajl se uvozi ceo ili nimalo, pa ni ispravni redovi nisu uvezeni."
+msgstr "The check found problems in %(bad_rows)s %(word)s. Fix them and send the file again. The file is imported entirely or not at all, so even the correct rows were not imported."
+
+msgid "Provera, red po red"
+msgstr "Check, row by row"
+
+msgid "Red"
+msgstr "Row"
+
+msgid "Red nema isti broj kolona kao zaglavlje."
+msgstr "The row does not have the same number of columns as the header."
+
+msgid "Svako iz fajla, i nov i postojeći, biće upisan u svaki izabrani kurs. Ko je već upisan, ostaje upisan. Neaktivni kursevi se ne nude."
+msgstr "Everyone in the file, new and existing, will be enrolled in every chosen class. Anyone already enrolled stays enrolled. Inactive classes are not offered."
+
+msgid "Postojeći učenik mora već biti u nekom vašem kursu; ostali se upisuju sami, kodom kursa."
+msgstr "An existing student must already be in one of your classes; anyone else joins with the class code."
+
+msgid "Upis u kurseve"
+msgstr "Enrolment in classes"
+
+msgid "Upisan u kurseve"
+msgstr "Enrolled in classes"
+
+msgid "Upisano, red po red"
+msgstr "Enrolled, row by row"
+
+msgid "Upišite učenike u kurseve"
+msgstr "Enrol the students in classes"
+
+msgid "Uvezi učenike"
+msgstr "Import students"
+
+msgid "Uvoz je završen"
+msgstr "Import finished"
+
+msgid "Uvoz učenika · hintrun"
+msgstr "Student import · hintrun"
+
+msgid "Već postoji"
+msgstr "Already exists"
+
+msgid "Vrednosti odvojene zarezom ili tačkom i zarezom, isto u celom fajlu. Excel na srpskom čuva sa tačkom i zarezom, i to je u redu."
+msgstr "Values separated by a comma or a semicolon, the same throughout the file. Excel in Serbian saves with a semicolon, and that is fine."
+
+msgid "Zaglavlje (prvi red) nije ispravno. Mora sadržati kolone username, firstname, lastname i password, svaku tačno jednom (velika i mala slova nisu bitna) i bez razmaka u nazivu."
+msgstr "The header (first row) is not valid. It must contain the columns username, firstname, lastname and password, each exactly once (upper and lower case do not matter) and without spaces in the name."
+
+msgid "bez zareza, tačke-zareza i uspravne crte (|)"
+msgstr "no commas, semicolons or pipes (|)"
+
+msgid "do 30 znakova, bez znaka @, velika i mala slova se ne razlikuju."
+msgstr "up to 30 characters, no @ sign, upper and lower case are not distinguished."
+
+msgid "oba obavezna, do 100 znakova svako."
+msgstr "both required, up to 100 characters each."
+
+msgid "od 8 do 128 znakova, samo ASCII (slova bez kvačica, cifre, razmak, interpunkcija),"
+msgstr "8 to 128 characters, ASCII only (letters without diacritics, digits, space, punctuation),"
+
+msgid "prazno"
+msgstr "empty"
+
+msgid "razred.csv"
+msgstr "class.csv"
+
+msgid "%(passed)s od %(students)s"
+msgstr "%(passed)s of %(students)s"
+
+msgid "%(title)s · hintrun"
+msgstr "%(title)s · hintrun"
+
+msgid ", primer"
+msgstr ", example"
+
+msgid "Arhiva"
+msgstr "Archive"
+
+msgid "Arhiviran"
+msgstr "Archived"
+
+msgid "Arhiviran zadatak se zatvara i učenici ga više ne vide, ni svoje rezultate. Ništa se ne briše, a zadatak možete vratiti."
+msgstr "An archived assignment is closed and students no longer see it, nor their results. Nothing is deleted, and you can restore the assignment."
+
+msgid "Gde razred zapinje"
+msgstr "Where the class struggles"
+
+msgid "Izmeni zadatak"
+msgstr "Edit assignment"
+
+msgid "Još nema proverenih predaja."
+msgstr "No checked submissions yet."
+
+msgid "Kopiraj"
+msgstr "Copy"
+
+msgid "Medijana pokušaja do rešenja"
+msgstr "Median attempts to a solution"
+
+msgid "Najbolji rezultat"
+msgstr "Best result"
+
+msgid "Otvori za predaje"
+msgstr "Open for submissions"
+
+msgid "Pokušaja"
+msgstr "Attempts"
+
+msgid "Poslednja predaja"
+msgstr "Last submission"
+
+msgid "Poslednja provera svakog učenika · najteži test prvi"
+msgstr "Each student's latest check · hardest test first"
+
+msgid "Predalo"
+msgstr "Submitted"
+
+msgid "Rešilo (svi testovi)"
+msgstr "Solved (all tests)"
+
+msgid "Saveti"
+msgstr "Hints"
+
+msgid "Sve predaje"
+msgstr "All submissions"
+
+msgid "Testova"
+msgstr "Tests"
+
+msgid "U kursu još nema učenika."
+msgstr "There are no students in the class yet."
+
+msgid "Učenici"
+msgstr "Students"
+
+msgid "Učenici ga ne vide. Nikad nije bio otvoren, pa ga ni kad ga vratite učenici ne vide dok ga prvi put ne otvorite."
+msgstr "Students do not see it. It was never open, so even after you restore it students do not see it until you first open it."
+
+msgid "Učenici ga ne vide. Kad ga vratite, učenici ga opet vide sa svim svojim pokušajima, ali ostaje zatvoren dok ga ne otvorite."
+msgstr "Students do not see it. When you restore it, students see it again with all their attempts, but it stays closed until you open it."
+
+msgid "Zatvoren je, a učenici ga ne vide dok ga prvi put ne otvorite."
+msgstr "It is closed, and students do not see it until you first open it."
+
+msgid "Učenici ga opet vide, ali je zatvoren. Otvorite ga kad želite da primate predaje."
+msgstr "Students see it again, but it is closed. Open it when you want to accept submissions."
+
+msgid "Učenici se pojavljuju ovde čim se upišu u kurs."
+msgstr "Students appear here as soon as they enrol in the class."
+
+msgid "Vrati iz arhive"
+msgstr "Restore from archive"
+
+msgid "Zadatak je arhiviran"
+msgstr "The assignment is archived"
+
+msgid "Zadatak je arhiviran. Prvo ga vratite iz arhive, pa ga onda otvorite."
+msgstr "The assignment is archived. Restore it from the archive first, then open it."
+
+msgid "Zadatak je arhiviran: zatvoren je i učenici ga ne vide. Da biste ga otvorili, prvo ga vratite iz arhive."
+msgstr "The assignment is archived: it is closed and students do not see it. To open it, restore it from the archive first."
+
+msgid "Zadatak je u arhivi"
+msgstr "The assignment is in the archive"
+
+msgid "Zadatak je vraćen iz arhive"
+msgstr "The assignment was restored from the archive"
+
+msgid "Zadatak nije otvoren"
+msgstr "The assignment is not open"
+
+msgid "Zatvoren je i učenici ga više ne vide. Statistika i predaje ostaju ovde, a zadatak nalazite pod filterom „Arhivirane” na stranici kursa."
+msgstr "It is closed and students no longer see it. Statistics and submissions stay here, and you find the assignment under the “Archived” filter on the class page."
+
+msgid "Zatvori za predaje"
+msgstr "Close for submissions"
+
+msgid "kod onih koji su rešili"
+msgstr "among those who solved it"
+
+msgid "nema"
+msgstr "none"
+
+msgid "nije"
+msgstr "no"
+
+msgid "od %(student_total)s"
+msgstr "of %(student_total)s"
+
+msgid "skriven"
+msgstr "hidden"
+
+msgid "svi upisani, i oni bez pokušaja · otvorite predaju da vidite kod, rezultate i savet"
+msgstr "everyone enrolled, including those with no attempts · open the submission to see the code, results and hint"
+
+msgid "u pokušaju %(solved_at)s"
+msgstr "on attempt %(solved_at)s"
+
+msgid "vidljiv"
+msgstr "visible"
+
+msgid "Bolji savet"
+msgstr "Better hint"
+
+msgid "Bolji savet · %(assignment_title)s · hintrun"
+msgstr "Better hint · %(assignment_title)s · hintrun"
+
+msgid "Napišite savet kakav biste Vi dali učeniku, bez rešenja. Učenik ga ne vidi: služi za poboljšanje saveta. Ne pišite ime učenika. Najviše %(max_chars)s znakova."
+msgstr "Write the hint as you would give it to a student, without the solution. The student does not see it: it is used to improve hints. Do not write the student's name. At most %(max_chars)s characters."
+
+msgid "Pogledajte predaju i kod"
+msgstr "View the submission and code"
+
+msgid "Pravilo: %(leak_check_reason)s"
+msgstr "Rule: %(leak_check_reason)s"
+
+msgid "Savet je duži od %(max_chars)s znakova. Skratite ga."
+msgstr "The hint is longer than %(max_chars)s characters. Shorten it."
+
+msgid "Savet modela"
+msgstr "The model's hint"
+
+msgid "Upišite savet."
+msgstr "Enter a hint."
+
+msgid "Vaš savet"
+msgstr "Your hint"
+
+msgid "za test „%(target_test)s”"
+msgstr "for test “%(target_test)s”"
+
+msgid "%(name)s · hintrun"
+msgstr "%(name)s · hintrun"
+
+msgid "%(student_count)s od %(students)s"
+msgstr "%(student_count)s of %(students)s"
+
+msgid "Aktivan"
+msgstr "Active"
+
+msgid "Aktiviraj kurs"
+msgstr "Activate class"
+
+msgid "Arhivirane"
+msgstr "Archived"
+
+msgid "Dajte učenicima kod za upis"
+msgstr "Give students the enrolment code"
+
+msgid "English"
+msgstr "English"
+
+msgid "Jezici"
+msgstr "Languages"
+
+msgid "Jezici su sačuvani"
+msgstr "Languages saved"
+
+msgid "Još nema zadataka."
+msgstr "No assignments yet."
+
+msgid "Kad deaktivirate kurs, kod za upis prestaje da važi i učenici ga više ne vide. Ništa se ne briše: zadaci, predaje i rezultati ostaju, a kurs možete ponovo aktivirati."
+msgstr "When you deactivate a class, the enrolment code stops working and students no longer see it. Nothing is deleted: assignments, submissions and results stay, and you can reactivate the class."
+
+msgid "Kod ne važi dok kurs ne aktivirate ponovo."
+msgstr "The code is not valid until you reactivate the class."
+
+msgid "Kod za upis"
+msgstr "Enrolment code"
+
+msgid "Kod za upis ne važi i učenici kurs ne vide. Zadaci, predaje i rezultati su sačuvani i Vi ih i dalje vidite. Kad aktivirate kurs, sve se vraća kako je bilo."
+msgstr "The enrolment code is not valid and students do not see the class. Assignments, submissions and results are kept and you still see them. When you reactivate the class, everything returns as it was."
+
+msgid "Kod za upis opet važi i učenici kurs opet vide."
+msgstr "The enrolment code is valid again and students see the class again."
+
+msgid "Kod za upis više ne važi i učenici kurs ne vide. Možete ga ponovo aktivirati kad god želite."
+msgstr "The enrolment code is no longer valid and students do not see the class. You can reactivate it whenever you want."
+
+msgid "Kraj školske godine"
+msgstr "End of the school year"
+
+msgid "Kurs je deaktiviran"
+msgstr "The class is deactivated"
+
+msgid "Kurs je neaktivan"
+msgstr "The class is inactive"
+
+msgid "Kurs je ponovo aktivan"
+msgstr "The class is active again"
+
+msgid "Na kojim jezicima učenici predaju rešenja"
+msgstr "Which languages students submit solutions in"
+
+msgid "Napravljen"
+msgstr "Created"
+
+msgid "Nastavnik: %(teacher_name)s"
+msgstr "Teacher: %(teacher_name)s"
+
+msgid "Neaktivan"
+msgstr "Inactive"
+
+msgid "Nema arhiviranih zadataka."
+msgstr "No archived assignments."
+
+msgid "Nema zadataka za ovaj izbor."
+msgstr "No assignments for this selection."
+
+msgid "Nijedan učenik još nije u kursu."
+msgstr "No student is in the class yet."
+
+msgid "Novi zadatak počinje zatvoren, pa ga otvorite kad je spreman."
+msgstr "A new assignment starts closed, so open it when it is ready."
+
+msgid "Otvorene i zatvorene"
+msgstr "Open and closed"
+
+msgid "Poslednja prijava"
+msgstr "Last login"
+
+msgid "Predaja"
+msgstr "Submission"
+
+msgid "Predalo učenika"
+msgstr "Students submitted"
+
+msgid "Prikaži"
+msgstr "Show"
+
+msgid "Prikaži arhivirane"
+msgstr "Show archived"
+
+msgid "Prikaži otvorene i zatvorene"
+msgstr "Show open and closed"
+
+msgid "Primeni"
+msgstr "Apply"
+
+msgid "Radnja"
+msgstr "Action"
+
+msgid "Samo otvorene"
+msgstr "Open only"
+
+msgid "Samo zatvorene"
+msgstr "Closed only"
+
+msgid "Sačuvaj jezike"
+msgstr "Save languages"
+
+msgid "Srpski"
+msgstr "Srpski"
+
+msgid "Stanje"
+msgstr "State"
+
+msgid "Svi zadaci ovog kursa su arhivirani."
+msgstr "All assignments of this class are archived."
+
+msgid "Učenici biraju jezik pri svakoj predaji. Ako ne označite nijedan, dozvoljeni su svi. Sada: %(allowed)s."
+msgstr "Students choose the language at each submission. If you tick none, all are allowed. Now: %(allowed)s."
+
+msgid "Učenici ga upisuju na stranici „Moji razredi”. Velika i mala slova i razmak nisu bitni."
+msgstr "Students enrol with it on the “My classes” page. Upper and lower case and spaces do not matter."
+
+msgid "Učenici sada predaju na: %(allowed)s."
+msgstr "Students now submit in: %(allowed)s."
+
+msgid "Učenici · %(students)s"
+msgstr "Students · %(students)s"
+
+msgid "ili ih uvezite iz tabele."
+msgstr "or import them from a spreadsheet."
+
+msgid "nikad"
+msgstr "never"
+
+msgid "za učenika %(name)s"
+msgstr "for student %(name)s"
+
+msgid "(neaktivan)"
+msgstr "(inactive)"
+
+msgid "Kopija dobija opis, testove, rešenje, ograničenja, dopunu koda i savete. Predaje se ne kopiraju, a kopija je zatvorena dok je ne otvorite."
+msgstr "The copy gets the description, tests, solution, limits, code completion and hints settings. Submissions are not copied, and the copy is closed until you open it."
+
+msgid "Kopiraj zadatak"
+msgstr "Copy assignment"
+
+msgid "Kopiranje zadatka · hintrun"
+msgstr "Copy assignment · hintrun"
+
+msgid "Napravi kopiju"
+msgstr "Make a copy"
+
+msgid "U koji kurs"
+msgstr "Into which class"
+
+msgid "Bez ocene"
+msgstr "No rating"
+
+msgid "Još nema saveta."
+msgstr "No hints yet."
+
+msgid "Napisan"
+msgstr "Written"
+
+msgid "Nije napisan"
+msgstr "Not written"
+
+msgid "Nijedan savet ne odgovara filterima."
+msgstr "No hint matches the filters."
+
+msgid "Ocena"
+msgstr "Rating"
+
+msgid "Otvori"
+msgstr "Open"
+
+msgid "Poništi filtere"
+msgstr "Clear filters"
+
+msgid "Pravilo: %(leak_check_reason)s. Nije prikazan učeniku."
+msgstr "Rule: %(leak_check_reason)s. Not shown to the student."
+
+msgid "Prethodna"
+msgstr "Previous"
+
+msgid "Promenite ili poništite filtere."
+msgstr "Change or clear the filters."
+
+msgid "Razlog: %(error_reason)s. Nije prikazan učeniku."
+msgstr "Reason: %(error_reason)s. Not shown to the student."
+
+msgid "Saveti se pojavljuju ovde čim učenici zatraže savet."
+msgstr "Hints appear here as soon as students ask for a hint."
+
+msgid "Saveti · %(title)s · hintrun"
+msgstr "Hints · %(title)s · hintrun"
+
+msgid "Sledeća"
+msgstr "Next"
+
+msgid "Strana %(page)s od %(pages)s"
+msgstr "Page %(page)s of %(pages)s"
+
+msgid "Strane"
+msgstr "Pages"
+
+msgid "Sva"
+msgstr "All"
+
+msgid "Sve"
+msgstr "All"
+
+msgid "Svi"
+msgstr "All"
+
+msgid "Tekst saveta"
+msgstr "Hint text"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "predaju %(number)s. pokušaja"
+msgstr "submission of attempt %(number)s"
+
+msgid "prema filterima"
+msgstr "with filters"
+
+msgid "za savet %(number)s. pokušaja"
+msgstr "for the hint of attempt %(number)s"
+
+msgid "Još nemate nijedan kurs."
+msgstr "You have no classes yet."
+
+msgid "Kao administrator vidite kurseve svih nastavnika."
+msgstr "As an administrator you see the classes of all teachers."
+
+msgid "Kurs nije napravljen"
+msgstr "The class was not created"
+
+msgid "Kursevi · hintrun"
+msgstr "Classes · hintrun"
+
+msgid "Moji kursevi"
+msgstr "My classes"
+
+msgid "Na primer „II-3 Programiranje”. Najviše %(max_name_length)s znakova. Kod za upis pravi sistem."
+msgstr "For example “II-3 Programming”. At most %(max_name_length)s characters. The system makes the enrolment code."
+
+msgid "Napravi kurs"
+msgstr "Create class"
+
+msgid "Napravite prvi ispod. Kod za upis dobijate čim ga napravite."
+msgstr "Create the first one below. You get the enrolment code as soon as you create it."
+
+msgid "Naziv ima %(length)s znakova. Skratite ga na najviše %(max)s."
+msgstr "The name has %(length)s characters. Shorten it to at most %(max)s."
+
+msgid "Naziv kursa"
+msgstr "Class name"
+
+msgid "Novi kurs"
+msgstr "New class"
+
+msgid "Svi kursevi"
+msgstr "All classes"
+
+msgid "Unesite naziv kursa."
+msgstr "Enter a class name."
+
+msgid "Zadataka"
+msgstr "Assignments"
+
+msgid "ne važi"
+msgstr "not valid"
+
+msgid "E-pošta"
+msgstr "Email"
+
+msgid "Nastavnik se prijavljuje novom lozinkom. Posle čuvanja se lozinka nigde ne prikazuje, pa mu je recite lično."
+msgstr "The teacher signs in with the new password. The password is not shown anywhere after saving, so tell it to them in person."
+
+msgid "Nazad na administraciju"
+msgstr "Back to administration"
+
+msgid "Nova lozinka za nastavnika"
+msgstr "New password for the teacher"
+
+msgid "Nova lozinka za nastavnika · hintrun"
+msgstr "New password for the teacher · hintrun"
+
+msgid "Ovim menjate lozinku nastavnika %(name)s: stara odmah prestaje da važi. Novu lozinku recite nastavniku lično: posle čuvanja se nigde ne prikazuje."
+msgstr "You are changing the password of the teacher %(name)s: the old one stops working immediately. Tell the teacher the new password in person: it is not shown anywhere after saving."
+
+msgid "%(duration_ms)s ms"
+msgstr "%(duration_ms)s ms"
+
+msgid "%(input_tokens)s tokena ulaz / %(output_tokens)s izlaz"
+msgstr "%(input_tokens)s tokens in / %(output_tokens)s out"
+
+msgid "%(latency_ms)s ms"
+msgstr "%(latency_ms)s ms"
+
+msgid "%(passed)s od %(cases)s"
+msgstr "%(passed)s of %(cases)s"
+
+msgid "%(student_name)s, pokušaj %(attempt_number)s"
+msgstr "%(student_name)s, attempt %(attempt_number)s"
+
+msgid "(ova predaja)"
+msgstr "(this submission)"
+
+msgid ". pokušaj"
+msgstr " (attempt)"
+
+msgid "Interni razlog:"
+msgstr "Internal reason:"
+
+msgid "Izlaz programa"
+msgstr "Program output"
+
+msgid "Nije ocenjen"
+msgstr "Not rated"
+
+msgid "Ocena: Nije pomogao"
+msgstr "Rating: Did not help"
+
+msgid "Ocena: Pomogao je"
+msgstr "Rating: Helped"
+
+msgid "Odbijen, učenik ga nije video"
+msgstr "Rejected, the student did not see it"
+
+msgid "Predaja · hintrun"
+msgstr "Submission · hintrun"
+
+msgid "Predaja: %(student_name)s"
+msgstr "Submission: %(student_name)s"
+
+msgid "Prikazan učeniku"
+msgstr "Shown to the student"
+
+msgid "Provera je u toku. Stranica se sama osvežava, a rezultati i savet će se pojaviti ovde."
+msgstr "The check is in progress. The page refreshes itself, and the results and hint will appear here."
+
+msgid "Razlog: %(error_reason)s"
+msgstr "Reason: %(error_reason)s"
+
+msgid "Svi pokušaji: %(student_name)s"
+msgstr "All attempts: %(student_name)s"
+
+msgid "U pripremi"
+msgstr "Being prepared"
+
+msgid "Učenik je tražio savet, još se pravi. Stranica se sama osvežava."
+msgstr "The student asked for a hint, it is still being made. The page refreshes itself."
+
+msgid "Učenik nije tražio savet za ovu predaju."
+msgstr "The student did not ask for a hint for this submission."
+
+msgid "Učenik vidi samo da je došlo do greške i može da pošalje isto rešenje ponovo."
+msgstr "The student only sees that an error occurred and can send the same solution again."
+
+msgid "Za ovaj savet AI je dobio rešenje zadatka koje ste uneli, kao deo poređenja saveta sa rešenjem i bez njega."
+msgstr "For this hint the AI received the assignment's solution that you entered, as part of comparing hints with and without the solution."
+
+msgid "model %(model)s, prompt %(prompt_version)s"
+msgstr "model %(model)s, prompt %(prompt_version)s"
+
+msgid "svi, i skriveni · klik otvara ulaz i izlaz"
+msgstr "all, including hidden · click to open input and output"
+
+msgid "uz rešenje (eksperiment)"
+msgstr "with solution (experiment)"
+
+msgid "učenik je video poruku „Savet nije dostupan”"
+msgstr "the student saw the message “Hint not available”"
+
+msgid "· %(peak_memory_kb)s MB"
+msgstr "· %(peak_memory_kb)s MB"
+
+msgid "· pokušaj %(attempt_number)s od %(attempts)s"
+msgstr "· attempt %(attempt_number)s of %(attempts)s"
+
+msgid "Do datuma"
+msgstr "To date"
+
+msgid "Još nema predaja."
+msgstr "No submissions yet."
+
+msgid "Nijedna predaja ne odgovara filterima."
+msgstr "No submission matches the filters."
+
+msgid "Nisu svi prošli"
+msgstr "Not everyone passed"
+
+msgid "Od datuma"
+msgstr "From date"
+
+msgid "Predaje se pojavljuju ovde čim učenici predaju kod."
+msgstr "Submissions appear here as soon as students submit code."
+
+msgid "Sve predaje · %(title)s · hintrun"
+msgstr "All submissions · %(title)s · hintrun"
+
+msgid "Svi testovi prošli"
+msgstr "All tests passed"
+
+msgid "Testova prošlo"
+msgstr "Tests passed"
+
+msgid "kurs"
+msgstr "class"
+
+msgid "kursa"
+msgstr "classes"
+
+msgid "kurseva"
+msgstr "classes"
+
+msgid "aktivan"
+msgstr "active"
+
+msgid "aktivna"
+msgstr "active"
+
+msgid "aktivnih"
+msgstr "active"
+
+msgid "arhiviran"
+msgstr "archived"
+
+msgid "arhivirana"
+msgstr "archived"
+
+msgid "arhiviranih"
+msgstr "archived"
+
+msgid "otvoren"
+msgstr "open"
+
+msgid "otvorena"
+msgstr "open"
+
+msgid "otvorenih"
+msgstr "open"
+
+msgid "učenik"
+msgstr "student"
+
+msgid "učenika"
+msgstr "students"
+
+msgid "zadatak"
+msgstr "assignment"
+
+msgid "zadatka"
+msgstr "assignments"
+
+msgid "zadataka"
+msgstr "assignments"
+
+msgid "greška"
+msgstr "error"
+
+msgid "greške"
+msgstr "errors"
+
+msgid "grešaka"
+msgstr "errors"
+
+msgid "predaja"
+msgstr "submission"
+
+msgid "predaje"
+msgstr "submissions"
+
+msgid "savet"
+msgstr "hint"
+
+msgid "saveta"
+msgstr "hints"
+
+msgid "testa"
+msgstr "tests"
+
+msgid "testova"
+msgstr "tests"
+
+msgid "skrivena"
+msgstr "hidden"
+
+msgid "skrivenih"
+msgstr "hidden"
+
+msgid "vidljiva"
+msgstr "visible"
+
+msgid "vidljivih"
+msgstr "visible"
+
+msgid "linija"
+msgstr "line"
+
+msgid "linije"
+msgstr "lines"
+
+msgid "red"
+msgstr "row"
+
+msgid "reda"
+msgstr "rows"
+
+msgid "redova"
+msgstr "rows"
+
+msgid "redu"
+msgstr "row"
+
+msgid "problem"
+msgstr "problem"
+
+msgid "problema"
+msgstr "problems"
+
+msgid "Nije kopirano: otvorite „Upit za LLM” ispod i kopirajte ručno."
+msgstr "Not copied: open “Prompt for the LLM” below and copy it by hand."
+
+msgid "Pritisnite Tab da izađete iz editora."
+msgstr "Press Tab to leave the editor."
+
+msgid "Nazad na kurs"
+msgstr "Back to the class"
+
+msgid "Nova lozinka za učenika"
+msgstr "New password for the student"
+
+msgid "Nova lozinka za učenika · hintrun"
+msgstr "New password for the student · hintrun"
+
+msgid "Ovim menjate lozinku učenika %(name)s: stara odmah prestaje da važi. Učenik će pri sledećoj prijavi morati da izabere svoju lozinku. Novu lozinku recite učeniku lično: posle čuvanja se nigde ne prikazuje."
+msgstr "You are changing the password of the student %(name)s: the old one stops working immediately. At the next login the student will have to choose their own password. Tell the student the new password in person: it is not shown anywhere after saving."
+
+msgid "Učenik pri sledećoj prijavi bira svoju lozinku. Posle čuvanja se lozinka nigde ne prikazuje, pa je recite učeniku lično, ne preko grupe."
+msgstr "At the next login the student chooses their own password. The password is not shown anywhere after saving, so tell it to the student in person, not through a group chat."
+
+msgid "Kod učenika, pokušaj %(number)s"
+msgstr "Student's code, attempt %(number)s"
+
+msgid "Prikaži lozinku"
+msgstr "Show password"
+
+msgid "Napredak"
+msgstr "Progress"
+
+msgid "rešeno u pokušaju, inače najbolji rezultat · otvorite ćeliju da vidite poslednju predaju"
+msgstr "solved on attempt n, otherwise the best result · open a cell to see the latest submission"
+
+msgid "Rešeno zadataka"
+msgstr "Tasks solved"
+
+msgid "nije pokušano"
+msgstr "not tried"
+
+msgid "%(solved)s od %(total)s"
+msgstr "%(solved)s of %(total)s"
+
+msgid "Agent je potrošio odobreni budžet pre nego što je imao nacrt. Pokušajte sa užom temom."
+msgstr "The agent spent its approved budget before it had a draft. Try a narrower topic."
+
+msgid "Agent nije napravio nacrt"
+msgstr "The agent did not produce a draft"
+
+msgid "Beleška agenta"
+msgstr "The agent's note"
+
+msgid "Ishod"
+msgstr "Result"
+
+msgid "Korak"
+msgstr "Step"
+
+msgid "Nacrt nije napravljen"
+msgstr "No draft was made"
+
+msgid "Nacrt počinje čim radnik završi predaje učenika. Stranica se sama osvežava."
+msgstr "The draft starts as soon as the worker has finished the students' submissions. The page refreshes by itself."
+
+msgid "Od nacrta se pravi zatvoren zadatak, koji učenici ne vide. Tekst, rešenje i testove možete menjati korak po korak, a otvarate ga tek na kraju."
+msgstr "The draft becomes a closed assignment that students do not see. You can change the text, solution and tests step by step, and you open it only at the end."
+
+msgid "Napravi zadatak iz nacrta"
+msgstr "Create an assignment from the draft"
+
+msgid "Naslov i opis, kako ih učenici vide"
+msgstr "Title and description, as students see them"
+
+msgid "Nije potvrđeno da rešenje iz nacrta prolazi sve testove. Pre nego što zadatak sačuvate, pažljivo pročitajte testove i rešenje."
+msgstr "It is not confirmed that the draft's solution passes every test. Read the tests and the solution carefully before you save the assignment."
+
+msgid "Nije proveren"
+msgstr "Not verified"
+
+msgid "Rešenje koristi zabranjeno:"
+msgstr "The solution uses what is banned:"
+
+msgid "red %(lines)s"
+msgstr "line %(lines)s"
+
+msgid "redovi %(lines)s"
+msgstr "lines %(lines)s"
+
+msgid "Pre nego što zadatak sačuvate, izmenite rešenje i pažljivo pročitajte testove."
+msgstr "Before you save the assignment, change the solution and read the tests carefully."
+
+msgid "Otvorite nacrt sa stranice kursa u koji želite zadatak."
+msgstr "Open the draft from the page of the class you want the assignment in."
+
+msgid "Pisanje i provera nacrta traju nekoliko minuta. Stranica se sama osvežava."
+msgstr "Writing and checking a draft takes a few minutes. The page refreshes by itself."
+
+msgid "Pisanje nacrta je naišlo na grešku. Pokušajte ponovo, a ako se ponovi, javite se administratoru."
+msgstr "Writing the draft hit an error. Try again, and if it happens again, tell the administrator."
+
+msgid "Pisanje nacrta je prekinuto, a ponovni pokušaji nisu uspeli. Pokušajte ponovo kasnije."
+msgstr "Writing the draft was interrupted and the retries did not succeed. Try again later."
+
+msgid "Piše se"
+msgstr "Being written"
+
+msgid "Proveren"
+msgstr "Verified"
+
+msgid "Rešenje iz nacrta"
+msgstr "The draft's solution"
+
+msgid "Rešenje iz nacrta je pokrenuto na svim testovima i prolazi ih."
+msgstr "The draft's solution was run on every test and passes them all."
+
+msgid "Sledeći korak"
+msgstr "Next step"
+
+msgid "Tema"
+msgstr "Topic"
+
+msgid "Testovi iz nacrta nisu u ispravnom obliku. Ovako ih je agent napisao:"
+msgstr "The draft's tests are not in a valid format. This is how the agent wrote them:"
+
+msgid "Trajanje"
+msgstr "Duration"
+
+msgid "Trošak"
+msgstr "Cost"
+
+msgid "Vrsta"
+msgstr "Kind"
+
+msgid "Zatražen %(when)s"
+msgstr "Requested %(when)s"
+
+msgid "alat"
+msgstr "tool"
+
+msgid "bez troška"
+msgstr "no cost"
+
+msgid "model"
+msgstr "model"
+
+msgid "Šta je agent radio"
+msgstr "What the agent did"
+
+msgid "Nacrt zadatka"
+msgstr "Draft an assignment"
+
+msgid "Nacrti zadataka"
+msgstr "Assignment drafts"
+
+msgid "Nije uspeo"
+msgstr "Failed"
+
+msgid "Zatražen"
+msgstr "Requested"
+
+msgid "Nacrt zadatka · hintrun"
+msgstr "Assignment draft · hintrun"
+
+msgid "Budžet za nacrte je potrošen"
+msgstr "The drafts budget is spent"
+
+msgid "Jedan nacrt se već piše"
+msgstr "A draft is already being written"
+
+msgid "Nacrt se piše nekoliko minuta. Ništa ne stiže do učenika dok ga Vi ne otvorite u obrascu za zadatak i sačuvate."
+msgstr "A draft takes a few minutes to write. Nothing reaches students until you open it in the assignment form and save it."
+
+msgid "Nacrt zadatka · %(name)s · hintrun"
+msgstr "Assignment draft · %(name)s · hintrun"
+
+msgid "Nacrti ponovo rade od prvog dana sledećeg meseca. Zadatak i dalje možete napraviti sami."
+msgstr "Drafts work again from the first day of next month. You can still make an assignment yourself."
+
+msgid "Nacrti se pišu jedan po jedan. Sačekajte da bude gotov, pa tražite sledeći. Nacrt vidite na stranici kursa."
+msgstr "Drafts are written one at a time. Wait for it to finish, then ask for the next. You can see the draft on the class page."
+
+msgid "Nacrti zadataka su isključeni"
+msgstr "Assignment drafts are switched off"
+
+msgid "Opišite temu."
+msgstr "Describe the topic."
+
+msgid "Opišite u nekoliko rečenica šta učenici treba da vežbaju, na primer petlje ili rad sa listama. Ne pišite imena učenika. Najviše %(max_chars)s znakova."
+msgstr "Describe in a few sentences what students should practise, for example loops or working with lists. Do not write student names. At most %(max_chars)s characters."
+
+msgid "Tema je duža od %(max_chars)s znakova. Skratite je."
+msgstr "The topic is longer than %(max_chars)s characters. Shorten it."
+
+msgid "Tema sadrži znak koji se ne može sačuvati. Uklonite ga."
+msgstr "The topic contains a character that cannot be saved. Remove it."
+
+msgid "Tema zadatka"
+msgstr "Assignment topic"
+
+msgid "Formulacija zadatka"
+msgstr "How the task is told"
+
+msgid "Direktno, bez priče"
+msgstr "Plainly, without a story"
+
+msgid "Kroz priču: učenik treba da prepozna šta se zapravo traži"
+msgstr "As a story: the student has to work out what is actually asked"
+
+msgid "Zabranjene funkcije i biblioteke"
+msgstr "Banned functions and libraries"
+
+msgid "Imena odvojite zarezom, tačkom i zarezom, razmakom ili novim redom, na primer <code class=\"hr-mono\">sorted, max, itertools</code>. Najviše %(max)s %(names)s. Opis zadatka će reći učenicima da ih ne koriste. Da li ih rešenje iz nacrta koristi, proverava se samo za Python i Flask. Ne pišite imena učenika."
+msgstr "Separate the names with commas, semicolons, spaces or new lines, for example <code class=\"hr-mono\">sorted, max, itertools</code>. At most %(max)s names. The task description will tell students not to use them. Whether the draft's solution uses them is checked only for Python and Flask. Do not write students' names."
+
+msgid "Možete zabraniti najviše %(max)s %(names)s. Uklonite višak."
+msgstr "You can ban at most %(max)s %(names)s. Remove the rest."
+
+msgid "„%(name)s” nije ime funkcije ni biblioteke. Pišite samo imena, na primer sorted ili itertools."
+msgstr "“%(name)s” is not the name of a function or library. Write names only, for example sorted or itertools."
+
+msgid "ime"
+msgstr "name"
+
+msgid "imena"
+msgstr "names"
+
+msgid "Formulacija zadatka: bez priče"
+msgstr "How the task is told: plainly, without a story"
+
+msgid "Formulacija zadatka: kroz priču"
+msgstr "How the task is told: as a story"
+
+msgid "Zabranjeno u rešenju:"
+msgstr "Banned in the solution:"
+
+msgid "Za nacrte nije odobren budžet, pa ih ne možete tražiti. Zadatak i dalje možete napraviti sami."
+msgstr "No budget is approved for drafts, so you cannot ask for them. You can still make an assignment yourself."
+
+msgid "Testovi dobijaju ulaz sa standardnog ulaza."
+msgstr "The tests give the program its input on standard input."
+
+msgid "Taj jezik kurs ne dozvoljava. Izaberite jezik sa spiska."
+msgstr "The class does not allow that language. Choose one from the list."
+
+msgid "Zatraži nacrt"
+msgstr "Ask for a draft"
+
+msgid "test"
+msgstr "test"
+
+msgid "korak"
+msgstr "step"
+
+msgid "koraka"
+msgstr "steps"
+
+msgid "Bez nacrta"
+msgstr "No draft"
+
+msgid "Poslednji pokušaj: %(n)s"
+msgstr "Latest attempt: %(n)s"
+
+msgid "Još nema pokušaja. Rezultat provere pojavljuje se ovde."
+msgstr "No attempts yet. The result of a check appears here."
+
+msgid "Traži"
+msgstr "Find"
+
+msgid "Zameni"
+msgstr "Replace"
+
+msgid "sledeće"
+msgstr "next"
+
+msgid "prethodno"
+msgstr "previous"
+
+msgid "sve"
+msgstr "all"
+
+msgid "razlikuj velika i mala slova"
+msgstr "match case"
+
+msgid "regularni izraz"
+msgstr "regexp"
+
+msgid "cela reč"
+msgstr "by word"
+
+msgid "zameni"
+msgstr "replace"
+
+msgid "zameni sve"
+msgstr "replace all"
+
+msgid "zatvori"
+msgstr "close"
+
+msgid "trenutno poklapanje"
+msgstr "current match"
+
+msgid "u redu"
+msgstr "on line"
+
+msgid "Idi na red"
+msgstr "Go to line"
+
+msgid "idi"
+msgstr "go"
+
+msgid "Sklopi red"
+msgstr "Fold line"
+
+msgid "Rasklopi red"
+msgstr "Unfold line"
+
+msgid "ključna reč"
+msgstr "keyword"
+
+msgid "ugrađeno"
+msgstr "built in"
+
+msgid "iz tvog koda"
+msgstr "from your code"
+
+msgid "Sklopljeni redovi"
+msgstr "Folded lines"
+
+msgid "Rasklopljeni redovi"
+msgstr "Unfolded lines"
+
+msgid "sklopljeni kod"
+msgstr "folded code"
+
+msgid "rasklopi"
+msgstr "unfold"
+
+msgid "Kod rešenja"
+msgstr "Solution code"
+
+msgid "Vidljivi testovi"
+msgstr "Visible tests"
+
+# Landing page (FR-94, ticket 109)
+msgid "hintrun: vežbanje programiranja uz savete bez rešenja"
+msgstr "hintrun: programming practice with hints that do not give away the answer"
+
+msgid "Učenici predaju kod i za nekoliko sekundi dobijaju rezultat po svakom testu, a uz njega savet koji ne otkriva rešenje. Nastavnik vidi ceo razred i svaki pokušaj. Napravljeno za gimnazijske časove, bez e-pošte i telefona učenika."
+msgstr "Students submit code and get a result for every test within seconds, and a hint that does not reveal the solution. The teacher sees the whole class and every attempt. Built for secondary school lessons, with no student email or phone number."
+
+msgid "Rezultat provere: koji testovi su prošli, a koji nisu, i savet koji ne otkriva rešenje."
+msgstr "A check result: which tests passed and which did not, and a hint that does not reveal the solution."
+
+msgid "Vežbanje programiranja uz savete koji ne otkrivaju rešenje"
+msgstr "Programming practice with hints that do not give away the answer"
+
+msgid "Učenik preda kod i odmah vidi koji testovi prolaze. Kad nešto ne radi, dobija savet o tome šta je pogrešno, a ne gotov odgovor. Nastavnik vidi kako ide celom razredu."
+msgstr "A student submits code and sees at once which tests pass. When something does not work, they get a hint about what is wrong, not a ready answer. The teacher sees how the whole class is doing."
+
+msgid "Prijavite se na listu čekanja"
+msgstr "Join the waitlist"
+
+msgid "Kako radi"
+msgstr "How it works"
+
+msgid "Nastavnik zadaje zadatak"
+msgstr "The teacher sets an assignment"
+
+msgid "Upisujete opis i probne primere: ulaz i očekivani izlaz. Primeri mogu biti vidljivi ili skriveni, a mogu se i nalepiti kao YAML."
+msgstr "You write the description and test cases: input and expected output. Cases can be visible or hidden, and can also be pasted as YAML."
+
+msgid "Učenik predaje rešenje"
+msgstr "The student submits a solution"
+
+msgid "Kod se pokreće u izolovanom okruženju bez mreže i sa ograničenjima, koje se posle pokretanja briše. Rezultat po svakom testu stiže za nekoliko sekundi."
+msgstr "The code runs in an isolated environment with no network and with limits, which is deleted after the run. The result for each test arrives within seconds."
+
+msgid "Savet kad test ne prolazi"
+msgstr "A hint when a test fails"
+
+msgid "Učenik može da zatraži savet. On objašnjava šta nije u redu, a ne daje rešenje, i svaki savet se proverava pre nego što se prikaže. Učenik ga zatim oceni."
+msgstr "The student can ask for a hint. It explains what is wrong without giving the solution, and every hint is checked before it is shown. The student then rates it."
+
+msgid "Rezultat provere sa savetom (primer sa izmišljenim podacima)."
+msgstr "A check result with a hint (example with made-up data)."
+
+msgid "Kratak snimak kako hintrun radi"
+msgstr "A short recording of how hintrun works"
+
+msgid "Šta dobijaju nastavnici i učenici"
+msgstr "What teachers and students get"
+
+msgid "Nastavnici"
+msgstr "Teachers"
+
+msgid "Ceo razred na jednoj tabeli: ko je rešio koji zadatak, a ko zapinje."
+msgstr "The whole class in one table: who solved which assignment, and who is stuck."
+
+msgid "Svaki pokušaj učenika, sa kodom i rezultatom po testovima."
+msgstr "Every attempt by a student, with the code and the result for each test."
+
+msgid "Svaki savet koji je učenik dobio. Možete da napišete bolji."
+msgstr "Every hint a student got. You can write a better one."
+
+msgid "Zadatak pišete jednom, a testovi proveravaju svako rešenje na isti način."
+msgstr "You write an assignment once, and the tests check every solution the same way."
+
+msgid "Rezultat po svakom testu za nekoliko sekundi, bez čekanja na nastavnika."
+msgstr "A result for every test within seconds, without waiting for the teacher."
+
+msgid "Savet koji pokazuje pravac, a rešenje ostavlja učeniku."
+msgstr "A hint that points the way and leaves the solution to the student."
+
+msgid "Uređivač koda kao u pravim alatima: brojevi redova, bojenje koda, zagrade i pretraga."
+msgstr "A code editor like real tools: line numbers, syntax colouring, brackets and search."
+
+msgid "Stranice na srpskom ili engleskom."
+msgstr "Pages in Serbian or English."
+
+msgid "Python, C, C++, NASM (asembler) i Flask veb aplikacije. Nastavnik za svaki razred bira koji jezici su dostupni, a stranice se prikazuju na srpskom ili engleskom."
+msgstr "Python, C, C++, NASM (assembly) and Flask web applications. For each class the teacher chooses which languages are available, and the pages are shown in Serbian or English."
+
+msgid "Privatnost i bezbednost"
+msgstr "Privacy and safety"
+
+msgid "hintrun je pravljen za maloletne učenike."
+msgstr "hintrun is built for students who are minors."
+
+msgid "Učenik je u sistemu samo korisničko ime koje dodeli škola i ime. Ne čuvamo e-poštu, telefon ni IP adresu učenika."
+msgstr "A student is only a username assigned by the school and a name. We do not store a student's email, phone number or IP address."
+
+msgid "Imena učenika ne odlaze ni veštačkoj inteligenciji ni u zapise sistema, samo interna oznaka."
+msgstr "Student names go neither to the AI nor to the system logs, only an internal ID."
+
+msgid "Učenikov kod se pokreće samo u izolovanom okruženju, bez mreže i sa ograničenjem memorije, procesora i vremena."
+msgstr "A student's code runs only in an isolated environment, with no network and with limits on memory, processor and time."
+
+msgid "Savet se proverava pre prikaza, da ne bi otkrio rešenje."
+msgstr "A hint is checked before it is shown, so that it does not give away the solution."
+
+msgid "Za škole i fakultete"
+msgstr "For schools and universities"
+
+msgid "hintrun se koristi na pravim časovima u jednoj gimnaziji od novembra 2026. Tražimo škole i fakultete koji žele da ga isprobaju sa svojim razredima."
+msgstr "hintrun has been used in real lessons at one secondary school since November 2026. We are looking for schools and universities that want to try it with their classes."
+
+msgid "Lista čekanja"
+msgstr "Waitlist"
+
+msgid "Ostavite podatke i javićemo Vam se kad možete da počnete."
+msgstr "Leave your details and we will get in touch when you can start."
+
+msgid "Uskoro ovde možete da se prijavite."
+msgstr "You will soon be able to sign up here."
+
+msgid "Prijava za nastavnike i učenike"
+msgstr "Log in for teachers and students"
+
+# Waitlist form on the landing page (FR-95, ticket 110)
+msgid "Upišite adresu e-pošte."
+msgstr "Enter your email address."
+
+msgid "Adresa e-pošte nije ispravna. Primer: ime@skola.rs."
+msgstr "The email address is not valid. Example: name@school.org."
+
+msgid "Adresa e-pošte je predugačka."
+msgstr "The email address is too long."
+
+msgid "Upišite ime i prezime."
+msgstr "Enter your full name."
+
+msgid "Ime je predugačko (najviše %(n)s znakova)."
+msgstr "The name is too long (at most %(n)s characters)."
+
+msgid "Upišite školu ili fakultet."
+msgstr "Enter your school or university."
+
+msgid "Naziv ustanove je predugačak (najviše %(n)s znakova)."
+msgstr "The institution's name is too long (at most %(n)s characters)."
+
+msgid "Izaberite ulogu."
+msgstr "Choose your role."
+
+msgid "Poruka je predugačka (najviše %(n)s znakova)."
+msgstr "The message is too long (at most %(n)s characters)."
+
+msgid "Bez saglasnosti ne možemo da sačuvamo prijavu."
+msgstr "Without your consent we cannot keep your signup."
+
+msgid "Rukovodstvo škole"
+msgstr "School leadership"
+
+msgid "Univerzitet"
+msgstr "University staff"
+
+msgid "Drugo"
+msgstr "Other"
+
+msgid "Hvala, prijava je primljena."
+msgstr "Thank you, your signup has been received."
+
+msgid "Javićemo Vam se na adresu koju ste upisali. Ako ste se ranije prijavili sa istom adresom, Vaši podaci su sada ažurirani."
+msgstr "We will write to the address you entered. If you signed up with the same address before, your details are now updated."
+
+msgid "Prijava nije sačuvana"
+msgstr "Your signup was not saved"
+
+msgid "Škola ili fakultet"
+msgstr "School or university"
+
+msgid "Uloga"
+msgstr "Role"
+
+msgid "Izaberite"
+msgstr "Choose"
+
+msgid "Poruka"
+msgstr "Message"
+
+msgid "Slažem se da se ovi podaci čuvaju da bismo Vam se javili u vezi sa hintrunom."
+msgstr "I agree that these details are kept so that I can be contacted about hintrun."
+
+msgid "Ko ih čuva, koliko dugo i kako da ih obrišete piše u"
+msgstr "Who keeps them, for how long and how to have them deleted is described in the"
+
+msgid "obaveštenju o privatnosti"
+msgstr "privacy notice"
+
+# Privacy notice of the waitlist (/privatnost, FR-95, ticket 110)
+msgid "Obaveštenje o privatnosti"
+msgstr "Privacy notice"
+
+msgid "Za prijavu na listu čekanja"
+msgstr "For signing up to the waitlist"
+
+msgid "Lista čekanja trenutno nije otvorena."
+msgstr "The waitlist is not open at the moment."
+
+msgid "Zato se preko ove stranice ne prikupljaju nikakvi podaci."
+msgstr "So no personal details are collected through this site."
+
+msgid "Ovo obaveštenje važi za obrazac „Lista čekanja” na početnoj stranici. Lista je namenjena zaposlenima u školama i na fakultetima, ne učenicima."
+msgstr "This notice covers the “Waitlist” form on the home page. The waitlist is meant for staff of schools and universities, not for students."
+
+msgid "Ko čuva podatke"
+msgstr "Who keeps the data"
+
+msgid "Podatke čuva %(name)s."
+msgstr "The data is kept by %(name)s."
+
+msgid "Za sva pitanja pišite na"
+msgstr "For any question, write to"
+
+msgid "Šta čuvamo"
+msgstr "What we keep"
+
+msgid "adresu e-pošte, ime i prezime, školu ili fakultet i ulogu;"
+msgstr "your email address, full name, school or university and role;"
+
+msgid "poruku, ako je napišete;"
+msgstr "your message, if you write one;"
+
+msgid "jezik stranice na kojoj ste se prijavili, da bismo Vam odgovorili na njemu;"
+msgstr "the language of the page you signed up on, so that we can reply in it;"
+
+msgid "vreme prijave i saglasnosti."
+msgstr "when you signed up and gave your consent."
+
+msgid "Ne čuvamo IP adresu ni bilo šta drugo o Vašem uređaju."
+msgstr "We do not keep your IP address or anything else about your device."
+
+msgid "Zašto"
+msgstr "Why"
+
+msgid "Samo da bismo Vam se javili u vezi sa hintrunom, na primer kad može da se koristi u Vašoj ustanovi. Osnov je Vaša saglasnost, koju dajete označavanjem polja u obrascu. Ne šaljemo bilten ni reklame."
+msgstr "Only to contact you about hintrun, for example when it can be used at your institution. The basis is your consent, which you give by ticking the box in the form. We send no newsletters or advertising."
+
+msgid "Ko ih vidi"
+msgstr "Who sees it"
+
+msgid "Samo administrator hintruna. Podatke ne dajemo nikome i ne šaljemo ih veštačkoj inteligenciji koja piše savete učenicima. Ne upisuju se ni u zapise sistema."
+msgstr "Only the hintrun administrator. The data is not given to anyone and is not sent to the AI that writes hints for students. It is not written to the system logs either."
+
+msgid "Koliko dugo"
+msgstr "For how long"
+
+msgid "Dok hintrun ne bude ponuđen Vašoj ustanovi ili dok ne zatražite brisanje, a najduže dve godine od poslednje prijave."
+msgstr "Until hintrun is offered to your institution or you ask for deletion, and at most two years after your last signup."
+
+msgid "Vaša prava"
+msgstr "Your rights"
+
+msgid "Možete da zatražite kopiju svojih podataka, ispravku ili brisanje, i da povučete saglasnost, porukom na"
+msgstr "You can ask for a copy of your data, a correction or deletion, and withdraw your consent, by writing to"
+
+msgid "Ako ponovo pošaljete obrazac sa istom adresom, stari podaci se zamenjuju novim."
+msgstr "If you send the form again with the same address, the old details are replaced by the new ones."
+
+msgid "Imate i pravo da podnesete pritužbu Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti."
+msgstr "You also have the right to lodge a complaint with the Commissioner for Information of Public Importance and Personal Data Protection."
+
+msgid "Kolačići"
+msgstr "Cookies"
+
+msgid "Stranica koristi samo kolačić sesije, koji štiti obrazac od zloupotrebe, i kolačić sa izabranim jezikom, ako ga promenite. Nema kolačića za praćenje ni analitiku."
+msgstr "The site uses only a session cookie, which protects the form against misuse, and a cookie with your chosen language, if you change it. There are no tracking or analytics cookies."
+
+msgid "Nazad na početnu stranicu"
+msgstr "Back to the home page"
+
+msgid "SQL iz kog se pre svakog testa pravi nova baza"
+msgstr "The SQL a fresh database is built from before each test"
+
+msgid "Web aplikacija"
+msgstr "Web application"
+
+msgid "Testovi šalju zahteve web aplikaciji."
+msgstr "The tests send requests to the web application."
+
+msgid "Za program testovi šalju ulaz sa standardnog ulaza, a za web aplikaciju šalju zahteve."
+msgstr "For a program the tests send input on standard input; for a web application they send requests."
+
+msgid "Provera nije uspela."
+msgstr "The check did not work."
+
+msgid "Rezultat je stigao: %(passed)s / %(total)s testova prošlo."
+msgstr "The result is in: %(passed)s / %(total)s tests passed."
+
+msgid "Moj nalog"
+msgstr "My account"
+
+msgid "Izgled"
+msgstr "Appearance"
+
+msgid "Kao na uređaju"
+msgstr "Like this device"
+
+msgid "hintrun, početna"
+msgstr "hintrun, home"
+
+msgid "Moji predmeti"
+msgstr "My courses"
+
+msgid "Moj nalog: %(name)s, %(role)s"
+msgstr "My account: %(name)s, %(role)s"
+
+msgid "Prati podešavanje računara"
+msgstr "Follows the computer's setting"
+
+msgid "Svetla"
+msgstr "Light"
+
+msgid "Tamna"
+msgstr "Dark"
+
+msgid "Prati podešavanje računara."
+msgstr "Follows the computer's setting."
+
+msgid "Najbolja uz jaku svetlost i na projektoru."
+msgstr "Best in bright light and on a projector."
+
+msgid "Prijatnija u mraku i uveče."
+msgstr "Easier on the eyes in the dark and in the evening."
+
+msgid "Svetla ili tamna tema. Izbor važi za Vaš nalog, na svakom računaru na kom se prijavite."
+msgstr "A light or a dark theme. The choice belongs to your account, on every computer you log in on."
+
+msgid "Svetla ili tamna tema. Izbor važi za tvoj nalog, na svakom računaru na kom se prijaviš."
+msgstr "A light or a dark theme. The choice belongs to your account, on every computer you log in on."
+
+msgid "Sačuvaj izgled"
+msgstr "Save appearance"
+
+msgid "Jezik Vaših stranica. Učenici vide jezik koji je izabran za predmet."
+msgstr "The language of your pages. Students see the language chosen for the course."
+
+msgid "Lozinku nastavnika menja administrator. Obratite mu se kad Vam treba nova."
+msgstr "An administrator changes a teacher's password. Ask them when you need a new one."
+
+msgid "Novu lozinku možeš da izabereš kad god hoćeš."
+msgstr "You can choose a new password whenever you like."
+
+msgid "Izaberi novu lozinku"
+msgstr "Choose a new password"
+
+msgid "Za dan i projektor"
+msgstr "For daytime and projectors"
+
+msgid "Za mrak i veče"
+msgstr "For the dark and evenings"
+msgid "Ova stranica ne postoji"
+msgstr "This page does not exist"
+
+msgid "Greška 404"
+msgstr "Error 404"
+
+msgid "Link je možda star ili pogrešno prepisan. Tvoji predmeti i rešenja su na svom mestu."
+msgstr "The link may be old or copied wrongly. Your courses and solutions are where they were."
+
+msgid "Na moje predmete"
+msgstr "To my courses"
+
+msgid "Ako se ovo ponavlja, javi nastavniku."
+msgstr "If this keeps happening, tell your teacher."
+
+msgid "Link je možda star ili pogrešno prepisan."
+msgstr "The link may be old or copied wrongly."
+
+msgid "Na kurseve"
+msgstr "To classes"
+
+msgid "Ako ste ovde stigli preko linka u aplikaciji, javite administratoru koji je to link bio."
+msgstr "If you came here from a link inside the app, tell the administrator which link it was."
+
+msgid "Link je možda star ili pogrešno prepisan. Ako stranica traži prijavu, prijavite se pa otvorite link ponovo."
+msgstr "The link may be old or copied wrongly. If the page needs a login, log in and open the link again."
+
+msgid "Na prijavu"
+msgstr "To the login"
+
+msgid "Učenici dobijaju novu lozinku od nastavnika, a nastavnici od administratora."
+msgstr "Students get a new password from their teacher, teachers from the administrator."
+
+msgid "Datum časa"
+msgstr "Lesson date"
+
+msgid "Dan kada se zadatak radi na času. Ako je prazno, upisuje se dan kada zadatak otvorite za učenike."
+msgstr "The day the class works on this assignment. If empty, it becomes the day you open the assignment for students."
+
+msgid "Datum časa nije ispravan. Izaberite dan u kalendaru ili ostavite polje prazno."
+msgstr "The lesson date is not valid. Pick a day in the calendar or leave the field empty."
+
+msgid "Zadatak je otvoren za predaje, pa mora imati datum časa. Izaberite dan."
+msgstr "The assignment is open for submissions, so it needs a lesson date. Pick a day."
+
+msgid "3 ili više pokušaja bez novog testa koji prolazi. Najviše pokušaja prvi."
+msgstr "3 or more attempts without a new passing test. Most attempts first."
+
+msgid "DANAS"
+msgstr "TODAY"
+
+msgid "RANIJE"
+msgstr "EARLIER"
+
+msgid "Još ništa nije predalo"
+msgstr "Nothing handed in yet"
+
+msgid "Napredak učenika na današnjim zadacima"
+msgstr "Student progress on today's assignments"
+
+msgid "Nije počeo"
+msgstr "Not started"
+
+msgid "Nijedan zadatak nema današnji datum časa. Ranije zadatke vidite u poslednjoj koloni."
+msgstr "No assignment has today's lesson date. Earlier assignments are in the last column."
+
+msgid "Radi"
+msgstr "Working"
+
+msgid "Ranije"
+msgstr "Earlier"
+
+msgid "Rešilo sve današnje"
+msgstr "Solved all of today's"
+
+msgid "Trenutno niko ne zapinje."
+msgstr "Nobody is stuck right now."
+
+msgid "Učenici ne vide ove oznake ni ovaj spisak."
+msgstr "Students do not see these labels or this list."
+
+msgid "Zapeli sada"
+msgstr "Stuck now"
+
+msgid "Zapelo sada"
+msgstr "Stuck now"
+
+msgid "Zapeo"
+msgstr "Stuck"
+
+msgid "danas rešeno %(done)s od %(of)s"
+msgstr "solved today %(done)s of %(of)s"
+
+msgid "najviše %(best)s od %(total)s testova"
+msgstr "best %(best)s of %(total)s tests"
+
+msgid "po prezimenu"
+msgstr "by surname"
+
+msgid "pok."
+msgstr "att."
+
+msgid "rešeno %(solved)s od %(of)s"
+msgstr "solved %(solved)s of %(of)s"
+
+msgid "rešilo %(solved)s"
+msgstr "%(solved)s solved"
+
+msgid "zapeli prvi"
+msgstr "stuck first"
+
+msgid "zapelo %(stuck)s"
+msgstr "%(stuck)s stuck"
+
+msgid "Osvežavanje je isključeno"
+msgstr "Refresh is off"
+
+msgid "Uživo"
+msgstr "Live"
+
+msgid "osveženo pre"
+msgstr "refreshed"
+
+msgid "s"
+msgstr "s ago"
+
+msgid "1 do 3 pokušaja"
+msgstr "1 to 3 attempts"
+
+msgid "3+ pokušaja bez napretka"
+msgstr "3+ attempts without progress"
+
+msgid "4 ili više pokušaja"
+msgstr "4 or more attempts"
+
+msgid "Danas, %(weekday)s %(day)s. %(month)s."
+msgstr "Today, %(weekday)s %(day)s/%(month)s"
+
+msgid "Ko zapinje prvi"
+msgstr "Who is stuck first"
+
+msgid "Legenda"
+msgstr "Legend"
+
+msgid "Nijedan zadatak nema današnji datum časa."
+msgstr "No assignment has today's lesson date."
+
+msgid "Osvežavanje"
+msgstr "Refresh"
+
+msgid "Rešeno uz muku"
+msgstr "Solved the hard way"
+
+msgid "danas"
+msgstr "today"
+
+msgid "isključeno"
+msgstr "off"
+
+msgid "ranije zadati su sažeti u poslednjoj koloni"
+msgstr "earlier ones are summed up in the last column"
+
+msgid "svakih %(seconds)s s"
+msgstr "every %(seconds)s s"
+
+msgid "svakog minuta"
+msgstr "every minute"
+
+msgid "pokušaj"
+msgstr "attempt"
+
+msgid "pokušaja"
+msgstr "attempts"
+
+msgid "ponedeljak"
+msgstr "Monday"
+
+msgid "utorak"
+msgstr "Tuesday"
+
+msgid "sreda"
+msgstr "Wednesday"
+
+msgid "četvrtak"
+msgstr "Thursday"
+
+msgid "petak"
+msgstr "Friday"
+
+msgid "subota"
+msgstr "Saturday"
+
+msgid "nedelja"
+msgstr "Sunday"
+
+msgid "Delovi kursa"
+msgstr "Course sections"
+
+msgid "Podešavanja"
+msgstr "Settings"
+
+msgid "Prikaži %(n)s %(word)s"
+msgstr "Show %(n)s %(word)s"
+
+msgid "Napredak se vidi kad u kursu ima učenika."
+msgstr "Progress shows once the course has students."
+
+msgid "Napredak se vidi kad kurs ima zadatak."
+msgstr "Progress shows once the course has an assignment."
+
+msgid "Greške"
+msgstr "Errors"
+
+msgid "Najnovije prve. Lista je tačna u trenutku kad otvorite stranicu."
+msgstr "Newest first. The list is current as of when you opened the page."
+
+msgid "Nerešene"
+msgstr "Unsolved"
+
+msgid "Poslednje predaje"
+msgstr "Latest submissions"
+
+msgid "Prikazano %(shown)s od %(total)s predaja u ovom kursu"
+msgstr "Showing %(shown)s of %(total)s submissions in this course"
+
+msgid "Prikaži starije"
+msgstr "Show older"
+
+msgid "Promenite filtere ili ih poništite."
+msgstr "Change the filters or clear them."
+msgid "%(n)s. pokušaj"
+msgstr "attempt %(n)s"
+
+msgid "%(solved)s od %(total)s zadataka rešeno"
+msgstr "%(solved)s of %(total)s assignments solved"
+
+msgid "Nastavi"
+msgstr "Continue"
+
+msgid "Nastavi gde si stao"
+msgstr "Pick up where you left off"
+
+msgid "Provera u toku"
+msgstr "Check in progress"
+
+msgid "Prvi put rešeno"
+msgstr "First solved"
+
+msgid "Rešene"
+msgstr "Solved"
+
+msgid "Rešeno · %(total)s od %(total)s"
+msgstr "Solved · %(total)s of %(total)s"
+
+msgid "Svi učenici"
+msgstr "All students"
+
+msgid "Svi zadaci"
+msgstr "All assignments"
+
+msgid "Tražio savet"
+msgstr "Asked for a hint"
+
+msgid "U ovom kursu još nema predaja."
+msgstr "There are no submissions in this course yet."
+msgid "pre %(n)s d"
+msgstr "%(n)s d ago"
+
+msgid "pre %(n)s h"
+msgstr "%(n)s h ago"
+
+msgid "pre %(n)s min"
+msgstr "%(n)s min ago"
+
+msgid "predaju: %(student)s, %(title)s"
+msgstr "submission: %(student)s, %(title)s"
+
+msgid "Predaje"
+msgstr "Submissions"
+
+msgid "Danas, %(when)s"
+msgstr "Today, %(when)s"
+
+msgid "Juče, %(when)s"
+msgstr "Yesterday, %(when)s"
+
+msgid "Nema starijih predaja."
+msgstr "There are no older submissions."
+
+msgid "Nazad na najnovije"
+msgstr "Back to the newest"
+msgid "Još nemaš nijedan predmet. Upiši kod koji ti je dao nastavnik i odmah vidiš zadatke."
+msgstr "You are not in any course yet. Enter the code your teacher gave you and you will see the assignments at once."
+
+msgid "Kod predmeta"
+msgstr "Course code"
+
+msgid "Nema aktivnog predmeta sa tim kodom. Proveri da li si prepisao svih 10 znakova; ako jesi, pitaj nastavnika da li je predmet aktivan."
+msgstr "No active course has that code. Check that you copied all 10 characters; if you did, ask your teacher whether the course is active."
+
+msgid "Upiši kod predmeta."
+msgstr "Enter the course code."
+
+msgid "Upiši se u novi predmet"
+msgstr "Join a new course"
+
+msgid "Upiši se u svoj prvi predmet"
+msgstr "Join your first course"
+
+msgid "Kad se upišeš, predmet se pojavljuje na ovoj listi sa imenom nastavnika i kodom, da znaš da je pravi."
+msgstr "Once you join, the course appears in this list with the teacher's name and its code, so you know it is the right one."
+
+msgid "Ovde će biti tvoji predmeti"
+msgstr "Your courses will be here"
+
+msgid "Predmeti"
+msgstr "Courses"
+
+msgid "nema novih zadataka"
+msgstr "no new assignments"
+
+msgid "Nastavnik još nije dodao nijedan zadatak u ovaj predmet."
+msgstr "The teacher has not added any assignment to this course yet."
+
+msgid "Ovo su njegovi zadaci. Predmet od sada vidiš i na stranici „Moji predmeti”."
+msgstr "These are its assignments. From now on you also see the course on the “My courses” page."
+
+msgid "Ranije, još nerešeno"
+msgstr "Earlier, still unsolved"
+
+msgid "Zatvoreni"
+msgstr "Closed"
+
+msgid "Ovde su zadaci na kojima ne možeš više da predaješ. Možeš da ih otvoriš i vidiš rezultate."
+msgstr "These assignments no longer accept submissions. You can open them and see the results."
+
+msgid "Rešeni ranije"
+msgstr "Solved earlier"
+
+msgid "Sada si na predmetu „%(name)s”"
+msgstr "You are now in the course “%(name)s”"
+
+msgid "najnoviji prvi"
+msgstr "newest first"
+
+msgid "nastavnik je zatvorio predaje; rezultat i dalje vidiš"
+msgstr "the teacher closed submissions; you can still see your result"
+
+msgid "rešeno u %(n)s. pokušaju"
+msgstr "solved on attempt %(n)s"
+
+msgid "čas %(d)s. %(m)s."
+msgstr "lesson %(d)s. %(m)s."
+
+msgid "%d zadatak danas još nije rešen"
+msgstr "%d assignment from today is not solved yet"
+
+msgid "%d zadatka danas još nisu rešena"
+msgstr "%d assignments from today are not solved yet"
+
+msgid "%d zadataka danas još nije rešeno"
+msgstr "%d assignments from today are not solved yet"
+
+msgid "%d zadatak sa današnjeg časa"
+msgstr "%d assignment from today's lesson"
+
+msgid "%d zadatka sa današnjeg časa"
+msgstr "%d assignments from today's lesson"
+
+msgid "%d zadataka sa današnjeg časa"
+msgstr "%d assignments from today's lesson"
+
+msgid "Ovde su zadaci rešeni na ranijim časovima. Možeš da ih otvoriš i predaš ponovo."
+msgstr "These are the assignments you solved in earlier lessons. You can open them and submit again."
+
+# Assignment page head and Tekst i testovi tab (FR-107)
+msgid "%(memory)s MB memorije"
+msgstr "%(memory)s MB of memory"
+
+msgid "%(time)s ms po testu"
+msgstr "%(time)s ms per test"
+
+msgid "Delovi zadatka"
+msgstr "Parts of the assignment"
+
+msgid "Kopiraj u drugi kurs"
+msgstr "Copy to another course"
+
+msgid "Poništi"
+msgstr "Undo"
+
+msgid "Tekst i testovi"
+msgstr "Text and tests"
+
+msgid "Više"
+msgstr "More"
+
+msgid "Zadatak je zatvoren. Učenici više ne mogu da predaju."
+msgstr "The assignment is closed. Students can no longer submit."
+
+msgid "Čas: %(date)s"
+msgstr "Lesson: %(date)s"
+
+msgid "Samo za čitanje. Menjate ih u izmeni zadatka."
+msgstr "Read only. You change them when you edit the assignment."
+
+msgid "Tekst i testovi · %(title)s · hintrun"
+msgstr "Text and tests · %(title)s · hintrun"
+
+msgid "Test ne čita ništa."
+msgstr "The test reads nothing."
+
+msgid "danas, %(date)s"
+msgstr "today, %(date)s"
+
+msgid "3 ili više pokušaja bez napretka"
+msgstr "3 or more attempts without progress"
+
+msgid "Filter učenika"
+msgstr "Filter students"
+
+msgid "Nijedan učenik ne odgovara ovom filteru."
+msgstr "No student matches this filter."
+
+msgid "Nisu počeli"
+msgstr "Not started"
+
+msgid "Pokušaja do rešenja"
+msgstr "Attempts to solve"
+
+msgid "Rade"
+msgstr "Working"
+
+msgid "Rešili"
+msgstr "Solved"
+
+msgid "Rešilo"
+msgstr "Solved"
+
+msgid "Zapeli"
+msgstr "Stuck"
+
+msgid "medijana, kod onih koji su rešili"
+msgstr "median, among those who solved it"
+
+msgid "nije predao"
+msgstr "has not submitted"
+
+msgid "nove predaje se ne primaju"
+msgstr "new submissions are not accepted"
+
+msgid "od %(n)s"
+msgstr "of %(n)s"
+
+msgid "poslednji pre %(n)s min"
+msgstr "last %(n)s min ago"
+
+msgid "poslednji pre %(n)s h"
+msgstr "last %(n)s h ago"
+
+msgid "poslednji pre %(n)s d"
+msgstr "last %(n)s d ago"
+
+msgid "svi upisani · otvorite predaju da vidite kod, rezultate i savet"
+msgstr "everyone enrolled · open a submission to see the code, results and hint"
+
+msgid "uz muku"
+msgstr "with effort"
+
+msgid "%(n)s od %(m)s pada"
+msgstr "%(n)s of %(m)s fail"
+
+msgid "Danas još nema proverenih predaja."
+msgstr "No submissions have been checked today yet."
+
+msgid "Danas ukupno"
+msgstr "Today in total"
+
+msgid "Greška pri prevođenju"
+msgstr "Compile error"
+
+msgid "Isteklo vreme"
+msgstr "Time limit exceeded"
+
+msgid "Najčešći pogrešni izlazi"
+msgstr "Most common wrong outputs"
+
+msgid "Nema proverenih predaja učenika koji još nisu rešili zadatak."
+msgstr "No checked submissions from students who have not solved the assignment yet."
+
+msgid "Nijedan učenik nije pao na ovaj test."
+msgstr "No student fails this test."
+
+msgid "Predugačak izlaz"
+msgstr "Output too long"
+
+msgid "Previše memorije"
+msgstr "Too much memory"
+
+msgid "Prikaz"
+msgstr "View"
+
+msgid "Program nije ništa ispisao"
+msgstr "The program printed nothing"
+
+msgid "Sada"
+msgstr "Now"
+
+msgid "Sada: poslednja provera svakog učenika koji još nije rešio zadatak. Danas ukupno: svako ko je danas bar jednom pao na test, i ako je kasnije rešio; broj učenika je svako ko je danas predao."
+msgstr "Now: the latest check of each student who has not solved the assignment yet. Today in total: everyone who failed the test at least once today, even if they solved it later; the total is everyone who submitted today."
+
+msgid "Saveti za ovaj test"
+msgstr "Hints for this test"
+
+msgid "Tačan izlaz, ali previše memorije"
+msgstr "Correct output, but too much memory"
+
+msgid "Za ovaj test niko nije tražio savet."
+msgstr "No one has asked for a hint for this test."
+
+msgid "Za ovaj test traženo je"
+msgstr "Hints asked for this test:"
+
+msgid "i još %(n)s drugih različitih izlaza"
+msgstr "and %(n)s other distinct outputs"
+
+msgid "sa „Nije pomogao”."
+msgstr "“Did not help”."
+
+msgid "samo za test"
+msgstr "only for test"
+
+msgid "ocenjen"
+msgstr "rated"
+
+msgid "ocenjena"
+msgstr "rated"
+
+msgid "ocenjeno"
+msgstr "rated"
+
+msgid "Druga greška"
+msgstr "Other error"
+
+msgid "Nacrt sačuvan pre {n} s"
+msgstr "Draft saved {n} s ago"
+
+msgid "Nacrt sačuvan pre {n} min"
+msgstr "Draft saved {n} min ago"
+
+msgid "Čuvam…"
+msgstr "Saving…"
+
+msgid "Nacrt nije sačuvan"
+msgstr "Draft not saved"
+
+msgid "Ovde je tvoj nacrt (sačuvan %(when)s), još nije predat."
+msgstr "Here is your draft (saved %(when)s), not submitted yet."
+
+msgid "Rezultat · pokušaj %(n)s"
+msgstr "Result · attempt %(n)s"
+
+msgid "od %(total)s testova prošlo"
+msgstr "of %(total)s tests passed"
+
+msgid "%(passed)s od %(total)s testova prošlo"
+msgstr "%(passed)s of %(total)s tests passed"
+
+msgid "pre %(n)s s"
+msgstr "%(n)s s ago"
+
+msgid "Zadatak je rešen"
+msgstr "Assignment solved"
+
+msgid "Svi testovi prolaze (pokušaj %(n)s)."
+msgstr "All tests pass (attempt %(n)s)."
+
+msgid "Sledeći zadatak"
+msgstr "Next assignment"
+
+msgid "Nazad na predmet"
+msgstr "Back to the course"
+
+msgid "Prvi red se razlikuje."
+msgstr "The first line differs."
+
+msgid "Red %(n)s se razlikuje."
+msgstr "Line %(n)s differs."
+
+msgid "%(passed)s od %(total)s prošao"
+msgstr "%(passed)s of %(total)s passed"
+
+msgid "Imaš noviji nacrt, sačuvan %(when)s."
+msgstr "You have a newer draft, saved %(when)s."
+
+msgid "Otvori nacrt"
+msgstr "Open the draft"
+
+msgid "Nacrt, nije predato"
+msgstr "Draft, not submitted"
+
+msgid "nacrt sačuvan"
+msgstr "draft saved"
+
+msgid "nacrt sačuvan %(when)s"
+msgstr "draft saved %(when)s"
+
+msgid "Neki od izabranih kurseva više nije aktivan ili više nije vaš. Ništa nije upisano; pošaljite fajl ponovo i izaberite kurseve."
+msgstr "Some of the chosen classes are no longer active or no longer yours. Nothing was enrolled; send the file again and choose the classes."
+
+msgid "Pregled: ništa još nije upisano"
+msgstr "Preview: nothing has been saved yet"
+
+msgid "Proverite tabelu i kliknite „Uvezi”. Pregled važi %(minutes)s %(word)s; posle toga pošaljite fajl ponovo."
+msgstr "Check the table and click “Import”. The preview is kept for %(minutes)s %(word)s; after that, send the file again."
+
+msgid "Uvezi"
+msgstr "Import"
+
+msgid "Proveri fajl"
+msgstr "Check the file"
+
+msgid "Provera ne upisuje ništa. Uvoz potvrđujete posle pregleda."
+msgstr "Checking saves nothing. You confirm the import after the preview."
+
+msgid "Ovaj pregled je već uvezen ili je istekao"
+msgstr "This preview has already been imported or has expired"
+
+msgid "Ako ste već kliknuli „Uvezi”, uvoz je završen; učenike proverite na stranici kursa."
+msgstr "If you already clicked “Import”, the import is done; check the students on the class page."
+
+msgid "Novi uvoz"
+msgstr "New import"
+
+msgid "Podaci su se u međuvremenu promenili. Pošaljite fajl ponovo."
+msgstr "The data changed in the meantime. Send the file again."
+
+msgid "minut"
+msgstr "minute"
+
+msgid "minuta"
+msgstr "minutes"
+
+msgid ", zato se još ništa ne uvozi."
+msgstr ", so nothing is imported yet."
+
+msgid "1. Fajl i kursevi"
+msgstr "1. File and classes"
+
+msgid "2. Pregled"
+msgstr "2. Preview"
+
+msgid "3. Gotovo"
+msgstr "3. Done"
+
+msgid "Ako korisničko ime već postoji, taj nalog se ne menja (ni ime ni lozinka). Učenik se samo upisuje u izabrane kurseve, i to ako je već u nekom Vašem kursu. Lozinka se menja posebno, kroz „Nova lozinka”."
+msgstr "If the username already exists, that account is not changed (neither the name nor the password). The student is only enrolled in the selected classes, and only if already in one of your classes. A password is changed separately, with \"New password\"."
+
+msgid "Bez grešaka"
+msgstr "No errors"
+
+msgid "Dalje: Pregled"
+msgstr "Next: Preview"
+
+msgid "Drugi fajl"
+msgstr "Another file"
+
+msgid "Fajl"
+msgstr "File"
+
+msgid "Fajl je poslat"
+msgstr "File sent"
+
+msgid "Fajl se uvozi ceo ili nimalo, da razred ne ostane upola napravljen."
+msgstr "A file is imported whole or not at all, so a class is never left half made."
+
+msgid "Fajl se uvozi ceo ili nimalo: ako ijedan red ima problem, ništa se ne upisuje."
+msgstr "A file is imported whole or not at all: if any row has a problem, nothing is saved."
+
+msgid "Grešaka"
+msgstr "Errors"
+
+msgid "Greška"
+msgstr "Error"
+
+msgid "Greška u fajlu"
+msgstr "Error in the file"
+
+msgid "Greške su prve."
+msgstr "Errors come first."
+
+msgid "Izaberite fajl"
+msgstr "Choose a file"
+
+msgid "Ko zaboravi lozinku: Kurs › Učenici › Nova lozinka."
+msgstr "A student who forgets a password: Class > Students > New password."
+
+msgid "Kolone <code class='hr-mono'>username</code>, <code class='hr-mono'>firstname</code>, <code class='hr-mono'>lastname</code>, <code class='hr-mono'>password</code>, svaka tačno jednom i bez razmaka u nazivu, bilo kojim redom. Velika i mala slova nisu bitna; ostale kolone se ignorišu, ne čuvaju i ne prikazuju."
+msgstr "Columns <code class='hr-mono'>username</code>, <code class='hr-mono'>firstname</code>, <code class='hr-mono'>lastname</code>, <code class='hr-mono'>password</code>, each exactly once and with no spaces in the name, in any order. Letter case does not matter; other columns are ignored: not checked, saved or shown."
+
+msgid "Koraci uvoza"
+msgstr "Import steps"
+
+msgid "Korisničko ime: do 30 znakova, bez znaka @, velika i mala slova se ne razlikuju. Ime i prezime: oba obavezna, do 100 znakova svako."
+msgstr "Username: up to 30 characters, no @, upper and lower case are the same. First and last name: both required, up to 100 characters each."
+
+msgid "Lozinka: od 8 do 128 znakova, samo ASCII (slova bez kvačica, cifre, razmak, interpunkcija), bez zareza, tačke-zareza i uspravne crte (|). Čuva se tačno kako je napisana, razmaci se ne uklanjaju."
+msgstr "Password: 8 to 128 characters, ASCII only (letters without diacritics, digits, space, punctuation), no comma, semicolon or vertical bar (|). It is kept exactly as written; spaces are not removed."
+
+msgid "Lozinke se ovde ne prikazuju, ni na projektoru ni u istoriji. Proveravamo samo da li su ispravne."
+msgstr "Passwords are never shown here, not on a projector and not in a history. We only check that they are valid."
+
+msgid "Nalozi napravljeni"
+msgstr "Accounts made"
+
+msgid "Nalozi za ceo razred iz jednog fajla, odmah upisani u kurseve."
+msgstr "Accounts for a whole class from one file, enrolled in classes right away."
+
+msgid "Nazad: Fajl i kursevi"
+msgstr "Back: File and classes"
+
+msgid "Ništa se ne upisuje pre pregleda. U sledećem koraku vidite svaki red."
+msgstr "Nothing is saved before the preview. The next step shows every row."
+
+msgid "Novi nalog"
+msgstr "New account"
+
+msgid "Novih naloga"
+msgstr "New accounts"
+
+msgid "Otvori kurs %(name)s"
+msgstr "Open class %(name)s"
+
+msgid "Podelite učenicima korisničko ime i lozinku iz Vašeg fajla. hintrun ih ne čuva u čitljivom obliku i ne može ih ponovo prikazati."
+msgstr "Give the students the username and password from your file. hintrun does not keep them in readable form and cannot show them again."
+
+msgid "Posle podele obrišite fajl ili ga čuvajte kao poverljiv: u njemu su lozinke maloletnih učenika."
+msgstr "After handing them out, delete the file or keep it as confidential: it holds the passwords of minors."
+
+msgid "Pošalji ispravljen fajl"
+msgstr "Send a corrected file"
+
+msgid "Pregled pre uvoza"
+msgstr "Preview before the import"
+
+msgid "Prikazano prvih %(shown)s od %(total)s"
+msgstr "Showing the first %(shown)s of %(total)s"
+
+msgid "Prikaži sve redove"
+msgstr "Show all rows"
+
+msgid "znak"
+msgstr "character"
+
+msgid "znaka"
+msgstr "characters"
+
+msgid "znakova"
+msgstr "characters"
+
+msgid "Preuzmi primer (razred.csv)"
+msgstr "Download a sample (razred.csv)"
+
+msgid "Prevucite CSV ovde ili"
+msgstr "Drop the CSV here or"
+
+msgid "Proverite redove"
+msgstr "Check the rows"
+
+msgid "Redovi iz fajla"
+msgstr "Rows from the file"
+
+msgid "Samo greške"
+msgstr "Only errors"
+
+msgid "Samo upis"
+msgstr "Enrol only"
+
+msgid "Spremno, bez grešaka"
+msgstr "Ready, no errors"
+
+msgid "Sva pravila za fajl"
+msgstr "All rules for the file"
+
+msgid "Svako iz fajla biće upisan u svaki izabrani kurs. Ko je već upisan, ostaje upisan."
+msgstr "Everyone in the file will be enrolled in every selected class. Whoever is already enrolled stays enrolled."
+
+msgid "Svi redovi"
+msgstr "All rows"
+
+msgid "Svih %(n)s je sada u kursevima %(names)s."
+msgstr "All %(n)s are now in the classes %(names)s."
+
+msgid "Svih %(n)s je sada u kursu %(names)s."
+msgstr "All %(n)s are now in the class %(names)s."
+
+msgid "Taj učenik je sada u kursu %(names)s."
+msgstr "That student is now in the class %(names)s."
+
+msgid "UTF-8, najviše %(max_rows)s redova"
+msgstr "UTF-8, at most %(max_rows)s rows"
+
+msgid "UTF-8, najviše %(max_rows)s redova. Zarez ili tačka i zarez, isto u celom fajlu (Excel na srpskom čuva sa tačkom i zarezom, i to je u redu)."
+msgstr "UTF-8, at most %(max_rows)s rows. Comma or semicolon, the same in the whole file (Excel in Serbian saves with a semicolon, and that is fine)."
+
+msgid "Upis u"
+msgstr "Enrol in"
+
+msgid "Upiši u kurseve"
+msgstr "Enrol in classes"
+
+msgid "Uvezeno:"
+msgstr "Imported:"
+
+msgid "Uvezi %(n)s %(word)s"
+msgstr "Import %(n)s %(word)s"
+
+msgid "Uvezi %(n)s %(word)s u %(count)s %(courses)s"
+msgstr "Import %(n)s %(word)s into %(count)s %(courses)s"
+
+msgid "Uvezi %(n)s %(word)s u %(names)s"
+msgstr "Import %(n)s %(word)s into %(names)s"
+
+msgid "Uvoz je moguć kad nema grešaka."
+msgstr "The import is possible when there are no errors."
+
+msgid "Već je Vaš učenik: samo upis"
+msgstr "Already your student: enrol only"
+
+msgid "i"
+msgstr "and"
+
+msgid "i još %(n)s"
+msgstr "and %(n)s more"
+
+msgid "izaberite fajl"
+msgstr "choose a file"
+
+msgid "nedozvoljen znak"
+msgstr "character not allowed"
+
+msgid "nijedan kurs"
+msgstr "no class"
+
+msgid "predugačka"
+msgstr "too long"
+
+msgid "prekratka"
+msgstr "too short"
+
+msgid "samo razmaci"
+msgstr "only spaces"
+
+msgid "tačka i zarez"
+msgstr "semicolon"
+
+msgid "u fajlu i pošaljite ga ponovo."
+msgstr "in the file and send it again."
+
+msgid "zarez"
+msgstr "comma"
+
+msgid "Četiri kolone, bilo kojim redom"
+msgstr "Four columns, in any order"
+
+msgid "Šta dalje"
+msgstr "What next"
+
+msgid "red ima grešku"
+msgstr "row has an error"
+
+msgid "reda imaju grešku"
+msgstr "rows have an error"
+
+msgid "redova ima grešku"
+msgstr "rows have an error"
+
+msgid "Ispravite red"
+msgstr "Fix row"
+
+msgid "Ispravite redove"
+msgstr "Fix rows"
+
+msgid "nov nalog"
+msgstr "new account"
+
+msgid "nova naloga"
+msgstr "new accounts"
+
+msgid "novih naloga"
+msgstr "new accounts"
+
+msgid "postojeći učenik upisan"
+msgstr "existing student enrolled"
+
+msgid "postojeća učenika upisana"
+msgstr "existing students enrolled"
+
+msgid "postojećih učenika upisano"
+msgstr "existing students enrolled"
+
+msgid "postojeći učenik"
+msgstr "existing student"
+
+msgid "postojeća učenika"
+msgstr "existing students"
+
+msgid "postojećih učenika"
+msgstr "existing students"
+
+msgid "učenik upisan"
+msgstr "student enrolled"
+
+msgid "učenika upisana"
+msgstr "students enrolled"
+
+msgid "učenika upisano"
+msgstr "students enrolled"
+
+msgid "učenik uvezen"
+msgstr "student imported"
+
+msgid "učenika uvezena"
+msgstr "students imported"
+
+msgid "učenika uvezeno"
+msgstr "students imported"
+
+msgid "Prikazano %(shown)s od %(total)s predaja"
+msgstr "Showing %(shown)s of %(total)s submissions"
+
+msgid "Poslednje predaje u svim kursevima"
+msgstr "Latest submissions in all classes"
+
+msgid "nema predaja danas"
+msgstr "no submissions today"
+
+msgid "poslednja %(date)s"
+msgstr "last on %(date)s"
+
+msgid "poslednja juče u %(time)s"
+msgstr "last yesterday at %(time)s"
+
+msgid "poslednja pre %(n)s h"
+msgstr "last %(n)s h ago"
+
+msgid "poslednja pre %(n)s min"
+msgstr "last %(n)s min ago"
+
+msgid "zapeo"
+msgstr "stuck"
+
+msgid "zapela"
+msgstr "stuck"
+
+msgid "zapelo"
+msgstr "stuck"
+
+msgid "%(min)s do %(max)s"
+msgstr "%(min)s to %(max)s"
+
+msgid "%(n)s %(word)s, nijedan nije vidljiv, pa učenici neće videti primer"
+msgstr "%(n)s %(word)s, none visible, so students will not see an example"
+
+msgid "%(n)s %(word)s, od toga %(visible)s %(vword)s (prvi je primer koji učenici vide)"
+msgstr "%(n)s %(word)s, %(visible)s of them %(vword)s (the first is the example students see)"
+
+msgid "Bira se jednom; kad učenici počnu da predaju, ne može da se promeni."
+msgstr "Chosen once; it cannot be changed after students start submitting."
+
+msgid "Dalje:"
+msgstr "Next:"
+
+msgid "Nazad:"
+msgstr "Back:"
+
+msgid "Datum časa: %(date)s"
+msgstr "Lesson date: %(date)s"
+
+msgid "Datum časa: dan kada zadatak otvorite"
+msgstr "Lesson date: the day you open the assignment"
+
+msgid "Dopuna koda u editoru"
+msgstr "Code completion in the editor"
+
+msgid "Gotovo"
+msgstr "Done"
+
+msgid "Izmena: %(title)s"
+msgstr "Edit: %(title)s"
+
+msgid "Novi zadatak: %(title)s"
+msgstr "New assignment: %(title)s"
+
+msgid "Koraci zadatka"
+msgstr "Assignment steps"
+
+msgid "Korak nije sačuvan. Ispravite greške označene iznad."
+msgstr "The step was not saved. Fix the errors marked above."
+
+msgid "Naslov i tekst"
+msgstr "Title and text"
+
+msgid "Nesačuvane izmene. Ništa nije sačuvano dok ne kliknete „Dalje” ili „Nazad”."
+msgstr "Unsaved changes. Nothing is saved until you click “Next” or “Back”."
+
+msgid "Ograničenja i pomoć učeniku"
+msgstr "Limits and help for the student"
+
+msgid "Ograničenja, saveti"
+msgstr "Limits, hints"
+
+msgid "Ostavi zatvoren"
+msgstr "Keep closed"
+
+msgid "Otvori za učenike"
+msgstr "Open for students"
+
+msgid "Podržan je Markdown: naslovi, liste, kod, tabele. Prelomi redova ostaju kakve ste ih napisali."
+msgstr "Markdown is supported: headings, lists, code, tables. Line breaks stay as you wrote them."
+
+msgid "Primer ulaza i izlaza ne pišite ovde: učenici ga vide iz prvog vidljivog testa."
+msgstr "Do not write the example input and output here: students see it from the first visible test."
+
+msgid "Provera rešenja nije uspela"
+msgstr "The solution check failed"
+
+msgid "Rešenje i testovi"
+msgstr "Solution and tests"
+
+msgid "Rešenje nije proveravano na testovima"
+msgstr "The solution has not been run on the tests"
+
+msgid "Spremno za učenike?"
+msgstr "Ready for students?"
+
+msgid "Svi učenici moraju biti ocenjeni istim testovima, a izmena bi promenila rezultate koje su već videli. Naslov, tekst, rešenje, ograničenja, dopunu koda i savete i dalje možete da menjate. Za drugačije testove napravite novi zadatak."
+msgstr "All students must be judged by the same tests, and a change would alter results they have already seen. You can still change the title, text, solution, limits, code completion and hints. For different tests, make a new assignment."
+
+msgid "Tekst"
+msgstr "Text"
+
+msgid "Tekst koji učenici vide"
+msgstr "Text students see"
+
+msgid "Tekst zadatka je napisan"
+msgstr "The assignment text is written"
+
+msgid "Tekst zadatka nije napisan"
+msgstr "The assignment text is not written"
+
+msgid "Testovi su zaključani: zadatak ima %(n)s %(word)s"
+msgstr "Tests are locked: the assignment has %(n)s %(word)s"
+
+msgid "Testovi su zaključani: zadatak je otvoren i ima %(n)s %(word)s"
+msgstr "Tests are locked: the assignment is open and has %(n)s %(word)s"
+
+msgid "Vaše rešenje"
+msgstr "Your solution"
+
+msgid "Vaše rešenje ne prolazi %(bad)s od %(n)s %(word)s"
+msgstr "Your solution fails %(bad)s of %(n)s %(word)s"
+
+msgid "Vaše rešenje prolazi jedini test"
+msgstr "Your solution passes the only test"
+
+msgid "Vaše rešenje prolazi svih %(n)s %(word)s"
+msgstr "Your solution passes all %(n)s %(word)s"
+
+msgid "Vaše rešenje se još proverava na testovima"
+msgstr "Your solution is still being checked on the tests"
+
+msgid "Veb aplikacija (%(web_label)s)"
+msgstr "Web application (%(web_label)s)"
+
+msgid "Vreme po testu"
+msgstr "Time per test"
+
+msgid "Vrsta se bira pri pravljenju zadatka i posle toga se ne menja."
+msgstr "The kind is chosen when the assignment is made and does not change afterwards."
+
+msgid "Vrsta zadatka"
+msgstr "Assignment kind"
+
+msgid "Zadatak je otvoren za učenike."
+msgstr "The assignment is open for students."
+
+msgid "Zadatak još nema testova"
+msgstr "The assignment has no tests yet"
+
+msgid "Zadatak se ne može otvoriti bez teksta. Napišite ga u koraku Tekst."
+msgstr "The assignment cannot be opened without a text. Write it in the Text step."
+
+msgid "Zadatak se ne može otvoriti bez testova. Dodajte ih u koraku Rešenje i testovi."
+msgstr "The assignment cannot be opened without tests. Add them in the Solution and tests step."
+
+msgid "Zadatak je već bio otvoren, pa ga učenici vide i zatvorenog, ali ne mogu da predaju. Otvarate ga i kasnije, sa stranice zadatka."
+msgstr "The assignment has been open before, so students see it while it is closed, but cannot submit. You can open it later, from the assignment page."
+
+msgid "Učenici ne vide zadatak dok ga prvi put ne otvorite; posle toga ga vide i kad je zatvoren, ali tada ne mogu da predaju. Otvarate ga i kasnije, sa stranice zadatka."
+msgstr "Students do not see the assignment until you first open it; after that they see it even when it is closed, but cannot submit then. You can open it later, from the assignment page."
+
+msgid "još nema testova"
+msgstr "no tests yet"
+
+msgid "„Dalje” i „Nazad” čuvaju ovaj korak."
+msgstr "“Next” and “Back” save this step."
+
+msgid "„Nazad” i dugmad iznad čuvaju ovaj korak."
+msgstr "“Back” and the buttons above save this step."
+
+msgid "predaju"
+msgstr "submission"
+
+msgid "Zadatak još nema testova. Dodajte ih u izmeni zadatka, pa ga onda otvorite."
+msgstr "The assignment has no tests yet. Add them in the assignment edit, then open it."
+
+msgid "Vremensko ograničenje"
+msgstr "Time limit"
+
+msgid ", kao što je očekivano."
+msgstr ", as expected."
+
+msgid "Pokreće se…"
+msgstr "Running…"
+
+msgid "Prevedeno i pokrenuto na primeru iz teksta: izlaz"
+msgstr "Compiled and run on the example from the text: output"
+
+msgid "Provera traje duže nego obično. Osvežite stranicu kasnije."
+msgstr "The check is taking longer than usual. Reload the page later."
+
+msgid "Rešenje je puklo na primeru"
+msgstr "The solution crashed on the example"
+
+msgid "Rešenje na primeru daje drugačiji izlaz od očekivanog"
+msgstr "On the example the solution prints something other than expected"
+
+msgid "Rešenje se ne prevodi"
+msgstr "The solution does not compile"
+
+msgid "Nije sačuvano"
+msgstr "Not saved"
+
+msgid "Nije sačuvano: {field}"
+msgstr "Not saved: {field}"
+
+msgid "Pokušaj ponovo"
+msgstr "Try again"
+
+msgid "Primer iz teksta"
+msgstr "Example from the text"
+
+msgid "Primer ulaza"
+msgstr "Example input"
+
+msgid "Prvi test: primer koji učenici vide. Rešenje se odmah pokreće na njemu. Ostale testove dodajte ispod."
+msgstr "The first test: the example students see. The solution runs on it at once. Add the other tests below."
+
+msgid "Sve izmene su sačuvane · pre {n} min"
+msgstr "All changes saved · {n} min ago"
+
+msgid "Sve izmene su sačuvane · pre {n} s"
+msgstr "All changes saved · {n} s ago"
+
+msgid "Čuva se samo, dok kucate"
+msgstr "Saves by itself as you type"
+
+msgid "Čuva se…"
+msgstr "Saving…"
+
+msgid "AI nije predložio nijedan upotrebljiv ulaz."
+msgstr "The AI proposed no usable input."
+
+msgid "AI nije uključen na ovom serveru."
+msgstr "AI is not switched on on this server."
+
+msgid "AI predlaže ulaze na osnovu teksta zadatka."
+msgstr "The AI proposes inputs from the assignment text."
+
+msgid "Budžet je potrošen pre kraja."
+msgstr "The budget ran out before the end."
+
+msgid "Budžet za ovaj zadatak je potrošen"
+msgstr "The budget for this assignment is spent"
+
+msgid "Dodaj %(n)s %(word)s"
+msgstr "Add %(n)s %(word)s"
+
+msgid "Dodaj {n} izabrana testa"
+msgstr "Add {n} chosen tests"
+
+msgid "Dodaj {n} izabrani test"
+msgstr "Add {n} chosen test"
+
+msgid "Dodaj {n} izabranih testova"
+msgstr "Add {n} chosen tests"
+
+msgid "Dodato: %(n)s %(word)s. Rešenje se proverava na svim testovima."
+msgstr "Added: %(n)s %(word)s. Your solution is being checked on all tests."
+
+msgid "Generiši testove"
+msgstr "Generate tests"
+
+msgid "Idi na testove"
+msgstr "Go to the tests"
+
+msgid "Ili ručno"
+msgstr "Or by hand"
+
+msgid "Isključen test se ne briše; ostaje u istoriji starih predaja."
+msgstr "A test that is switched off is not deleted; it stays in the history of old submissions."
+
+msgid "Izaberi"
+msgstr "Choose"
+
+msgid "Izaberi test %(name)s"
+msgstr "Choose test %(name)s"
+
+msgid "Izaberite bar jedan test."
+msgstr "Choose at least one test."
+
+msgid "Izabrani testovi ne prolaze proveru: naziv, ulaz ili izlaz je predugačak, naziv se ponavlja ili ima previše testova. Izmenite ih ili izaberite druge."
+msgstr "The chosen tests fail the check: a name, input or output is too long, a name repeats or there are too many tests. Change them or choose others."
+
+msgid "Izlaz Vašeg rešenja se menja od pokretanja do pokretanja"
+msgstr "Your solution's output changes from run to run"
+
+msgid "Izlaz je predugačak za test"
+msgstr "The output is too long for a test"
+
+msgid "Izlaz sadrži znak koji test ne može da sadrži"
+msgstr "The output has a character a test cannot hold"
+
+msgid "Izmene važe za nove predaje. Čuvanje ponovo pokreće Vaše rešenje na svim testovima."
+msgstr "Changes apply to new submissions. Saving runs your solution on all tests again."
+
+msgid "Koliko testova"
+msgstr "How many tests"
+
+msgid "Koristi Vaše rešenje iznad (%(language)s, prolazi primer)."
+msgstr "Uses your solution above (%(language)s, passes the example)."
+
+msgid "Mesečni budžet za AI je potrošen."
+msgstr "The monthly AI budget is spent."
+
+msgid "Ne može da se doda"
+msgstr "Cannot be added"
+
+msgid "Od toga vidljivih"
+msgstr "Of which visible"
+
+msgid "Odbaci predloge"
+msgstr "Discard proposals"
+
+msgid "Odgovor AI-ja nije bilo moguće pročitati."
+msgstr "The AI's answer could not be read."
+
+msgid "Očekivani izlaz je izračunalo Vaše rešenje. Izmenite šta treba, pa dodajte izabrane."
+msgstr "Your solution computed the expected output. Change what you need, then add the chosen ones."
+
+msgid "Očekivani izlaz testa %(name)s"
+msgstr "Expected output of test %(name)s"
+
+msgid "Pravljenje je prekinuto."
+msgstr "It was interrupted."
+
+msgid "Pravljenje predloga nije uspelo."
+msgstr "Making the proposals failed."
+
+msgid "Predlozi se sada ne mogu napraviti."
+msgstr "Proposals cannot be made now."
+
+msgid "Predlozi su odbačeni. Testovi su ostali kakvi su bili."
+msgstr "Proposals discarded. The tests are as they were."
+
+msgid "Predlozi su zastareli. Predložite testove ponovo."
+msgstr "The proposals are out of date. Propose tests again."
+
+msgid "Predlozi testova nisu napravljeni."
+msgstr "The test proposals were not made."
+
+msgid "Predloži još"
+msgstr "Propose more"
+
+msgid "Predloži još testova"
+msgstr "Propose more tests"
+
+msgid "Predloži nove testove"
+msgstr "Propose new tests"
+
+msgid "Pregled predloga: %(n)s %(word)s"
+msgstr "Reviewing proposals: %(n)s %(word)s"
+
+msgid "Preostalo za ovaj zadatak: %(amount)s %(currency)s"
+msgstr "Left for this assignment: %(amount)s %(currency)s"
+
+msgid "Prvo upišite primer iz teksta (ulaz i očekivani izlaz) iznad."
+msgstr "First write the example from the text (input and expected output) above."
+
+msgid "Prvo upišite rešenje."
+msgstr "Write the solution first."
+
+msgid "Rešenje mora da prođe primer iz teksta."
+msgstr "The solution must pass the example from the text."
+
+msgid "Rešenje se još proverava na primeru iz teksta."
+msgstr "The solution is still being checked on the example from the text."
+
+msgid "Sačuvaj testove"
+msgstr "Save tests"
+
+msgid "Test %(name)s je uključen"
+msgstr "Test %(name)s is on"
+
+msgid "Test nije uspeo"
+msgstr "The test failed"
+
+msgid "Testovi nisu sačuvani. Bar jedan test mora ostati uključen; ako je spisak promenjen u drugoj kartici, otvorite stranicu ponovo."
+msgstr "The tests were not saved. At least one test must stay on; if the list changed in another tab, open the page again."
+
+msgid "Testovi su sačuvani. Rešenje se ponovo proverava na svim testovima."
+msgstr "Tests saved. Your solution is being checked on all tests again."
+
+msgid "Testovi: %(n)s, od toga %(visible)s %(word)s"
+msgstr "Tests: %(n)s, of which %(visible)s %(word)s"
+
+msgid "Uključen"
+msgstr "On"
+
+msgid "Uključi granične slučajeve (prazan ulaz, nule, velike vrednosti)"
+msgstr "Include edge cases (empty input, zeros, large values)"
+
+msgid "Ulaz testa %(name)s"
+msgstr "Input of test %(name)s"
+
+msgid "Ulaz verovatno ne odgovara tekstu zadatka, pa test nije izabran."
+msgstr "The input probably does not match the assignment text, so the test is not chosen."
+
+msgid "Upišite testove u spisak ispod ili nalepite YAML."
+msgstr "Write tests in the list below or paste YAML."
+
+msgid "Učenici vide"
+msgstr "Students see"
+
+msgid "Učenici vide test %(name)s"
+msgstr "Students see test %(name)s"
+
+msgid "Vaše rešenje ispisuje previše"
+msgstr "Your solution prints too much"
+
+msgid "Vaše rešenje je palo"
+msgstr "Your solution crashed"
+
+msgid "Vaše rešenje je prekoračilo memoriju"
+msgstr "Your solution went over the memory limit"
+
+msgid "Vaše rešenje je prekoračilo vreme"
+msgstr "Your solution went over the time limit"
+
+msgid "Vaše rešenje se ne prevodi"
+msgstr "Your solution does not compile"
+
+msgid "Vaše rešenje se pokreće na svakom ulazu i daje očekivani izlaz."
+msgstr "Your solution runs on every input and gives the expected output."
+
+msgid "Vi pregledate predloge i birate koje dodajete."
+msgstr "You review the proposals and choose which to add."
+
+msgid "izabrano"
+msgstr "chosen"
+
+msgid "predlog je koštao %(amount)s %(currency)s"
+msgstr "the proposal cost %(amount)s %(currency)s"
+
+msgid "AI je predložio"
+msgstr "The AI proposed"
+
+msgid "AI piše predloge ulaza"
+msgstr "The AI is writing input proposals"
+
+msgid "Obično traje do pola minuta. Možete da se vratite na druge korake; predlozi će čekati ovde."
+msgstr "It usually takes up to half a minute. You can go back to other steps; the proposals will wait here."
+
+msgid "Pokrećem Vaše rešenje na ulazima"
+msgstr "Running your solution on the inputs"
+
+msgid "Pokrećem Vaše rešenje na ulazima: %(k)s od %(n)s"
+msgstr "Running your solution on the inputs: %(k)s of %(n)s"
+
+msgid "Pravim predloge testova"
+msgstr "Making test proposals"
+
+msgid "Pregled"
+msgstr "Review"
+
+msgid "Izmena testova važi za nove predaje. Stare predaje zadržavaju svoj rezultat."
+msgstr "Changes to the tests apply to new submissions. Old submissions keep their results."
+
+msgid "Još nema testova. Najbrže je da ih predloži AI iz teksta zadatka; očekivane izlaze zatim izračuna Vaše rešenje, pa se slažu sa njim."
+msgstr "There are no tests yet. The fastest way is to let the AI propose them from the assignment text; your solution then computes the expected outputs, so they agree with it."
+
+msgid "Predloženi testovi se dodaju onima koje već imate."
+msgstr "Proposed tests are added to the ones you already have."
+
+msgid "Prikaži i izmeni"
+msgstr "Show and edit"
+
+msgid "Zadatak ima %(n)s %(word)s"
+msgstr "The assignment has %(n)s %(word)s"
+
+msgid "Zadatak je otvoren i ima %(n)s %(word)s"
+msgstr "The assignment is open and has %(n)s %(word)s"
+
+msgid "prolazi primer iz teksta"
+msgstr "passes the example from the text"
+
+msgid "testovi se generišu"
+msgstr "tests are being generated"
+
+msgid "izabrani test"
+msgstr "chosen test"
+
+msgid "izabrana testa"
+msgstr "chosen tests"
+
+msgid "izabranih testova"
+msgstr "chosen tests"
+
+msgid "ulaz"
+msgstr "input"
+
+msgid "ulaza"
+msgstr "inputs"
+
+msgid "predlog čeka"
+msgstr "proposal waiting"
+
+msgid "predloga čeka"
+msgstr "proposals waiting"
+
+msgid "Učenici ga nikad ne vide. Iz njega se računaju očekivani izlazi generisanih testova, a provera saveta odbija savet koji previše liči na njega."
+msgstr "Students never see it. The expected outputs of generated tests are computed from it, and the hint check rejects a hint that looks too much like it."
+
+msgid "Vaše rešenje ne prolazi %(bad)s od %(n)s testova."
+msgstr "Your solution fails %(bad)s of %(n)s tests."
+
+msgid "Pojedinosti su na stranici zadatka."
+msgstr "Details are on the assignment page."
+
+msgid "Izmene AI"
+msgstr "AI changes"
+
+msgid "poništeno"
+msgstr "undone"
+
+msgid "Dodati testovi"
+msgstr "Tests added"
+
+msgid "Poništavanje"
+msgstr "Undo"
+
+msgid "Poništiti izmenu AI-ja?"
+msgstr "Undo this AI change?"
+
+msgid "Poništi izmenu"
+msgstr "Undo change"
+
+msgid "Izmena AI-ja je poništena. Korak je vraćen kakav je bio."
+msgstr "The AI change was undone. The step is back as it was."
+
+msgid "Korak se vraća na stanje pre ove izmene AI-ja. Izgubiće se i:"
+msgstr "The step goes back to how it was before this AI change. This is lost too:"
+
+msgid "sve što ste u ovom koraku sami promenili posle izmene AI-ja."
+msgstr "everything you changed yourself in this step after the AI change."
+
+msgid "(i one se označavaju kao poništene)"
+msgstr "(they are marked as undone too)"
+
+msgid "kasnija izmena AI-ja"
+msgstr "later AI change"
+
+msgid "kasnije izmene AI-ja"
+msgstr "later AI changes"
+
+msgid "kasnijih izmena AI-ja"
+msgstr "later AI changes"
+
+msgid "AI"
+msgstr "AI"
+
+msgid "AI piše drugo rešenje i poredi ga sa Vašim"
+msgstr "The AI is writing a second solution and comparing it with yours"
+
+msgid "AI piše drugo rešenje samo iz teksta i poredi ga sa Vašim na %(n)s ulaza · oko %(amount)s %(currency)s"
+msgstr "The AI writes a second solution from the text alone and compares it with yours on %(n)s inputs · about %(amount)s %(currency)s"
+
+msgid "AI predlog"
+msgstr "AI suggestion"
+
+msgid "AI čita tekst zadatka"
+msgstr "The AI is reading the assignment text"
+
+msgid "Dodaj izmenjeno"
+msgstr "Add the edited text"
+
+msgid "Dodaj u tekst"
+msgstr "Add to the text"
+
+msgid "Dopuna, kako će stajati u tekstu"
+msgstr "The addition, as it will stand in the text"
+
+msgid "Dopuni tekst: %(label)s"
+msgstr "Clarify the text: %(label)s"
+
+msgid "Drugo rešenje"
+msgstr "Second solution"
+
+msgid "Drugo rešenje se slaže na jedinom ulazu"
+msgstr "The second solution agrees on the only input"
+
+msgid "Drugo rešenje se slaže na svih %(n)s ulaza"
+msgstr "The second solution agrees on all %(n)s inputs"
+
+msgid "Ispraviću rešenje"
+msgstr "I will fix my solution"
+
+msgid "Izmeni pa dodaj"
+msgstr "Edit, then add"
+
+msgid "Jasnoća teksta"
+msgstr "Text clarity"
+
+msgid "Jasnoća teksta: %(n)s %(word)s za dopunu"
+msgstr "Text clarity: %(n)s %(word)s to clarify"
+
+msgid "Nije nađeno nijedno mesto na kome bi tekst dozvoljavao dva čitanja."
+msgstr "No place was found where the text allows two readings."
+
+msgid "Obično traje do pola minuta. Možete da se vratite na druge korake; rezultat će čekati ovde."
+msgstr "It usually takes up to half a minute. You can go to other steps; the result will wait here."
+
+msgid "Obično traje nekoliko sekundi."
+msgstr "It usually takes a few seconds."
+
+msgid "Ovo su mesta gde dva učenika mogu razumeti tekst na dva načina. Dopuna se dodaje tek kad je prihvatite; ostatak teksta se ne menja."
+msgstr "These are places where two students could read the text two ways. An addition is added only when you accept it; the rest of the text does not change."
+
+msgid "Označen je red %(line)s u Vašem rešenju."
+msgstr "Line %(line)s of your solution is marked."
+
+msgid "Pokušajte ponovo."
+msgstr "Try again."
+
+msgid "Posle izmene pokrenite proveru ponovo. Testovi se generišu tek kad se rešenja slože ili kad je tekst dopunjen."
+msgstr "After a change, run the check again. Tests are generated only when the solutions agree or the text has been clarified."
+
+msgid "Predlog dopune"
+msgstr "Suggested addition"
+
+msgid "Provera Vašeg rešenja: drugo rešenje se ne slaže na %(bad)s od %(n)s ulaza"
+msgstr "Check of your solution: the second solution disagrees on %(bad)s of %(n)s inputs"
+
+msgid "Provera jasnoće nije uspela."
+msgstr "The clarity check did not work."
+
+msgid "Provera nije mogla da uporedi nijedan ulaz. Pokušajte ponovo."
+msgstr "The check could not compare a single input. Try again."
+
+msgid "Proveri jasnoću teksta"
+msgstr "Check text clarity"
+
+msgid "Proveri moje rešenje"
+msgstr "Check my solution"
+
+msgid "Proveri ponovo"
+msgstr "Check again"
+
+msgid "Prvo napišite tekst zadatka."
+msgstr "Write the assignment text first."
+
+msgid "Sva mesta su obrađena. Tekst je onakav kakav ste ga ostavili."
+msgstr "Every place is dealt with. The text is as you left it."
+
+msgid "Traži mesta gde tekst dozvoljava dva čitanja · oko %(amount)s %(currency)s"
+msgstr "Looks for places where the text allows two readings · about %(amount)s %(currency)s"
+
+msgid "Vaše rešenje se ne prevodi."
+msgstr "Your solution does not build."
+
+msgid "Zanemari"
+msgstr "Ignore"
+
+msgid "i još %(n)s %(word)s"
+msgstr "and %(n)s more %(word)s"
+
+msgid "kraj teksta"
+msgstr "end of the text"
+
+msgid "posle pasusa sa „%(after)s”"
+msgstr "after the paragraph with “%(after)s”"
+
+msgid "preostalo %(amount)s %(currency)s"
+msgstr "%(amount)s %(currency)s left"
+
+msgid "provera je koštala %(amount)s %(currency)s"
+msgstr "the check cost %(amount)s %(currency)s"
+
+msgid "provereno"
+msgstr "checked"
+
+msgid "tekst"
+msgstr "text"
+
+msgid "Dopuna je dodata u tekst. Ostatak teksta je ostao kakav je bio."
+msgstr "The addition was added to the text. The rest of the text is as it was."
+
+msgid "Dopuna je prazna ili predugačka. Skratite je i pokušajte ponovo."
+msgstr "The addition is empty or too long. Shorten it and try again."
+
+msgid "Dopuna se ne može dodati: tekst bi bio predugačak."
+msgstr "The addition cannot be added: the text would be too long."
+
+msgid "Dopuna teksta: jasnoća"
+msgstr "Text addition: clarity"
+
+msgid "Dopuna teksta: provera rešenja"
+msgstr "Text addition: solution check"
+
+msgid "Drugo rešenje se ne slaže sa Vašim. Ispravite rešenje ili dopunite tekst, pa ponovo pokrenite proveru."
+msgstr "The second solution disagrees with yours. Fix your solution or clarify the text, then run the check again."
+
+msgid "mesto"
+msgstr "place"
+
+msgid "mesta"
+msgstr "places"
+
+msgid "Tema priče"
+msgstr "Story theme"
+
+msgid "Na primer sport ili muzika. AI piše samo uvodnu priču; zadatak ostaje onakav kakav ste ga napisali."
+msgstr "For example sport or music. The AI writes only the opening story; the task stays as you wrote it."
+
+msgid "Promeni priču"
+msgstr "Change the story"
+
+msgid "Pretvori u priču"
+msgstr "Turn into a story"
+
+msgid "Piše novi uvod od najviše 4 rečenice · oko %(amount)s %(currency)s"
+msgstr "Writes a new opening of at most 4 sentences · about %(amount)s %(currency)s"
+
+msgid "Priča"
+msgstr "Story"
+
+msgid "Priča nije napisana."
+msgstr "The story was not written."
+
+msgid "Predlog priče"
+msgstr "Proposed story"
+
+msgid "napisano"
+msgstr "written"
+
+msgid "Tekst je izmenjen posle ovog predloga, pa se predlog ne primenjuje. Napravite novu priču."
+msgstr "The text changed after this proposal, so it is not applied. Make a new story."
+
+msgid "Druga priča"
+msgstr "Another story"
+
+msgid "Ovo se zamenjuje"
+msgstr "This is replaced"
+
+msgid "Novi uvod"
+msgstr "New opening"
+
+msgid "Ostaje isto, od ovog mesta"
+msgstr "Stays as it is, from here"
+
+msgid "Najviše 4 rečenice, bez stvarnih brendova i osoba, bez nagoveštaja rešenja. Zadatak se ne menja: server ga prepisuje bajt po bajt."
+msgstr "At most 4 sentences, no real brands or people, no hint of the solution. The task does not change: the server copies it byte for byte."
+
+msgid "Prihvati priču"
+msgstr "Accept the story"
+
+msgid "Generiši rešenje"
+msgstr "Generate a solution"
+
+msgid "AI piše jedno rešenje iz teksta i pokreće ga na primeru · oko %(amount)s %(currency)s"
+msgstr "The AI writes one solution from the text and runs it on the example · about %(amount)s %(currency)s"
+
+msgid "Rešenje prolazi primer iz teksta."
+msgstr "The solution passes the example from the text."
+
+msgid "Rešenje se prevodi. Nema primera iz teksta, pa izlaz nije proveren."
+msgstr "The solution builds. There is no example in the text, so its output was not checked."
+
+msgid "Rešenje ne daje očekivani izlaz na primeru iz teksta."
+msgstr "The solution does not give the expected output on the example from the text."
+
+msgid "Rešenje se na primeru zaustavlja greškom."
+msgstr "The solution stops with an error on the example."
+
+msgid "Rešenje na primeru prekoračuje vremensko ograničenje."
+msgstr "The solution goes over the time limit on the example."
+
+msgid "Rešenje na primeru prekoračuje memorijsko ograničenje."
+msgstr "The solution goes over the memory limit on the example."
+
+msgid "Rešenje na primeru ispisuje previše."
+msgstr "The solution prints too much on the example."
+
+msgid "Rešenje se ne prevodi."
+msgstr "The solution does not build."
+
+msgid "Rešenje nije napisano."
+msgstr "The solution was not written."
+
+msgid "Rešenje koje je napisao AI"
+msgstr "Solution written by the AI"
+
+msgid "Očekivano"
+msgstr "Expected"
+
+msgid "Ispisano"
+msgstr "Printed"
+
+msgid "Prihvatanjem se zamenjuje Vaše rešenje; pitamo Vas pre toga."
+msgstr "Accepting replaces your solution; we ask you first."
+
+msgid "Prihvati rešenje"
+msgstr "Accept the solution"
+
+msgid "Napravi ponovo"
+msgstr "Make again"
+
+msgid "AI piše novi uvod priče"
+msgstr "The AI is writing a new story opening"
+
+msgid "AI piše rešenje i pokreće ga na primeru"
+msgstr "The AI is writing a solution and running it on the example"
+
+msgid "Rešenje se ne može napisati: ograničenja ili primer ne prolaze proveru."
+msgstr "The solution cannot be written: the limits or the example do not pass the check."
+
+msgid "Priča je upisana u tekst. Zadatak je ostao kakav je bio."
+msgstr "The story is in the text. The task stayed as it was."
+
+msgid "Rešenje je zamenjeno. Proverava se na svim testovima."
+msgstr "The solution was replaced. It is being checked on all tests."
+
+msgid "Tekst je izmenjen posle ovog predloga. Priča nije upisana; napravite novu."
+msgstr "The text changed after this proposal. The story was not applied; make a new one."
+
+msgid "Nova priča"
+msgstr "New story"
+
+msgid "Zameniti rešenje?"
+msgstr "Replace the solution?"
+
+msgid "Zamena rešenja"
+msgstr "Replacing the solution"
+
+msgid "Rešenje koje je napisao AI zamenjuje Vaše rešenje i jezik. Rešenje se zatim proverava na svim testovima. Izmenu možete da poništite u „Izmene AI”."
+msgstr "The solution written by the AI replaces your solution and language. It is then checked on all tests. You can undo the change in \"AI changes\"."
+
+msgid "Zameni rešenje"
+msgstr "Replace the solution"
+
+msgid "AI nije odgovorio na vreme. Pokušajte ponovo."
+msgstr "The AI did not answer in time. Try again."
+
+msgid "AI nije odgovorio na vreme. Pokušajte ponovo; ako se ponovi, tražite manje testova."
+msgstr "The AI did not answer in time. Try again; if it happens again, ask for fewer tests."
+
+msgid "Greška na serveru. Pokušajte ponovo; ako se ponovi, javite administratoru."
+msgstr "Server error. Try again; if it happens again, tell the administrator."
+
+msgid "Odgovor AI-ja dvaput nije poštovao pravila. Pokušajte ponovo."
+msgstr "The AI's answer broke the rules twice. Try again."
+
+msgid "Odgovor AI-ja nije bilo moguće pročitati. Pokušajte ponovo."
+msgstr "The AI's answer could not be read. Try again."
+
+msgid "Pravljenje je prekinuto. Pokušajte ponovo."
+msgstr "It was interrupted. Try again."
+
+msgid "Server nije podešen za AI. Javite administratoru."
+msgstr "The server is not set up for AI. Tell the administrator."
+
+msgid "AI nije napisao ispravno rešenje za poređenje. Pokušajte ponovo."
+msgstr "The AI did not write a working solution to compare with. Try again."

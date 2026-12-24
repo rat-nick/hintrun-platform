@@ -1,0 +1,122 @@
+css	style.css	box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08)
+css	style.css	gap: 5px
+css	style.css	gap: 6px
+css	style.css	gap: calc(var(--space-1) / 2)
+css	style.css	gap: calc(var(--space-1) / 2)
+css	style.css	margin-inline: -2px
+css	style.css	margin-left: -140px
+css	style.css	margin-left: 0.4em
+css	style.css	margin-left: 0.5em
+css	style.css	margin-right: 1ch
+css	style.css	margin-right: 2px
+css	style.css	margin-top: 2px
+css	style.css	margin-top: 2px
+css	style.css	margin-top: 2px
+css	style.css	margin-top: 2px
+css	style.css	margin-top: 2px
+css	style.css	margin: -1px
+css	style.css	margin: 2px 0 0
+css	style.css	margin: 4px 0 0 auto
+css	style.css	padding-left: 18px
+css	style.css	padding-left: calc(var(--space-4) + 6px)
+css	style.css	padding-left: calc(var(--space-4) + 6px)
+css	style.css	padding-left: calc(var(--space-5) + 6px)
+css	style.css	padding-right: 1.5ch
+css	style.css	padding-top: 9px
+css	style.css	padding: 0 4px
+css	style.css	padding: 0 5px
+css	style.css	padding: 0 6px
+css	style.css	padding: 10px var(--space-3)
+css	style.css	padding: 10px var(--space-4)
+css	style.css	padding: 10px var(--space-4)
+css	style.css	padding: 10px var(--space-4)
+css	style.css	padding: 10px var(--space-4)
+css	style.css	padding: 1px 4px
+css	style.css	padding: 1px 4px
+css	style.css	padding: 2px 10px
+css	style.css	padding: 2px 10px
+css	style.css	padding: 2px 10px 2px 7px
+css	style.css	padding: 3px 0 3px 140px
+css	style.css	padding: 6px var(--space-3)
+css	style.css	padding: 8px 11px
+css	style.css	padding: 9px var(--space-3)
+css	style.css	padding: 9px var(--space-3)
+css	style.css	padding: 9px var(--space-4)
+css	style.css	padding: 9px var(--space-4)
+css	style.css	padding: calc(var(--space-1) / 2)
+style	_result_hint.html	--phase:-{{ wait_phase_ms }}ms;padding-top:0
+style	_result_tests.html	margin-top:8px
+style	_staff.html	margin-top: var(--space-2)
+style	admin.html	display: flex; gap: var(--space-4); flex-wrap: wrap; font-weight: 600
+style	admin.html	margin-bottom: var(--space-1)
+style	admin.html	margin-bottom: var(--space-1)
+style	admin.html	margin-bottom: var(--space-2)
+style	admin.html	margin-bottom: var(--space-2)
+style	admin.html	margin-bottom: var(--space-2)
+style	admin.html	margin-bottom: var(--space-2)
+style	admin.html	margin-bottom: var(--space-2)
+style	admin.html	margin-bottom: var(--space-2)
+style	admin.html	margin-bottom: var(--space-3)
+style	admin.html	margin-bottom: var(--space-3)
+style	admin.html	margin-bottom: var(--space-3)
+style	admin.html	margin-bottom: var(--space-3)
+style	admin.html	margin-bottom: var(--space-3)
+style	admin.html	margin-bottom: var(--space-3)
+style	admin.html	margin-bottom: var(--space-4)
+style	admin.html	margin-bottom: var(--space-4)
+style	admin.html	margin-bottom: var(--space-4)
+style	admin.html	margin-bottom: var(--space-4)
+style	admin.html	margin-bottom: var(--space-4)
+style	admin.html	margin-bottom: var(--space-4)
+style	admin.html	margin-bottom: var(--space-4)
+style	admin.html	margin-bottom: var(--space-4)
+style	admin.html	margin-bottom: var(--space-4)
+style	admin.html	margin-bottom: var(--space-4)
+style	admin.html	margin-top: var(--space-3)
+style	admin_student_password.html	display: flex; flex-direction: column; gap: var(--space-5)
+style	admin_student_password.html	margin-bottom: 0
+style	assignment_form.html	gap: 24px; align-items: flex-start
+style	assignment_form.html	margin-bottom: 0
+style	assignment_form.html	margin-bottom: 16px
+style	assignment_form.html	margin-bottom: 16px
+style	assignment_form.html	margin-bottom: 16px
+style	assignment_form.html	margin-bottom: 16px; max-width: 72ch
+style	assignment_form.html	margin-top: 16px
+style	attempts.html	margin-bottom:0
+style	attempts.html	margin-top:12px
+style	change_password.html	margin-top: var(--space-2)
+style	change_password.html	margin-top: var(--space-3)
+style	change_password.html	margin-top: var(--space-4)
+style	change_password.html	margin-top: var(--space-5)
+style	change_password.html	margin-top: var(--space-5)
+style	confirm.html	display: flex; flex-direction: column; gap: var(--space-5)
+style	confirm.html	margin-bottom: 0
+style	student_password.html	display: flex; flex-direction: column; gap: var(--space-5)
+style	student_password.html	margin-bottom: 0
+style	teacher_better_hint.html	display: flex; flex-direction: column; gap: var(--space-5)
+style	teacher_better_hint.html	margin-bottom: 0
+style	teacher_class.html	display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-bottom: var(--space-4)
+style	teacher_class.html	margin-top: var(--space-2)
+style	teacher_class.html	margin-top: var(--space-2); max-width: 68ch
+style	teacher_class.html	margin-top: var(--space-2); max-width: 68ch
+style	teacher_copy.html	display: flex; flex-direction: column; gap: var(--space-5)
+style	teacher_copy.html	margin-bottom: 0
+style	teacher_hints.html	display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: end
+style	teacher_hints.html	display: flex; gap: var(--space-2)
+style	teacher_hints.html	margin-top: var(--space-2)
+style	teacher_home.html	display: flex; flex-direction: column; gap: var(--space-6)
+style	teacher_home.html	margin-bottom: 0
+style	teacher_home.html	margin-top: var(--space-3)
+style	teacher_password.html	display: flex; flex-direction: column; gap: var(--space-5)
+style	teacher_password.html	margin-bottom: 0
+style	teacher_submission.html	background: var(--primary-soft)
+style	teacher_submission.html	color: var(--ink)
+style	teacher_submission.html	display: flex; flex-direction: column; gap: var(--space-6)
+style	teacher_submission.html	margin-bottom: 0
+style	teacher_submission.html	margin-bottom: 0
+style	teacher_submission.html	margin-bottom: 0
+style	teacher_submission.html	margin-bottom: 12px
+style	teacher_submission.html	margin-bottom: 12px
+style	teacher_submission.html	margin-top: var(--space-3)
+style	teacher_submissions.html	display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: end
+style	teacher_submissions.html	display: flex; gap: var(--space-2)

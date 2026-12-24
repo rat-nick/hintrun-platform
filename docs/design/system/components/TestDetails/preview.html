@@ -1,0 +1,35 @@
+<!-- @dsCard group="Results" height=620 -->
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TestDetails</title>
+</head>
+<body>
+<div class="hr-demo" style="max-width:860px">
+<details class="hr-testcase">
+  <summary><span class="hr-testcase__name">1 · Primer iz zadatka</span><span class="hr-tag hr-tag--outline"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>Vidljiv</span><span class="hr-tag hr-tag--pass"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>Prošao</span><span class="hr-testcase__time">12 ms</span></summary>
+  <div class="hr-testcase__body"><p class="hr-muted">Sadržaj testa se otvara klikom.</p></div>
+</details>
+<details class="hr-testcase" open>
+  <summary><span class="hr-testcase__name">5 · Velika nula</span><span class="hr-tag"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>Skriven</span><span class="hr-tag hr-tag--fail"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>Pao</span><span class="hr-testcase__time">14 ms</span></summary>
+  <div class="hr-testcase__body">
+    <div class="hr-io-pair">
+      <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">Ulaz</span></div><pre class="hr-io__body">
+000</pre></div>
+      <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">Očekivani ispis</span></div><pre class="hr-io__body">
+0</pre></div>
+      <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">Dobijeni ispis</span><span class="hr-io__meta">razlika u redu 1</span></div><pre class="hr-io__body">
+<mark>Zbir cifara broja 0 je 0 i to je ceo rezultat</mark></pre></div>
+    </div>
+    <div class="hr-io hr-io--error"><div class="hr-io__head"><span class="hr-io__label">Izlaz za greške (stderr)</span></div><p class="hr-io__empty">(prazno)</p></div>
+  </div>
+</details>
+<details class="hr-testcase">
+  <summary><span class="hr-testcase__name">6 · Milijardu</span><span class="hr-tag"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>Skriven</span><span class="hr-tag hr-tag--halt"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>Prekoračeno vreme</span><span class="hr-testcase__time">2000 ms</span></summary>
+  <div class="hr-testcase__body"></div>
+</details>
+</div>
+</body>
+</html>

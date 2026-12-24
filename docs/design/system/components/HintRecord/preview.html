@@ -1,0 +1,33 @@
+<!-- @dsCard group="Hints" height=620 -->
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HintRecord</title>
+</head>
+<body>
+<div class="hr-demo" style="max-width:760px">
+<section class="hr-hintlog hr-hintlog--shown" aria-label="Savet">
+  <div class="hr-hintlog__head"><span class="hr-tag hr-tag--hint"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Prikazan učeniku</span><span class="hr-tag"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/><path d="M7 10v12"/></svg>Pomogao je</span></div>
+  <p class="hr-hintlog__text">Šta se desi kad je ulaz prazan red? Funkcija int() ne može da pretvori prazan tekst u broj. Proveri ulaz pre pretvaranja.</p>
+  <p class="hr-hintlog__meta"><span>Test 4, „Prazan unos”</span><span>model sonnet · prompt v7</span><span>3,2 s</span></p>
+</section>
+<section class="hr-hintlog hr-hintlog--rejected" aria-label="Savet, odbijen">
+  <div class="hr-hintlog__head"><span class="hr-tag hr-tag--rejected"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m14.5 9.5-5 5"/><path d="m9.5 9.5 5 5"/></svg>Odbijen, učenik ga nije video</span></div>
+  <p class="hr-hintlog__rule"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m14.5 9.5-5 5"/><path d="m9.5 9.5 5 5"/></svg>Provera curenja: <span class="hr-mono">code_block</span> (savet sadrži 3 ili više redova koda)</p>
+  <p class="hr-hintlog__text" style="margin-top:8px">Promeni drugi red u:
+if s == "":
+    print(0)
+else: ...</p>
+</section>
+<section class="hr-hintlog hr-hintlog--failed" aria-label="Savet, nije napravljen">
+  <div class="hr-hintlog__head"><span class="hr-tag hr-tag--outline"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><line x1="9" x2="15" y1="15" y2="9"/></svg>Nije napravljen</span></div>
+  <p>Razlog: <span class="hr-mono">timeout</span> (model nije odgovorio za 30 s). Učenik je video samo da savet nije dostupan.</p>
+</section>
+<section class="hr-hintlog hr-hintlog--none" aria-label="Savet, nije tražen">
+  <div class="hr-hintlog__head" style="margin:0"><span class="hr-tag hr-tag--outline"><svg aria-hidden="true" focusable="false" class="hr-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/></svg>Nije tražen</span><span class="hr-muted">Učenik nije tražio savet za ovaj pokušaj.</span></div>
+</section>
+</div>
+</body>
+</html>

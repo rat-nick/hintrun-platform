@@ -1,0 +1,13 @@
+{# FR-104: the icon and word of a progress state (Napredak cells, the assignment's student list). #}
+{% macro cell_icon(state) -%}
+  {%- if state == "not_started" -%}<span class="hr-icon i i-circle-dashed" aria-hidden="true"></span>
+  {%- elif state == "working" -%}<span class="hr-icon i i-circle-dot" aria-hidden="true"></span>
+  {%- elif state == "stuck" -%}<span class="hr-icon i i-circle-alert" aria-hidden="true"></span>
+  {%- else -%}<span class="hr-icon i i-circle-check" aria-hidden="true"></span>{%- endif -%}
+{%- endmacro %}
+{% macro cell_word(state) -%}
+  {%- if state == "not_started" -%}{{ _("Nije počeo") }}
+  {%- elif state == "working" -%}{{ _("Radi") }}
+  {%- elif state == "stuck" -%}{{ _("Zapeo") }}
+  {%- else -%}{{ _("Rešeno") }}{%- endif -%}
+{%- endmacro %}

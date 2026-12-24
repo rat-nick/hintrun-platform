@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% import "_staff.html" as staff_ui %}
+{% import "_limits.html" as limits %}
+{% import "_io.html" as io %}
+{% import "_web_case.html" as web_case %}
+{% block title %}{{ _("Predaja · hintrun") }}{% endblock %}
+{% block main_attrs %} class="hr-main" style="display: flex; flex-direction: column; gap: var(--space-6)"{% endblock %}
+
+{% block head %}
+{% if refresh_seconds %}
+{# Polling needs JavaScript; without it the old meta refresh still works (FR-48).
+   htmx 2.0.4, vendored (see results.html), loaded only while the page waits. #}
+<noscript><meta http-equiv="refresh" content="{{ poll_refresh_s }}"></noscript>
+{% endif %}
+{% endblock %}
+
+{#
+  T-5b. Context the route must pass (FR-25):
+    submission       TeacherSubmission (ids, titles, username, student_name, code,
+                     status, error_reason, created_at)
+    code_markup      the code as CodeView markup (code_view.code_html), already escaped
+    code_lines       int
+    attempt_number   int, this submission's number among the student's attempts
+    cases            list of CaseView (name, hidden, outcome, duration_ms, peak_memory_kb, input,
+                     expected_output, output, error); input/expected None if unknown
+    passed           int
+    hint             HintRecord or None. Teachers see every hint, including ones the
+                     leak check rejected and failed calls, clearly marked (D40), and
+                     the student's rating of a shown hint (FR-23).
+    attempts         list of Attempt (id, number, status, created_at, passed, total,
+                     hint_state), newest first, for this student and assignment
+    hint_state       none | pending | shown | rejected | failed (the route decides, once)
+    teacher_hints    list of TeacherHint, the better hints of this hint (FR-64), oldest first
+    refresh_seconds  int (truthy flag) while the page waits (queued or running, or a hint pending), else
+                     None. htmx polls poll_url; a meta refresh in noscript is the fallback.
+    poll_url         str while waiting, else None. Every hx- attribute is behind it.
+    wait_phase_ms    int, keeps the waiting dots on their beat across reloads
+    show_language    bool: name the language of this and the other attempts (FR-53),
+                     when more than one is configured or the attempts differ
+  <pre> blocks start with a line break: HTML drops one right after the opening tag.
+  Language: Serbian, Latin script (D30), teachers addressed with "Vi".
+#}
+
+{% block content %}
+{% set done = submission.status == "done" %}
+{% set unfinished = submission.status in ("queued", "running") %}
+
+<div class="hr-pagehead" style="margin-bottom: 0">
+  <nav class="hr-crumbs" aria-label="{{ _("Putanja") }}"><ol>
+    <li><a href="{{ url_for('teacher.home') }}">{{ _("Kursevi") }}</a></li>
+    <li><a href="{{ url_for('teacher.view_class', class_id=submission.class_id) }}">{{ submission.class_name }}</a></li>
+    <li><a href="{{ url_for('teacher.view_assignment', assignment_id=submission.assignment_id) }}">{{ submission.assignment_title }}</a></li>
+    <li><span aria-current="page">{{ _("%(student_name)s, pokušaj %(attempt_number)s", student_name=submission.student_name, attempt_number=attempt_number) }}</span></li>
+  </ol></nav>
+  <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{{ _("Predaja: %(student_name)s", student_name=submission.student_name) }}</h1></div>
+  <div class="hr-pagehead__meta">
+    {{ staff_ui.status_tag(submission.status) }}
+    {% if done %}<strong class="hr-num" style="color: var(--ink)">{{ _("%(passed)s od %(cases)s", passed=passed, cases=cases|length) }}</strong>{% endif %}
+    <span>{{ submission.assignment_title }} · {{ submission.class_name }} · <code class="hr-mono">{{ submission.username }}</code> {{ _("· pokušaj %(attempt_number)s od %(attempts)s", attempt_number=attempt_number, attempts=attempts|length) }}{% if show_language %} · {{ language_label(submission.language) }}{% endif %} · {{ submission.created_at|when_text }}</span>
+  </div>
+</div>
+
+{{ limits.note(submission.time_limit_ms, submission.memory_limit_mb) }}{{ limits.imprecise(submission.memory_limit_mb, submitted_in) }}
+
+{% if submission.status == "failed" %}
+<div class="hr-alert hr-alert--strong" role="alert"><span class="hr-icon i i-triangle-alert" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Provera nije uspela") }}</p><p>{% if submission.error_reason %}{{ _("Interni razlog:") }} <code class="hr-mono">{{ submission.error_reason }}</code>. {% endif %}{{ _("Učenik vidi samo da je došlo do greške i može da pošalje isto rešenje ponovo.") }}</p></div></div>
+{% elif unfinished %}
+{# Same layout on every reload and the dots keep their beat (--phase), so the page does not flash. #}
+<div class="hr-wait" role="status"{% if poll_url and unfinished %} hx-get="{{ poll_url }}" hx-trigger="every {{ poll_every }}" hx-swap="none"{% endif %}>
+  <span class="hr-wait__dots" style="--phase: -{{ wait_phase_ms }}ms" aria-hidden="true"><i></i><i></i><i></i></span>
+  <div>
+    <p class="hr-wait__title">{% if submission.status == "queued" %}{{ _("Na čekanju") }}{% else %}{{ _("Proverava se…") }}{% endif %}</p>
+    <p class="hr-wait__text">{{ _("Provera je u toku. Stranica se sama osvežava, a rezultati i savet će se pojaviti ovde.") }}</p>
+    <p class="hr-wait__refresh"><a href="{{ url_for('teacher.view_submission', submission_id=submission.id) }}">{{ _("Osveži sada") }}</a></p>
+  </div>
+</div>
+{% endif %}
+
+{% if cases %}
+<section aria-labelledby="t-h">
+  <div class="hr-sectionhead"><h2 id="t-h" class="t-heading">{{ _("Testovi") }}</h2><p class="hr-muted">{{ _("svi, i skriveni · klik otvara ulaz i izlaz") }}</p></div>
+  {% for c in cases %}
+  <details class="hr-testcase"{% if c.outcome != "passed" and loop.index <= 3 %} open{% endif %}>
+    <summary><span class="hr-testcase__name">{{ loop.index }} · {{ c.name }}</span>{{ staff_ui.visibility_tag(c.hidden) }}{{ staff_ui.outcome_tag(c.outcome) }}<span class="hr-testcase__time">{{ _("%(duration_ms)s ms", duration_ms=c.duration_ms) }}{% if c.peak_memory_kb is not none %} {{ _("· %(peak_memory_kb)s MB", peak_memory_kb=c.peak_memory_kb|mb_text) }}{% endif %}</span>{% if c.outcome == "correct_mle" %}{{ limits.memory_used(c.peak_memory_kb, submission.memory_limit_mb) }}{% endif %}</summary>
+    <div class="hr-testcase__body">
+      {% if c.web %}
+      {{ web_case.web_case(c.web) }}
+      {% else %}
+      <div class="hr-io-pair">
+        {{ io.io_block(_("Ulaz"), c.input, _("Test nema ulaz."), copy=true) }}
+        {{ io.io_block(_("Očekivani izlaz"), c.expected_output, _("Test ne očekuje nikakav izlaz.")) }}
+        {{ io.io_block(_("Izlaz programa"), c.output, _("Program nije ništa ispisao.")) }}
+      </div>
+      {% endif %}
+      {% if c.error %}<div class="hr-io hr-io--error"><div class="hr-io__head"><span class="hr-io__label">{{ _("Izlaz greške (stderr)") }}</span></div><pre class="hr-io__body">
+{{ c.error }}</pre></div>{% endif %}
+    </div>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section aria-labelledby="s-h">
+  <h2 id="s-h" class="t-heading" style="margin-bottom: 12px">{{ _("Savet") }}</h2>
+  {# While the check still runs, the wait box above polls; this block polls only when it is the one waiting. #}
+  {% if hint_state == "shown" %}
+  <div class="hr-hintlog hr-hintlog--shown">
+    <div class="hr-hintlog__head">
+      <span class="hr-tag hr-tag--hint"><span class="hr-icon i i-lightbulb" aria-hidden="true"></span>{{ _("Prikazan učeniku") }}</span>
+      {% if hint.rating == "helpful" %}<span class="hr-tag hr-tag--outline"><span class="hr-icon i i-thumbs-up" aria-hidden="true"></span>{{ _("Ocena: Pomogao je") }}</span>
+      {% elif hint.rating == "not_helpful" %}<span class="hr-tag hr-tag--outline"><span class="hr-icon i i-thumbs-down" aria-hidden="true"></span>{{ _("Ocena: Nije pomogao") }}</span>
+      {% else %}<span class="hr-tag hr-tag--outline">{{ _("Nije ocenjen") }}</span>{% endif %}
+    </div>
+    <p class="hr-hintlog__text">{{ hint.text|hint_html }}</p>
+  {% elif hint_state == "rejected" %}
+  {# Never the yellow hint style: dashed, hatched, labelled with the rule (D40). #}
+  <div class="hr-hintlog hr-hintlog--rejected">
+    <div class="hr-hintlog__head">
+      <span class="hr-tag hr-tag--rejected"><span class="hr-icon i i-shield-x" aria-hidden="true"></span>{{ _("Odbijen, učenik ga nije video") }}</span>
+      <span class="hr-hintlog__rule">{{ _("Pravilo: %(leak_check_reason)s", leak_check_reason=staff_ui.leak_reason(hint.leak_check_reason)) }}</span>
+    </div>
+    <p class="hr-hintlog__text">{{ hint.text|hint_html }}</p>
+  {% elif hint_state == "failed" %}
+  <div class="hr-hintlog hr-hintlog--failed">
+    <div class="hr-hintlog__head">
+      <span class="hr-tag"><span class="hr-icon i i-circle-slash" aria-hidden="true"></span>{{ _("Nije napravljen") }}</span>
+      <span class="hr-hintlog__rule">{{ _("Razlog: %(error_reason)s", error_reason=staff_ui.hint_error(hint.error_reason)) }}</span>
+    </div>
+  {% elif hint_state == "pending" %}
+  <div class="hr-hintlog hr-hintlog--none"{% if poll_url and not unfinished %} hx-get="{{ poll_url }}" hx-trigger="every {{ poll_every }}" hx-swap="none"{% endif %} role="status">
+    <div class="hr-hintlog__head" style="margin-bottom: 0"><span class="hr-tag hr-tag--outline"><span class="hr-icon i i-minus" aria-hidden="true"></span>{{ _("U pripremi") }}</span><span class="hr-muted">{{ _("Učenik je tražio savet, još se pravi. Stranica se sama osvežava.") }}</span></div>
+  {% else %}
+  <div class="hr-hintlog hr-hintlog--none">
+    <div class="hr-hintlog__head" style="margin-bottom: 0"><span class="hr-tag hr-tag--outline"><span class="hr-icon i i-minus" aria-hidden="true"></span>{{ _("Nije tražen") }}</span><span class="hr-muted">{{ _("Učenik nije tražio savet za ovu predaju.") }}</span></div>
+  {% endif %}
+  {% if hint %}
+    <p class="hr-hintlog__meta">
+      {% if hint.target_test %}<span>{{ _("za test „%(target_test)s”", target_test=hint.target_test) }}</span>{% endif %}
+      {% if hint_state != "shown" %}<span>{{ _("učenik je video poruku „Savet nije dostupan”") }}</span>{% endif %}
+      <span>{{ _("model %(model)s, prompt %(prompt_version)s", model=hint.model, prompt_version=hint.prompt_version) }}</span>
+      {% if hint.latency_ms is not none %}<span>{{ _("%(latency_ms)s ms", latency_ms=hint.latency_ms) }}</span>{% endif %}
+      {% if hint.input_tokens is not none %}<span>{{ _("%(input_tokens)s tokena ulaz / %(output_tokens)s izlaz", input_tokens=hint.input_tokens, output_tokens=hint.output_tokens) }}</span>{% endif %}
+      {% if hint.cost is not none %}<span>{{ "%.5f"|format(hint.cost) }} {{ hint.currency }}</span>{% endif %}
+      {% if hint.used_reference_solution %}<span title="{{ _("Za ovaj savet AI je dobio rešenje zadatka koje ste uneli, kao deo poređenja saveta sa rešenjem i bez njega.") }}">{{ _("uz rešenje (eksperiment)") }}</span>{% endif %}
+    </p>
+  {% endif %}
+  </div>
+  {% if hint and hint.text %}
+  {# FR-64: teachers' own versions, under the model's. Failed calls have no text, so no action. #}
+  <div id="savet-{{ hint.id }}">
+    {{ staff_ui.better_hints(teacher_hints) }}
+    <p style="margin-top: var(--space-3)"><a class="hr-btn hr-btn--secondary" href="{{ url_for('teacher.better_hint', hint_id=hint.id) }}"><span class="hr-icon i i-pencil" aria-hidden="true"></span>{{ _("Bolji savet") }}</a></p>
+  </div>
+  {% endif %}
+</section>
+
+<section aria-labelledby="k-h">
+  <div class="hr-sectionhead"><h2 id="k-h" class="t-heading">{{ _("Kod") }}</h2><p class="hr-muted">{{ code_lines }} {{ sr_plural(code_lines, "linija", "linije", "linija") }}</p></div>
+  {# code_markup is escaped by Pygments (see code_view.py), so it is safe to print. #}
+  <pre class="hr-code" tabindex="0" aria-label="{{ _('Kod učenika, pokušaj %(number)s', number=attempt_number) }}">{{ code_markup }}</pre>
+</section>
+
+{% if attempts|length > 1 %}
+<section aria-labelledby="p-h">
+  <h2 id="p-h" class="t-heading" style="margin-bottom: 12px">{{ _("Svi pokušaji: %(student_name)s", student_name=submission.student_name) }}</h2>
+  <div class="hr-table-wrap">
+    <table class="hr-table hr-table--stack">
+      <thead><tr><th scope="col">{{ _("Pokušaj") }}</th><th scope="col">{{ _("Predato") }}</th>{% if show_language %}<th scope="col">{{ _("Jezik") }}</th>{% endif %}<th scope="col">{{ _("Status") }}</th><th scope="col">{{ _("Testovi") }}</th><th scope="col">{{ _("Savet") }}</th></tr></thead>
+      <tbody>
+        {% for a in attempts %}
+        {% set current = a.id == submission.id %}
+        <tr{% if current %} aria-current="true" style="background: var(--primary-soft)"{% endif %}>
+          <th scope="row" data-label="{{ _("Pokušaj") }}">{% if current %}{{ a.number }} <span class="hr-muted">{{ _("(ova predaja)") }}</span>{% else %}<a href="{{ url_for('teacher.view_submission', submission_id=a.id) }}">{{ a.number }}<span class="hr-sr">{{ _(". pokušaj") }}</span></a>{% endif %}</th>
+          <td data-label="{{ _("Predato") }}">{{ a.created_at|when_text }}</td>
+          {% if show_language %}<td data-label="{{ _("Jezik") }}">{{ language_label(a.language) }}</td>{% endif %}
+          <td data-label="{{ _("Status") }}">{{ staff_ui.status_tag(a.status) }}</td>
+          <td data-label="{{ _("Testovi") }}">{% if a.status == "done" %}{{ staff_ui.score(a.passed, a.total) }}{% else %}<span class="hr-muted">–</span>{% endif %}</td>
+          <td data-label="{{ _("Savet") }}">{{ staff_ui.hint_state_tag(a.hint_state) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

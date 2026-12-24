@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "_staff.html" as staff_ui %}
+{% block title_prefix %}{% if problem %}{{ _("Greška:") }} {% endif %}{% endblock %}
+{% block title %}{{ _("Bolji savet · %(assignment_title)s · hintrun", assignment_title=hint.assignment_title) }}{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--narrow" style="display: flex; flex-direction: column; gap: var(--space-5)"{% endblock %}
+
+{#
+  A teacher's own, better version of a model hint (FR-64). Context the route must pass:
+    hint       HintToImprove (the model's hint, its assignment and class, my_text)
+    text       str, what the textarea holds: the saved text, or what was posted
+    problem    None | "empty" | "too_long"
+    max_chars  int, hints.teacher_hint_max_chars
+    back       URL of the page the form was opened from (hint list or submission)
+    action     URL the form posts to (keeps the way back)
+  Never shown to students. One newline after <textarea> on purpose: the HTML parser
+  eats exactly one. Language: Serbian, Latin script (D30), teachers addressed with "Vi".
+#}
+
+{% block content %}
+<div class="hr-pagehead" style="margin-bottom: 0">
+  <nav class="hr-crumbs" aria-label="{{ _("Putanja") }}"><ol><li><a href="{{ url_for('teacher.home') }}">{{ _("Kursevi") }}</a></li><li><a href="{{ url_for('teacher.view_class', class_id=hint.class_id) }}">{{ hint.class_name }}</a></li><li><a href="{{ url_for('teacher.view_assignment', assignment_id=hint.assignment_id) }}">{{ hint.assignment_title }}</a></li><li><span aria-current="page">{{ _("Bolji savet") }}</span></li></ol></nav>
+  <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{{ _("Bolji savet") }}</h1></div>
+</div>
+
+<section class="hr-hintlog hr-hintlog--{{ hint.state }}" aria-label="{{ _("Savet modela") }}">
+  <div class="hr-hintlog__head">
+    {{ staff_ui.hint_state_tag(hint.state) }}
+    {% if hint.state == "rejected" %}<span class="hr-hintlog__rule">{{ _("Pravilo: %(leak_check_reason)s", leak_check_reason=staff_ui.leak_reason(hint.leak_check_reason)) }}</span>{% endif %}
+    <span class="hr-muted">{{ _("za test „%(target_test)s”", target_test=hint.target_test) }}</span>
+  </div>
+  <p class="hr-hintlog__text">{{ hint.text|hint_html }}</p>
+  <p class="hr-hintlog__meta"><a href="{{ url_for('teacher.view_submission', submission_id=hint.submission_id) }}">{{ _("Pogledajte predaju i kod") }}</a></p>
+</section>
+
+<form method="post" action="{{ action }}" class="hr-panel hr-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="hr-field{% if problem %} hr-field--error{% endif %}">
+    <label class="hr-field__label" for="bolji">{{ _("Vaš savet") }}</label>
+    <p class="hr-field__help" id="bolji-help">{{ _("Napišite savet kakav biste Vi dali učeniku, bez rešenja. Učenik ga ne vidi: služi za poboljšanje saveta. Ne pišite ime učenika. Najviše %(max_chars)s znakova.", max_chars=max_chars) }}</p>
+    {% if problem %}<p class="hr-field__error" id="bolji-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Greška:") }} </span>{% if problem == "too_long" %}{{ _("Savet je duži od %(max_chars)s znakova. Skratite ga.", max_chars=max_chars) }}{% else %}{{ _("Upišite savet.") }}{% endif %}</span></p>{% endif %}
+    <textarea class="hr-textarea" id="bolji" name="text" rows="6" required maxlength="{{ max_chars }}" aria-describedby="bolji-help{% if problem %} bolji-err{% endif %}"{% if problem %} aria-invalid="true"{% endif %}>
+{{ text }}</textarea>
+  </div>
+  <div class="hr-actions"><button class="hr-btn hr-btn--primary" type="submit"><span class="hr-icon i i-check" aria-hidden="true"></span>{{ _("Sačuvaj") }}</button><a href="{{ back }}">{{ _("Otkaži") }}</a></div>
+</form>
+{% endblock %}

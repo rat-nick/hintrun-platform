@@ -1,0 +1,10 @@
+[Unit]
+Description=hintrun health check and alert
+After=docker.service
+
+[Service]
+Type=oneshot
+User=hintrun
+SupplementaryGroups=docker
+WorkingDirectory=/opt/hintrun
+ExecStart=/opt/hintrun/deploy/check-health.sh

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Moji pokušaji: %(title)s", title=assignment.title) }} · hintrun{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--narrow"{% endblock %}
+{% from "_attempts.html" import attempts_table, attempts_empty %}
+
+{#
+  S-7. Context the route must pass:
+    assignment     AssignmentPage (id, class_id, class_name, title, ...)
+    attempts       list of AttemptView, newest first (only this student's own)
+    attempts_text  str, "3 pokušaja"
+    best           (passed, total) of the best checked attempt, or None
+  Language: Serbian, Latin script (D30), students addressed with "ti".
+#}
+
+{% block content %}
+<div class="hr-stack">
+  <div class="hr-pagehead" style="margin-bottom:0">
+    <nav class="hr-crumbs" aria-label="{{ _('Putanja') }}"><ol><li><a href="{{ url_for('student.dashboard') }}">{{ _("Moji predmeti") }}</a></li><li><a href="{{ url_for('student.view_class', class_id=assignment.class_id) }}">{{ assignment.class_name }}</a></li><li><a href="{{ url_for('student.view_assignment', assignment_id=assignment.id) }}">{{ assignment.title }}</a></li><li><span aria-current="page">{{ _("Moji pokušaji") }}</span></li></ol></nav>
+    <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{{ _("Moji pokušaji") }}</h1><div class="hr-pagehead__actions"><a class="hr-btn hr-btn--secondary" href="{{ url_for('student.view_assignment', assignment_id=assignment.id) }}"><span class="hr-icon i i-arrow-left" aria-hidden="true"></span>{{ _("Nazad na zadatak") }}</a></div></div>
+    <div class="hr-pagehead__meta"><span>{{ assignment.title }}{% if attempts %} · {{ attempts_text }}{% endif %}{% if best %} · {{ _("najbolji rezultat %(passed)s od %(total)s", passed=best[0], total=best[1]) }}{% endif %}</span></div>
+  </div>
+
+  {% if attempts %}
+  <div>
+    {{ attempts_table(attempts, _("Svi pokušaji za zadatak %(title)s, najnoviji prvi", title=assignment.title), _("Otvori rezultat"), show_attempt_language) }}
+    <p class="hr-muted t-small" style="margin-top:12px">{{ _("Iz bilo kog rezultata možeš da otvoriš taj kod u editoru („Popravi ovo rešenje”) i nastaviš od njega.") }}</p>
+  </div>
+  {% else %}
+  {{ attempts_empty() }}
+  {% endif %}
+</div>
+{% endblock %}

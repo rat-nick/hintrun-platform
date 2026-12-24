@@ -1,0 +1,58 @@
+{#
+  The task of an assignment (FR-91): the description (FR-49), and the example (FR-31) or,
+  for a web assignment, the database SQL and the example (FR-76, FR-77). Shared by S-5
+  and S-6. `sfx` keeps the heading ids apart when S-6 draws the task twice (the region
+  for wide windows, the folded one for narrow ones). `with_limits` is off on S-6, whose test list states the limits the
+  attempt ran with. Import with context: it reads
+  assignment, database, database_markup, example and web_example.
+#}
+{% import "_limits.html" as limits with context %}
+{% import "_io.html" as io with context %}
+{% import "_web_case.html" as web_case with context %}
+{% macro task(sfx="", with_limits=true) %}
+<div class="hr-stack">
+  <section aria-labelledby="opis-h{{ sfx }}" class="hr-stack--tight">
+    <h2 id="opis-h{{ sfx }}" class="hr-panel__title">{{ _("Zadatak") }}</h2>
+    <div class="hr-md">{{ assignment.description|description_html }}</div>
+    {% if with_limits %}<div>{{ limits.note(assignment.time_limit_ms, assignment.memory_limit_mb) }}</div>{% endif %}
+  </section>
+
+  {% if database is not none %}
+  {# FR-76: a web assignment's database, to explore or to run the app against locally. #}
+  <section aria-labelledby="baza-h{{ sfx }}" class="hr-stack--tight">
+    <div class="hr-sectionhead"><h2 id="baza-h{{ sfx }}" class="t-heading">{{ _("Baza podataka") }}</h2><a class="hr-btn hr-btn--secondary hr-btn--small" hx-boost="false" href="{{ url_for('student.download_schema', assignment_id=assignment.id) }}" download="schema.sql">{{ _("Preuzmi schema.sql") }}</a></div>
+    <p>{{ _("Pre svakog testa tvoja aplikacija dobija novu SQLite bazu <code>app.db</code> napravljenu iz ovog SQL-a.") }}</p>
+    <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">schema.sql</span>{% if database %}{{ io.copy_button(_("Kopiraj SQL")) }}{% endif %}</div><pre class="hr-io__body">{{ database_markup }}</pre></div>
+    <p>{{ _("Da je napraviš lokalno, preuzmi <code>schema.sql</code> u fasciklu svoje aplikacije i u njoj pokreni ovu komandu (radi u PowerShellu, cmd-u i terminalu):") }}</p>
+    {# Python, not `sqlite3 app.db < schema.sql`: PowerShell has no `<`, and the school PCs have Python (Flask) but maybe not the sqlite3 program. #}
+    <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">{{ _("Napravi app.db") }}</span>{{ io.copy_button(_("Kopiraj komandu")) }}</div><pre class="hr-io__body">python -c "import sqlite3; sqlite3.connect('app.db').executescript(open('schema.sql', encoding='utf-8').read())"</pre></div>
+  </section>
+  {% if web_example %}
+  <section aria-labelledby="primer-h{{ sfx }}" class="hr-stack--tight">
+    <div class="hr-sectionhead"><h2 id="primer-h{{ sfx }}" class="t-heading">{{ _("Primer") }}</h2><p class="hr-muted">{{ _("test „%(name)s”", name=web_example[0]) }}</p></div>
+    <p>{{ _("Tvoja aplikacija dobija ove zahteve i mora da odgovori kako piše.") }}</p>
+    {{ web_case.web_case(web_example[1]) }}
+    <p class="hr-muted t-small">{{ _("Ostali testovi proveravaju i druge slučajeve. Neki od njih mogu biti skriveni.") }}</p>
+  </section>
+  {% endif %}
+  {% elif example %}
+  <section aria-labelledby="primer-h{{ sfx }}" class="hr-stack--tight">
+    <div class="hr-sectionhead"><h2 id="primer-h{{ sfx }}" class="t-heading">{{ _("Primer") }}</h2><p class="hr-muted">{{ _("test „%(name)s”", name=example.name) }}</p></div>
+    <p>{{ _("Tvoj program dobija tačno ovaj ulaz i mora da ispiše tačno ovaj izlaz.") }}</p>
+    <div class="hr-io-pair">
+      <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">{{ _("Ulaz") }}</span>{% if example.input_lines %}<span class="hr-io__meta">{{ example.input_lines }}</span>{% endif %}{% if example.input %}{{ io.copy_button() }}{% endif %}</div>
+        {% if example.input %}<pre class="hr-io__body">
+{{ example.input }}</pre>{% else %}<p class="hr-io__empty">{{ _("(prazno: program ne dobija ulaz)") }}</p>{% endif %}
+      </div>
+      <div class="hr-io"><div class="hr-io__head"><span class="hr-io__label">{{ _("Očekivani izlaz") }}</span>{% if example.output_lines %}<span class="hr-io__meta">{{ example.output_lines }}</span>{% endif %}</div>
+        {% if example.expected_output %}<pre class="hr-io__body">
+{{ example.expected_output }}</pre>{% else %}<p class="hr-io__empty">{{ _("(prazno: program ne ispisuje ništa)") }}</p>{% endif %}
+      </div>
+    </div>
+    <p class="hr-muted t-small">{{ _("Ostali testovi proveravaju i druge slučajeve. Neki od njih mogu biti skriveni.") }}</p>
+  </section>
+  {% else %}
+  <div class="hr-alert hr-alert--info"><span class="hr-icon i i-eye-off" aria-hidden="true"></span><div class="hr-alert__body"><p class="hr-alert__title">{{ _("Ovaj zadatak nema primer") }}</p><p>{{ _("Svi testovi su skriveni. Pažljivo pročitaj opis: ulaz i izlaz moraju da budu tačno kako piše.") }}</p></div></div>
+  {% endif %}
+</div>
+{% endmacro %}

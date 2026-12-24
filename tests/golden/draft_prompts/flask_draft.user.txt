@@ -1,0 +1,3 @@
+Topic: a REST API for a list of books
+
+Write the title and description_md in English. Answer with the whole JSON object: all six keys, title, description_md, cases_yaml, reference_solution, time_limit_ms and memory_limit_mb.

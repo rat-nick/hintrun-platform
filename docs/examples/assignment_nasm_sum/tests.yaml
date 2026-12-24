@@ -1,0 +1,42 @@
+# Test cases for "Sum of numbers in assembly" (FR-55). The same format as for Python:
+# the tests do not know the language.
+cases:
+  - name: one number
+    input: |
+      1
+      5
+    expected_output: |
+      5
+
+  - name: three numbers
+    input: |
+      3
+      1
+      2
+      3
+    expected_output: |
+      6
+
+  - name: negative numbers
+    input: |
+      2
+      -4
+      10
+    expected_output: |
+      6
+
+  - name: zero numbers
+    hidden: true
+    input: |
+      0
+    expected_output: |
+      0
+
+  - name: large values
+    hidden: true
+    input: |
+      2
+      1000000000
+      1000000000
+    expected_output: |
+      2000000000

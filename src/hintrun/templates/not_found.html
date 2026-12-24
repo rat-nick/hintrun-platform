@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Ova stranica ne postoji") }} · hintrun{% endblock %}
+{% block main_attrs %} class="hr-main hr-notfound"{% endblock %}
+
+{#
+  The one 404 page (FR-101): a missing URL and a page the user may not open look the
+  same, and nothing here says which it was. Context from the error handler:
+    page_role   "student" | "teacher" | "anon"
+    home_url    the role's home (visitors: the login page)
+#}
+
+{% block content %}
+{% if page_role == "student" %}
+  {% set lead = _("Link je možda star ili pogrešno prepisan. Tvoji predmeti i rešenja su na svom mestu.") %}
+  {% set home_label = _("Na moje predmete") %}
+  {% set help = _("Ako se ovo ponavlja, javi nastavniku.") %}
+{% elif page_role == "teacher" %}
+  {% set lead = _("Link je možda star ili pogrešno prepisan.") %}
+  {% set home_label = _("Na kurseve") %}
+  {% set help = _("Ako ste ovde stigli preko linka u aplikaciji, javite administratoru koji je to link bio.") %}
+{% else %}
+  {% set lead = _("Link je možda star ili pogrešno prepisan. Ako stranica traži prijavu, prijavite se pa otvorite link ponovo.") %}
+  {% set home_label = _("Na prijavu") %}
+  {% set help = _("Učenici dobijaju novu lozinku od nastavnika, a nastavnici od administratora.") %}
+{% endif %}
+<span class="hr-notfound__icon" aria-hidden="true"><span class="hr-icon i i-file-question"></span></span>
+<div class="hr-notfound__text">
+  <span class="hr-notfound__code">{{ _("Greška 404") }}</span>
+  <h1 class="hr-pagehead__title">{{ _("Ova stranica ne postoji") }}</h1>
+  <p class="hr-notfound__lead">{{ lead }}</p>
+</div>
+<a class="hr-btn hr-btn--primary" href="{{ home_url }}"><span class="hr-icon i i-house" aria-hidden="true"></span>{{ home_label }}</a>
+<p class="hr-muted hr-notfound__help">{{ help }}</p>
+{% endblock %}

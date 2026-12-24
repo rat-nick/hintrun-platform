@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.env
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+# Production hint export (real student code): never commit
+hint_cases*.jsonl
+
+# Demo video output, never committed
+build/
+
+# The editor bundle's build dependencies; the lock file is committed
+node_modules/

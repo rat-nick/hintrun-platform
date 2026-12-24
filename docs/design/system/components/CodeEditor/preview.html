@@ -1,0 +1,34 @@
+<!-- @dsCard group="Code" height=640 -->
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeEditor</title>
+<script src="./editor.js" defer></script>
+</head>
+<body>
+<div class="hr-demo" style="max-width:760px">
+<form method="post" action="#" class="hr-form">
+  <button type="submit" hidden></button>
+  <div class="hr-editor">
+    <label class="hr-field__label" for="code">Tvoj kod</label>
+    <p class="hr-field__help" id="code-help">Počinje od pokušaja 3. Izmeni ga i pošalji kao novi pokušaj.</p>
+    <div class="hr-editor__frame">
+      <textarea class="hr-editor__input" id="code" name="code" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" data-max="20000" aria-describedby="code-help code-keys">
+# Zbir cifara broja
+n = int(input())
+zbir = 0
+while n > 0:
+    zbir += n % 10
+    n = n // 10
+print("Zbir cifara broja", n, "je", zbir, "i to je ceo rezultat")
+</textarea>
+    </div>
+    <p class="hr-editor__bar"><span class="hr-editor__keys" id="code-keys"><kbd>Tab</kbd> uvlači red · <kbd>Esc</kbd> pa <kbd>Tab</kbd> izlazi iz editora</span><span class="hr-editor__count" data-count>Najviše 20.000 znakova</span></p>
+  </div>
+  <div class="hr-actions"><button class="hr-btn hr-btn--primary" type="submit">Pošalji rešenje</button><a class="hr-btn hr-btn--quiet" href="#">Moji pokušaji</a></div>
+</form>
+</div>
+</body>
+</html>

@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title_prefix %}{% if error %}{{ _("Greška:") }} {% endif %}{% endblock %}
+{% block title %}{{ _("Kursevi · hintrun") }}{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--wide hr-main--staffcourse" style="display: flex; flex-direction: column; gap: var(--space-6)"{% endblock %}
+
+{#
+  T-1. Context the route must pass:
+    activity, last_seen   per class id: CourseActivity and last_seen_text (kursevi.py)
+    page, filters, ...    the combined Predaje list, see _home_submissions (None: no courses)
+    classes          list of TeacherClass (id, name, class_code, active, teacher_name,
+                     student_count, assignment_count). Own classes; all for the admin.
+    error            None, or after a refused create: "name_missing" | "name_too_long"
+    name             str, the typed class name to put back after an error
+    max_name_length  int
+  Language: Serbian, Latin script (D30), teachers addressed with "Vi". The class is a
+  "kurs" on teacher pages (design); students still say "razred".
+#}
+
+{% macro course_card(c, admin) %}
+{% set act = activity[c.id] %}
+{% set seen = last_seen[c.id] %}
+<li><a class="hr-kcard" href="{{ url_for('teacher.view_class', class_id=c.id) }}">
+  <span class="hr-kcard__name">{{ c.name }}</span><span class="hr-kcard__go"><span class="hr-icon i i-chevron-right" aria-hidden="true"></span></span>
+  <span class="hr-kcard__meta">
+    {%- if admin %}{{ c.teacher_name }} · {% endif -%}
+    {{ c.student_count }} {{ sr_plural(c.student_count, "učenik", "učenika", "učenika") }} · {{ c.assignment_count }} {{ sr_plural(c.assignment_count, "zadatak", "zadatka", "zadataka") }} ·
+    {% if act.today_count %}{{ act.today_count }} {{ sr_plural(act.today_count, "predaja", "predaje", "predaja") }} {{ _("danas") }}{% else %}{{ _("nema predaja danas") }}{% endif %}
+    {%- if seen[0] == "minutes" %} · {{ _("poslednja pre %(n)s min", n=seen[1]) }}
+    {%- elif seen[0] == "hours" %} · {{ _("poslednja pre %(n)s h", n=seen[1]) }}
+    {%- elif seen[0] == "yesterday" %} · {{ _("poslednja juče u %(time)s", time=seen[1]) }}
+    {%- elif seen[0] == "date" %} · {{ _("poslednja %(date)s", date=seen[1]) }}{% endif -%}
+  </span><span></span>
+  <span class="hr-kcard__tags">
+    {% if c.active %}<span class="hr-codechip"><span>{{ c.class_code[:5] }}</span><span>{{ c.class_code[5:] }}</span></span>
+    {% else %}<span class="hr-codechip hr-codechip--off"><span>{{ c.class_code[:5] }}</span><span>{{ c.class_code[5:] }}</span></span><span class="hr-sr">{{ _("ne važi") }}</span>{% endif %}
+    {% if c.active %}<span class="hr-tag hr-tag--info">{{ _("Aktivan") }}</span>
+    {% else %}<span class="hr-tag"><span class="hr-icon i i-archive" aria-hidden="true"></span>{{ _("Neaktivan") }}</span>{% endif %}
+    {% if act.stuck_now %}<span class="hr-tag hr-tag--fail"><span class="hr-icon i i-triangle-alert" aria-hidden="true"></span>{{ act.stuck_now }} {{ sr_plural(act.stuck_now, "zapeo", "zapela", "zapelo") }}</span>{% endif %}
+  </span>
+</a></li>
+{% endmacro %}
+
+{% block content %}
+{% set admin = current_staff().is_admin %}
+{% set active_count = classes | selectattr("active") | list | length %}
+{% set name_error_text = _("Unesite naziv kursa.") if error == "name_missing" else _("Naziv ima %(length)s znakova. Skratite ga na najviše %(max)s.", length=name|length, max=max_name_length) %}
+
+<div class="hr-pagehead" style="margin-bottom: 0">
+  <div class="hr-pagehead__row"><h1 class="hr-pagehead__title">{{ _("Kursevi") }}</h1></div>
+  <div class="hr-pagehead__meta">
+    {%- if admin -%}<span>{{ _("Kao administrator vidite kurseve svih nastavnika.") }}</span>
+    {%- elif classes -%}<span>{{ classes|length }} {{ sr_plural(classes|length, "kurs", "kursa", "kurseva") }}, {{ active_count }} {{ sr_plural(active_count, "aktivan", "aktivna", "aktivnih") }}</span>
+    {%- endif -%}
+  </div>
+</div>
+
+{% if error %}
+<div class="hr-errors" role="alert" aria-labelledby="err-t">
+  <p class="hr-errors__title" id="err-t"><span class="hr-icon i i-circle-x" aria-hidden="true"></span>{{ _("Kurs nije napravljen") }}</p>
+  <ul><li><a href="#naziv">{{ name_error_text }}</a></li></ul>
+</div>
+{% endif %}
+
+{% if classes %}
+<div class="hr-kursevi">
+  <section aria-labelledby="moji-h">
+    <h2 id="moji-h" class="hr-kursevi__h">{{ _("Svi kursevi") if admin else _("Moji kursevi") }} <span class="hr-muted">({{ classes|length }})</span></h2>
+    <ul class="hr-kursevi__list">
+      {% for c in classes %}{{ course_card(c, admin) }}{% endfor %}
+    </ul>
+  </section>
+  <section aria-labelledby="pred-h" class="hr-predaje">
+    <h2 id="pred-h" class="hr-kursevi__h">{{ _("Poslednje predaje u svim kursevima") }}</h2>
+    {% if not error %}
+    <div class="hr-panel hr-predaje__panel">
+      <form method="get" action="{{ url_for('teacher.home') }}" class="hr-predaje__filters">
+        <div class="hr-field">
+          <label class="hr-field__label" for="f-kurs">{{ _("Kurs") }}</label>
+          <select class="hr-select" id="f-kurs" name="kurs">
+            <option value="">{{ _("Svi kursevi") }}</option>
+            {% for c in classes %}<option value="{{ c.id }}"{% if course_id == c.id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <fieldset class="hr-field hr-seg">
+          <legend class="hr-field__label">{{ _("Ishod") }}</legend>
+          <div class="hr-seg__options">
+            {% for value, label in (("", _("Sve")), ("resene", _("Rešene")), ("neresene", _("Nerešene")), ("greske", _("Greške"))) %}
+            <label class="hr-seg__option"><input type="radio" name="ishod" value="{{ value }}"{% if (filters.outcome or "") == value %} checked{% endif %}><span>{{ label }}</span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <div class="hr-field hr-predaje__grow">
+          <label class="hr-field__label" for="f-ucenik">{{ _("Učenik") }}</label>
+          <select class="hr-select" id="f-ucenik" name="ucenik">
+            <option value="">{{ _("Svi učenici") }}</option>
+            {% for s in students %}<option value="{{ s.id }}"{% if filters.student_id == s.id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="hr-actions">
+          <button class="hr-btn hr-btn--primary" type="submit">{{ _("Primeni") }}</button>
+          {% if filters.is_set() or course_id %}<a class="hr-btn hr-btn--secondary" href="{{ url_for('teacher.home') }}">{{ _("Poništi filtere") }}</a>{% endif %}
+        </div>
+      </form>
+      {% if page.groups %}
+      {% with show_course = true, next_url = url_for('teacher.home', pre=page.next_key, od=page.newest_key, **filter_args) if page.next_key else "" %}
+      {% include "_predaje_rows.html" %}
+      {% endwith %}
+      {% elif paged %}
+      <div class="hr-empty">
+        <span class="hr-icon i i-list-checks" aria-hidden="true"></span>
+        <p class="hr-empty__title">{{ _("Nema starijih predaja.") }}</p>
+        <p class="hr-empty__action"><a class="hr-btn hr-btn--secondary" href="{{ url_for('teacher.home', **filter_args) }}">{{ _("Nazad na najnovije") }}</a></p>
+      </div>
+      {% elif filters.is_set() or course_id %}
+      <div class="hr-empty">
+        <span class="hr-icon i i-list-checks" aria-hidden="true"></span>
+        <p class="hr-empty__title">{{ _("Nijedna predaja ne odgovara filterima.") }}</p>
+        <p class="hr-empty__text">{{ _("Promenite filtere ili ih poništite.") }}</p>
+      </div>
+      {% else %}
+      <div class="hr-empty">
+        <span class="hr-icon i i-list-checks" aria-hidden="true"></span>
+        <p class="hr-empty__title">{{ _("Još nema predaja.") }}</p>
+        <p class="hr-empty__text">{{ _("Predaje se pojavljuju ovde čim učenici predaju kod.") }}</p>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% else %}
+<div class="hr-empty">
+  <span class="hr-icon i i-users" aria-hidden="true"></span>
+  <p class="hr-empty__title">{{ _("Još nemate nijedan kurs.") }}</p>
+  <p class="hr-empty__text">{{ _("Napravite prvi ispod. Kod za upis dobijate čim ga napravite.") }}</p>
+</div>
+{% endif %}
+
+<section class="hr-panel" aria-labelledby="novi-h" style="max-width: 640px">
+  <h2 id="novi-h" class="hr-panel__title">{{ _("Novi kurs") }}</h2>
+  <form method="post" action="{{ url_for('teacher.create_class') }}" style="margin-top: var(--space-3)">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="hr-field{% if error %} hr-field--error{% endif %}">
+      <label class="hr-field__label" for="naziv">{{ _("Naziv kursa") }}</label>
+      <p class="hr-field__help" id="naziv-help">{{ _("Na primer „II-3 Programiranje”. Najviše %(max_name_length)s znakova. Kod za upis pravi sistem.", max_name_length=max_name_length) }}</p>
+      {% if error %}<p class="hr-field__error" id="naziv-err"><span class="hr-icon i i-circle-x" aria-hidden="true"></span><span><span class="hr-sr">{{ _("Greška:") }} </span>{{ name_error_text }}</span></p>{% endif %}
+      <div class="hr-row" style="align-items: flex-start">
+        <input class="hr-input" style="flex: 1 1 240px; width: auto" id="naziv" name="name" value="{{ name }}" autocomplete="off"
+               aria-describedby="naziv-help{% if error %} naziv-err{% endif %}"{% if error %} aria-invalid="true"{% endif %}>
+        <button class="hr-btn hr-btn--primary" type="submit"><span class="hr-icon i i-plus" aria-hidden="true"></span>{{ _("Napravi kurs") }}</button>
+      </div>
+    </div>
+  </form>
+</section>
+{% endblock %}

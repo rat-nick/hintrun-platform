@@ -1,0 +1,493 @@
+# Committed tuning knobs. Secrets and per-environment values go in .env.
+# Every value here can be overridden by an environment variable.
+# Values marked TODO are placeholders; decide them before relying on them.
+
+[sandbox]
+# Defaults from architecture.md section 5.1. The image is per language, below.
+# The highest memory limit an assignment may have (the teacher form's maximum).
+memory_mb = 256
+# The lowest limits the teacher form accepts (existing assignments keep theirs). A new
+# process starts with about 5 MB of the runner's memory counted (D49); the time limit is
+# enforced to the millisecond and includes the interpreter's start-up.
+min_memory_limit_mb = 8
+min_time_limit_ms = 500
+# The container gets memory_mb + runner_overhead_mb: the runner (about 21 MB) and the
+# program's interpreter live in it too, so a program can really use memory_mb.
+runner_overhead_mb = 64
+cpus = 1
+pids_limit = 64
+timeout_s = 10
+# Max bytes read from stdout, and separately from stderr, in one run.
+# Beyond this the run is killed and marked `ole`.
+output_limit_kb = 512
+# Size of the writable, non-executable directory in the container (/tmp).
+tmp_size_mb = 64
+# Size of the build directory (/build), the only one that allows exec. Mounted only for
+# a language with a build step; Python never gets it (NFR-14).
+build_tmp_size_mb = 16
+# Each job thread keeps the next container started, of its last job's language, so a
+# submission does not wait for Docker (NFR-18). One that waits longer than this is
+# removed and started again. An idle one holds about 60 MB (runner, docker client, shim).
+ready_max_age_s = 300
+# A thread with no job for this long keeps none until its next job, which then starts
+# its own container (the first submission after a break pays the start once).
+ready_idle_max_s = 1800
+
+[worker]
+# A committed job wakes an idle thread at once (NOTIFY, NFR-17). This is the fallback:
+# the longest a job waits when no notification arrives, and how often a lost listening
+# connection is retried.
+poll_interval_s = 1
+max_retries = 2
+# Must be larger than sandbox.timeout_s, or the worker kills jobs the sandbox would finish.
+job_timeout_s = 30  # TODO: tune after the sandbox spike
+# Extra seconds on top of sandbox.timeout_s for starting and removing the container.
+lease_margin_s = 5
+# Jobs run at the same time, one thread and one sandbox container each (D45). Worst-case
+# memory is concurrency x (sandbox.memory_mb + sandbox.runner_overhead_mb), plus about
+# 60 MB per thread for its ready container (sandbox.ready_max_age_s), so size it
+# to the server, then re-run
+# scripts/load_test.py there.
+concurrency = 6
+# Threads that only wait on the LLM, so a slow hint never delays the next test run.
+# Cheap: no container, just an HTTP call each.
+hint_threads = 4
+# FR-112: how often the worker's main thread deletes expired roster previews (password
+# hashes and names of minors), so they never wait for the next roster import.
+preview_sweep_interval_s = 60
+
+[submissions]
+# FR-12: at most one submission per student every 10 seconds.
+cooldown_s = 10
+max_code_chars = 20000 # the same number is in the schema (submissions, code_drafts)
+# FR-57: the result page shows at most this many characters of what the program printed
+# per test; a chatty failing program must not make the page huge.
+result_output_max_chars = 2000
+
+[reference_checks]
+# FR-82: a check stores each case's printed output and stderr cut to
+# submissions.result_output_max_chars. A web case's answer line is JSON the page must
+# read whole, so it may be this long; a longer one is cut and shown as cut. With at
+# most 100 cases a check's results stay below about 2.5 MB.
+http_answer_max_chars = 20000
+
+[llm]
+# D37: OpenAI, gpt-4.1-mini since 2026-12-05 (P-17 replay); before it gpt-4o-mini.
+# Empty provider = hints off. "openai" needs OPENAI_API_KEY in the environment, or the
+# worker refuses to start. Hints also stay off while monthly_cost_cap is 0.
+provider = "openai"
+model = "gpt-4.1-mini"
+# NFR-2: a model answer takes at most 10 s; the replay of 2026-12-05 measured 2.4 s max.
+timeout_s = 10
+# Sampling temperature sent with every request (0 to 2), chosen with the replay (ticket
+# 038). Belongs to `model`: reasoning models refuse any value but their own default, and
+# then every hint fails with a 400. Change both together.
+temperature = 0.2
+# The prompt is per language: hint_prompt in [languages.<name>] below (FR-56).
+cost_currency = "USD"
+# Monthly cap; when reached, hints are disabled but test runs continue (NFR-7).
+monthly_cost_cap = 10.0
+# The cap resets at midnight on the 1st in this timezone (the school's).
+budget_timezone = "Europe/Belgrade"
+# Prices for `model`, in cost_currency per million tokens (D37). Change with the model.
+input_price_per_1m_tokens = 0.40
+output_price_per_1m_tokens = 1.60
+
+[hints]
+max_attempts = 2  # TODO
+# FR-20: reject a hint with a code block or a code line longer than this.
+leak_max_code_line_length = 40  # TODO
+# FR-21: reject a hint whose similarity to the reference solution exceeds this.
+leak_similarity_threshold = 0.8  # TODO
+# FR-15: reject a hint longer than this many characters (checked in the pipeline, not by the LLM).
+max_hint_length = 500
+max_prompt_code_chars = 20000  # TODO: same as submissions.max_code_chars today
+max_failing_tests = 3
+max_output_chars = 500
+# FR-78: a Flask prompt's web details (steps, expected and returned responses, rows),
+# all failing tests together. A stdin prompt's details are at most about 4 700
+# characters (3 tests, input, expected and printed output of 500 each); about three
+# times that. Over it, each value is cut shorter before the hint is skipped.
+max_web_details_chars = 14000
+# FR-50, experiment 7.3: the share of submissions whose prompt includes the reference
+# solution, chosen per submission from its id. 0 = never, 1 = always. The leak check
+# compares every hint with the reference whenever the assignment has one (FR-21).
+reference_solution_share = 0.5
+# D47: stop showing "hint is coming" this long after the student asked. Must exceed
+# hints.max_attempts x llm.timeout_s or the page gives up before the worker does.
+pending_timeout_s = 60
+# D47: hints one student may ask for per day (from midnight, school time). 0 = none.
+daily_limit_per_student = 20
+# FR-64: longest better hint a teacher may write. Generous next to max_hint_length:
+# a teacher may explain more than a student should read at once.
+teacher_hint_max_chars = 1000
+
+[drafts]
+# FR-90 (D67, ticket 097): assignment drafts, a worker job kind. A job thread claims
+# one only in a round in which it claimed no submission and no reference check. The
+# agent that writes them, by name: "stub" returns a fixed example (for tests), "graph"
+# is the real agent (ticket 100, D67), on since his step 6 runs (2026-12-13).
+agent = "graph"
+# Drafts running at the same time in the worker. Each holds a job thread for up to a
+# few minutes, so students come first: max_running plus one (a reference check) must
+# stay below worker.concurrency.
+max_running = 1
+# Claims of one draft; a draft whose last allowed run lost its lease fails `abandoned`.
+max_attempts = 2
+# How long a run owns its draft after its claim or its last step (each step renews
+# it). At least the longest single step (drafts.timeout_s or worker.job_timeout_s) plus
+# worker.lease_margin_s (checked at startup); a draft of a crashed worker waits this
+# long to run again. A stopping worker hands its drafts back at once.
+lease_s = 900
+# Timeout of one draft LLM call. Longer than llm.timeout_s (10 s, set for hints, where a
+# student waits at the screen): a call writes a whole assignment as JSON, about 1 500
+# tokens, which takes 15-30 s on gpt-4.1-mini. Counted in the lease check above.
+timeout_s = 60
+# Longest topic a teacher may write.
+topic_max_chars = 2000
+# Most functions and libraries a teacher may ban in one draft (FR-98, ticket 123): each
+# name goes into the draft prompts, and a class needs a handful, not dozens.
+forbidden_max_names = 20
+# The model drafts are written with. Empty: llm.model, priced with llm's prices. Set,
+# it needs its own prices below (D37), in llm.cost_currency per million tokens;
+# llm.temperature is sent with it too. The prices are ignored while model is empty.
+model = ""
+input_price_per_1m_tokens = 0.0
+output_price_per_1m_tokens = 0.0
+# One draft's budget (ticket 098): past it the LLM and the tools refuse the call
+# (DraftBudgetExceeded). A draft on gpt-4.1-mini costs about a cent per call; the caps
+# stop a revise loop that never converges. Calls are counted per run, the cost (in
+# llm.cost_currency) over all the draft's attempts. The job's own final check of the
+# returned draft is not counted.
+max_llm_calls = 12
+max_tool_calls = 20
+max_cost = 0.10
+# Revisions of a draft whose reference fails its own cases (a wrong expected output, a
+# crash) before the agent returns it unverified. His step 6 runs needed at most two;
+# each costs about 0.2 cents and 10 s on gpt-4.1-mini.
+max_rounds = 3
+# Draft spending per month, counted apart from hints (llm.monthly_cost_cap): neither
+# can starve the other. Resets with llm.budget_timezone's month. 0 = drafts off: a
+# queued draft fails with reason drafts_off. An empty llm.provider turns them off too.
+monthly_cost_cap = 3.0
+# A tool's report to the agent cuts each case's expected output, output and stderr to
+# this many characters.
+output_max_chars = 2000
+# Ticket 113: each LLM step stores the model's answer (draft_steps.answer), cut to this
+# many characters. A draft answer is about 1 500 tokens (about 6 000 characters); the cap
+# keeps a runaway answer from filling the table.
+step_answer_max_chars = 20000
+
+[assignment_ai]
+# FR-115 (ticket 174): the AI buttons of the assignment form (tests from the solution,
+# the clarity check, the second solution) run as a worker job. A job thread claims one
+# only when it claimed no submission and no reference check; at most one runs per
+# worker process. The drafts' model, prices and LLM timeout ([drafts]) are used, and AI
+# runs count toward drafts.monthly_cost_cap; drafts off means AI runs off.
+# What one assignment may spend on AI over its lifetime, every run and regeneration
+# included, in llm.cost_currency. On gpt-4.1-mini a call costs about a tenth of a cent.
+max_cost = 0.05
+# LLM calls one claim of a run may make, failed calls included (they cost nothing, so
+# the money caps alone would let an action retry through a provider outage for ever).
+# Past it the run stops with reason `budget`. An action needs a handful.
+max_llm_calls = 10
+# Claims of one run; a run whose last allowed claim lost its lease fails `abandoned`.
+max_attempts = 2
+# How long a run owns its row after its claim or its last LLM call, sandbox run or
+# progress write. At least the longest single step (drafts.timeout_s or
+# worker.job_timeout_s) plus worker.lease_margin_s (checked at startup). A stopping
+# worker hands its runs back at once.
+lease_s = 300
+# FR-116 (ticket 175): "Generiši testove" offers these many proposed tests, and these
+# many of them visible (the boards' 6 / 8 / 12 and 2 / 3 / 4). The action refuses any
+# other count, so the page and the worker cannot disagree.
+test_counts = [6, 8, 12]
+visible_counts = [2, 3, 4]
+# FR-117 (ticket 178): "Proveri jasnoću teksta" keeps at most this many places to clarify
+# (the most important first), and drops a suggested addition longer than this many
+# characters: an addition is a sentence or two, never a rewrite of the text.
+clarity_max_entries = 6
+clarity_addition_max_chars = 400
+# FR-117 (ticket 179): "Proveri moje rešenje" makes this many inputs from the text (with
+# the "tests" prompt) and runs the teacher's solution and a second one, written by the
+# AI from the text alone, on each. The second solution is asked for at this sampling
+# temperature, above llm.temperature, so it is a reading of its own rather than the
+# model's most likely program.
+own_check_inputs = 10
+own_check_temperature = 0.8
+# The second solution runs with this many times the assignment's time limit per input
+# (at most sandbox.timeout_s, what one case may get): the simplest direct method may be
+# slower than the teacher's, and a timeout there would leave the input unsettled.
+own_check_time_factor = 10
+# FR-117 (ticket 180): what "Proveri jasnoću teksta" and "Proveri moje rešenje" tell the
+# teacher a run costs, in llm.cost_currency ("oko 0,001 USD"); a hint only.
+clarity_estimate_cost = 0.001
+own_check_estimate_cost = 0.003
+# The same hint for "Pretvori u priču" / "Promeni priču" (one call, a second after a
+# refused answer) and "Generiši rešenje" (a call, a sandbox run, perhaps a second call).
+restory_estimate_cost = 0.002
+solve_estimate_cost = 0.004
+# FR-119 (ticket 188): "Pretvori u priču" / "Promeni priču" has the AI write a story
+# opening of at most this many sentences and characters; a longer one is asked for
+# again once, then the run fails. The theme the teacher types is cut at this many
+# characters. The opening is asked for at this temperature, above llm.temperature, so
+# "Druga priča" gives another story rather than the same one again.
+restory_max_sentences = 4
+restory_opening_max_chars = 600
+restory_theme_max_chars = 120
+restory_temperature = 0.9
+# FR-120 (ticket 189): "Generiši rešenje" asks for one reference solution at this
+# temperature: low enough for a correct program, above llm.temperature so "Napravi
+# ponovo" can give another one.
+solve_temperature = 0.5
+
+[roster]
+# FR-2b: limits for the student CSV import. A class is about 30 students; this leaves
+# room for a whole year group.
+max_rows = 250
+# Flask rejects a larger upload with 413 before the view runs.
+max_file_size_kb = 1024
+# FR-112: a checked file is held this long between the preview and the import (only
+# password hashes are stored). After that the teacher uploads it again. An expired record
+# is deleted by the next upload, preview or import of any teacher (no cron).
+preview_minutes = 30
+
+[web]
+# Result pages check for news this often while a result or hint is pending (NFR-17).
+poll_interval_s = 1
+# FR-104: how often the class page's Napredak grid refreshes until the teacher chooses (10, 30, 60; 0 = off).
+napredak_refresh_s = 30
+# FR-110: the student's typed code is saved as their draft at most this often while it changes.
+draft_save_interval_s = 10
+# ...and as soon as typing pauses this long (seconds), so a reload right after finds it saved.
+draft_pause_s = 1
+# A link or form that leaves the page waits at most this long for that save.
+draft_leave_wait_s = 3
+# FR-114: the assignment form saves a field this long (seconds) after the last keystroke.
+form_autosave_pause_s = 1
+
+[admin]
+# FR-111: the admin's Pregled tiles. A submission waiting longer than this in the queue
+# is Pažnja, longer than the second is Problem (seconds).
+check_wait_warn_s = 15
+check_wait_problem_s = 60
+# A hint request from the last hint_problem_window_s seconds with no hint for more than
+# hint_wait_problem_s seconds is a Problem (older ones are only counted).
+hint_wait_problem_s = 300
+hint_problem_window_s = 1800
+# Pažnja once this share of llm.monthly_cost_cap is spent.
+cost_warn_share = 0.8
+# Pregled refreshes itself this often, in seconds (paused while the tab is hidden).
+refresh_s = 30
+# Greške sistema lists errors of this many days. An error run (the banner's "since")
+# ends after this many seconds without a new error of its kind.
+errors_days = 7
+error_run_gap_s = 300
+# The banner links here for hint errors; set it together with llm.provider.
+provider_status_url = "https://status.openai.com"
+
+[landing]
+# FR-94: address of a short video for the landing page; empty means no video.
+video_url = ""
+
+[waitlist]
+# FR-95: who holds the waitlist's data, named on the privacy notice (/privatnost). Set
+# both only in production's .env (HINTRUN_WAITLIST__HOLDER_NAME, __HOLDER_EMAIL), never
+# here: with either one empty the landing page shows no form and the notice says the
+# waitlist is closed.
+holder_name = ""
+holder_email = ""
+
+[auth]
+session_lifetime_h = 8
+
+[logging]
+# "text" for development. In production set HINTRUN_LOGGING__FORMAT=json (D42).
+format = "text"
+level = "INFO"
+
+# Language profiles (FR-51, D55): one [languages.<name>] table per language. Commands
+# are argument lists, run without a shell; `{source}` is the path of the student's
+# file, `{build_dir}` the build directory. A language with a build step also sets
+# build_command and build_time_limit_s (seconds, on top of sandbox.timeout_s).
+# `make sandbox-image` builds every image here once, from the sandbox/<name>.Dockerfile
+# of the first profile naming it (c and cpp share sandbox/c.Dockerfile).
+# Profiles are listed in the order the language picker shows them (FR-53). label is
+# what pages call the language, upload_extensions the file endings an upload may have
+# besides .txt, highlight the editor's colouring ("python", "nasm", "c", "cpp", or "" for plain
+# text), hint_prompt the prompt version its hints use and store (a folder in
+# src/hintrun/prompts: "v5" is prompts/v5, "nasm-v1" is prompts/nasm/v1, "flask-v1" is
+# prompts/flask/v1; "" for no hints and no hint button), hint_prompt_en the prompt for
+# hints in an English class (FR-85; "" for none: English classes get hint_prompt's
+# Serbian hints), leak_rules which code the leak
+# check looks for in a hint ("python", "nasm", "flask": python plus Flask and SQL
+# code, or "c": C and C++ code; FR-20, FR-78, FR-84), error_style who prints its crash messages ("python", or
+# "" for a native program), crash_notes which usual causes the line under a crash by
+# signal names ("assembly", "c" for C and C++, or "" for none; ticket 070),
+# min_memory_limit_mb the smallest memory limit its readings
+# can judge (D49), test_kind what its tests are ("stdin": input in, expected output
+# out; "http": requests to a web app, D62; until ticket 059 only stdin profiles are
+# offered anywhere).
+# With one profile, no page mentions languages.
+[languages.python]
+label = "Python"
+test_kind = "stdin"
+upload_extensions = [".py"]
+highlight = "python"
+# v2: Python errors get a concrete hint (error type, line, meaning), see D38.
+# v3: each failing test carries its outcome, the prompt states the limits (FR-44).
+# v4: correct output over the memory limit is its own outcome, with the measured memory (FR-43, D49).
+# v5: wrong output gets a question about the student's intent, not a guess; visible tests' input and expected output (FR-58).
+# v6: v5 plus one rule, the hint is about the test the student chose (FR-87, ticket 081).
+# Every profile's -v2 below adds the same rule, through shared/v2 where it uses one.
+# v7: rewritten for gpt-4.1-mini on shared/v3, the hint never names the change (FR-88, ticket 090).
+hint_prompt = "v7"
+# python-en-v1: v5 asking for English, for English classes (FR-85, D64, ticket 076),
+# plus three rules v5 lacks: a type-error question asks what kind of value a name holds,
+# an index is named in words, a hidden test is called "hidden test N".
+# python-en-v2: python-en-v1 plus v6's rule.
+# python-en-v3: v7 in English (FR-88, ticket 090).
+hint_prompt_en = "python-en-v3"
+leak_rules = "python"
+error_style = "python"
+crash_notes = ""
+# FR-98, ticket 125: a draft's reference solution is read for the teacher's banned names.
+banned_names_check = "python"
+# The runner's copy is about 5 MB above an idle interpreter: sandbox.min_memory_limit_mb.
+min_memory_limit_mb = 8
+source_file = "solution.py"
+image = "hintrun-sandbox-python"
+run_command = ["python3", "{source}"]
+# Prints one line once started, then waits: its peak is subtracted from every case (D49).
+baseline_command = ["python3", "-c", "import sys; print('ready', flush=True); sys.stdin.read()"]
+
+# FR-55: 32-bit x86 NASM written for SASM (io.inc, CMAIN), built as SASM builds it on
+# Linux; the image and the build script are sandbox/nasm.Dockerfile and
+# sandbox/sasm-build.sh.
+[languages.nasm]
+label = "NASM"
+test_kind = "stdin"
+upload_extensions = [".asm"]
+highlight = "nasm"
+# nasm-v1: SASM io.inc, 32-bit registers, crashes by signal (FR-56, ticket 032).
+# nasm-v2: nasm-v1 plus the chosen-test rule (FR-87, ticket 081).
+hint_prompt = "nasm-v2"
+hint_prompt_en = ""
+leak_rules = "nasm"
+error_style = ""
+crash_notes = "assembly"
+# Banned names are only asked of the model (FR-98).
+banned_names_check = ""
+# Who prints a failed build's messages, named under them on the results page.
+build_tools = "asembler i linker"
+# An idle io.inc program is 1 MB; the runner's copy every program starts as is about
+# 15 MB, and a program below it reads as 0.
+min_memory_limit_mb = 16
+source_file = "solution.asm"
+image = "hintrun-sandbox-nasm"
+build_command = ["/opt/sasm/build", "{source}", "{build_dir}/program"]
+build_time_limit_s = 10
+run_command = ["{build_dir}/program"]
+# An idle io.inc program built into the image: prints one line, then waits (D49).
+baseline_command = ["/opt/sasm/baseline"]
+
+# FR-83: C and C++ written in Code::Blocks (MinGW) on the school's PCs, built with gcc
+# and g++ 14 (sandbox/c.Dockerfile; both profiles share the image) by
+# sandbox/gcc-build.sh, whose header lists the flags.
+[languages.c]
+label = "C"
+test_kind = "stdin"
+upload_extensions = [".c"]
+highlight = "c"
+# c-v1: gcc's messages, crashes by signal, the MinGW differences (FR-84, ticket 070).
+# c-v2: c-v1 on shared/v2, with the chosen-test rule (FR-87, ticket 081).
+hint_prompt = "c-v2"
+hint_prompt_en = ""
+leak_rules = "c"
+error_style = ""
+crash_notes = "c"
+banned_names_check = ""
+build_tools = "prevodilac i linker"
+# Measured (ticket 068): a program below the runner's copy (about 15 MB) reads 0; one
+# using 15 MB or more reads its own use (16 MB reads 16.2).
+min_memory_limit_mb = 16
+source_file = "solution.c"
+image = "hintrun-sandbox-gcc"
+# Measured (ticket 068): about 0.05 s for a small program.
+build_command = ["/opt/gcc/build", "c", "{source}", "{build_dir}/program"]
+build_time_limit_s = 10
+run_command = ["{build_dir}/program"]
+# An idle C program built into the image: prints one line, then waits (D49).
+baseline_command = ["/opt/gcc/baseline-c"]
+
+[languages.cpp]
+label = "C++"
+test_kind = "stdin"
+upload_extensions = [".cpp", ".cc", ".cxx"]
+highlight = "cpp"
+# cpp-v1: as c-v1, plus uncaught exceptions and a function without its return (SIGILL).
+# cpp-v2: cpp-v1 on shared/v2, with the chosen-test rule (FR-87, ticket 081).
+hint_prompt = "cpp-v2"
+hint_prompt_en = ""
+leak_rules = "c"
+error_style = ""
+crash_notes = "c"
+banned_names_check = ""
+build_tools = "prevodilac i linker"
+# Measured (ticket 068): libstdc++ makes the idle program bigger, so a program using
+# 13 MB or more reads its own use; below that it reads 0. The same floor as C.
+min_memory_limit_mb = 16
+source_file = "solution.cpp"
+image = "hintrun-sandbox-gcc"
+# Measured (ticket 068, 1 CPU): a program with <bits/stdc++.h> builds in 1.2 s (median
+# of 5; 3.8 s on a cold disk cache), the compiler peaking at 200 MB of the container's
+# 320 MB.
+build_command = ["/opt/gcc/build", "c++", "{source}", "{build_dir}/program"]
+build_time_limit_s = 10
+run_command = ["{build_dir}/program"]
+# An idle C++ program (iostream) built into the image: prints one line, then waits.
+baseline_command = ["/opt/gcc/baseline-cpp"]
+
+# FR-73, D62: a Flask app.py, driven per case by the harness in the image
+# (src/hintrun/flask_harness.py, sandbox/flask.Dockerfile) through Flask's test client,
+# on a fresh SQLite app.db (test_kind "http": offered for web assignments, FR-75).
+[languages.flask]
+label = "Flask"
+test_kind = "http"
+# What a new web assignment starts with (ticket 059): Flask's import is about 170 ms of
+# a case and the database is built inside it (up to 0.25 s); one generate_password_hash
+# reads about 32 MB (ticket 057), so a lower memory limit fails correct apps.
+default_time_limit_ms = 2000
+default_memory_limit_mb = 64
+upload_extensions = [".py"]
+highlight = "python"
+# FR-78: the shared prompt part plus the Flask part (prompts/flask/v1).
+# flask-v2: flask-v1 on shared/v2, with the chosen-test rule (FR-87, ticket 081).
+hint_prompt = "flask-v2"
+hint_prompt_en = ""
+leak_rules = "flask"
+error_style = "python"
+crash_notes = ""
+# app.py is Python: read for banned names as Python's is (FR-98, ticket 125).
+banned_names_check = "python"
+# Measured (ticket 057): the harness with Flask loaded is above the runner's copy every
+# case starts as, so readings are exact from the first MB (an app holding 2 MB reads
+# 1.9 MB); the form's own minimum applies. Note: one werkzeug generate_password_hash
+# (scrypt) reads about 32 MB.
+min_memory_limit_mb = 8
+source_file = "app.py"
+image = "hintrun-sandbox-flask"
+run_command = ["python3", "/sandbox/flask_harness.py", "{source}"]
+# The harness on a one-route app, then idle: a trivial student app reads near 0 (D56).
+baseline_command = ["python3", "/sandbox/flask_harness.py", "--baseline"]
+# D65 (ticket 083): imports Flask once per submission and starts each case (and the
+# baseline) as a copy of itself, so a case no longer pays the import (about 250 ms).
+# Remove the line to start every case as its own python3 again.
+fork_server_command = ["python3", "/sandbox/flask_harness.py", "--fork-server"]
+# How long the server may take to import Flask and measure the baseline (about 0.3 s
+# measured), and to start one case (a few ms; longer only when a case's code stopped
+# it). On a timeout the cases start the old way, same results. Raise them on a slower
+# host without rebuilding the image; startup margin (3 s) plus both must stay under
+# worker.lease_margin_s (checked at startup).
+fork_server_start_timeout_ms = 1000
+fork_server_reply_timeout_ms = 500

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{#
+  The student's workspace (FR-91), the one layout of S-5 (the assignment) and S-6 (the
+  result of an attempt): from 1200 px wide, two columns. Left: two tabs, "Zadatak" (the
+  task) and "Testovi" (the results, or on S-5 the visible tests); right: the code alone.
+  Each region scrolls on its own. Without JavaScript there are no tabs: both panels sit one
+  above the other (S-5 task first, S-6 results first). tabs.js makes the tabs, dividers.js
+  the movable line between the columns. Narrower windows get one column; `work_class`
+  lets the page pick the order (S-6 puts the results first and folds the task, see style.css).
+  A child fills: work_head (the page head's rows), work_task, work_editor, work_results.
+  The regions' classes: hr-split__task, hr-split__code (editor), hr-split__side (results).
+#}
+{% block main_attrs %} class="hr-main hr-main--narrow hr-main--split"{% endblock %}
+{% block body_class %} hr-body--split{% endblock %}
+
+{% block content %}
+<div class="hr-split hr-work {% block work_class %}{% endblock %}"{% block work_attrs %}{% endblock %}>
+  {# Before the first paint: the stored tab and divider position (see the file). #}
+  <script src="{{ url_for('static', filename='workspace-early.js') }}"></script>
+  <div class="hr-pagehead hr-split__head">{% block work_head %}{% endblock %}</div>
+  {% block work_task_region %}<div class="hr-split__task">{% block work_task %}{% endblock %}</div>{% endblock %}
+  {# The tab bar: shown only by tabs.js (the class hr-work--tabs), from 1200 px wide. #}
+  <div class="hr-split__tabs" role="tablist" aria-label="{{ _('Zadatak i testovi') }}">
+    <button type="button" role="tab" class="hr-tab" id="tab-zadatak" data-tab-for="task">{{ _("Zadatak") }}</button>
+    <button type="button" role="tab" class="hr-tab" id="tab-testovi" data-tab-for="side">{% block tab_side %}{{ _("Testovi") }}{% endblock %}</button>
+  </div>
+  <div class="hr-split__code">{% block work_editor %}{% endblock %}</div>
+  <div class="hr-split__side hr-stack">{% block work_results %}{% endblock %}</div>
+</div>
+{# FR-91: the movable lines (ticket 102). The scripts add them; without it nothing changes. #}
+<script src="{{ url_for('static', filename='tabs.js') }}" defer></script>
+<script src="{{ url_for('static', filename='dividers.js') }}" data-label-cols="{{ _('Širina leve kolone') }}" defer></script>
+{% endblock %}

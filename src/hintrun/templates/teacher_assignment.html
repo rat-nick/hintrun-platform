@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ _("%(title)s · hintrun", title=assignment.title) }}{% endblock %}
+{% block main_attrs %} class="hr-main hr-main--stack hr-main--live"{% endblock %}
+
+{#
+  T-4, tab Uživo (FR-24, FR-26, FR-107). The head and tab row are _assignment_head.html
+  (its context: assignment, tab, changed, case_count, hidden_count, lesson_text). Also:
+    live, stuck, refresh, now_epoch   see _assignment_live.html (the stat strip, the
+                     student list and "Gde razred zapinje", which htmx refreshes alone)
+  Teachers see hidden test names: they wrote them (D39 is about students).
+  Archived assignments keep their statistics here (D50).
+  Language: Serbian, Latin script (D30), teachers addressed with "Vi".
+#}
+
+{% block head %}
+{# The strip and list refresh with htmx; without JavaScript the whole page reloads (FR-107). #}
+{% if refresh %}<noscript><meta http-equiv="refresh" content="{{ refresh }}"></noscript>{% endif %}
+{% endblock %}
+{% block scripts %}{% if refresh %}<script src="{{ url_for('static', filename='napredak-live.js') }}" defer></script>{% endif %}{% endblock %}
+
+{% block content %}
+
+{% include "_assignment_head.html" %}
+
+<div class="hr-live">
+<div class="hr-nap-controls">
+  {% include "_napredak_status.html" %}
+  <form class="hr-nap-controls__form" method="get" action="{{ url_for('teacher.view_assignment', assignment_id=assignment.id) }}">
+    {% if live.chosen != "svi" %}<input type="hidden" name="ucenici" value="{{ live.chosen }}">{% endif %}
+    {% if stuck.mode == "danas" %}<input type="hidden" name="zapinje" value="danas">{% endif %}
+    <label for="osvezavanje">{{ _("Osvežavanje") }}</label>
+    <select class="hr-select" id="osvezavanje" name="osvezavanje">
+      {% for seconds in (10, 30, 60, 0) %}<option value="{{ seconds }}"{% if seconds == refresh %} selected{% endif %}>{% if seconds == 0 %}{{ _("isključeno") }}{% elif seconds == 60 %}{{ _("svakog minuta") }}{% else %}{{ _("svakih %(seconds)s s", seconds=seconds) }}{% endif %}</option>{% endfor %}
+    </select>
+    <button class="hr-btn hr-btn--secondary" type="submit">{{ _("Primeni") }}</button>
+  </form>
+</div>
+{% include "_assignment_live.html" %}
+</div>
+{% endblock %}
