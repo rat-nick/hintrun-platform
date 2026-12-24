@@ -96,4 +96,4 @@ CI runs the first two on every push.
 
 This is a cleaned public copy of a private repository, so the history starts here. Labels such as `FR-20`, `D37` or `ticket 085` in comments refer to the private requirements, decision log and tickets; the decisions that matter are in [docs/decisions.md](docs/decisions.md).
 
-The code is here to be read. No licence is granted for reuse; bundled fonts and libraries keep their own licences.
+The code is here to be read, and you may run it locally to evaluate my work. All other rights are reserved: no distribution, reuse or deployment without my written permission (see [LICENSE](LICENSE)). Bundled fonts and libraries keep their own licences.
